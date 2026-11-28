@@ -23,7 +23,21 @@ enum class ProviderId(val id: String, val displayName: String) {
     GROQ("groq", "Groq"),
     OPENROUTER("openrouter", "OpenRouter"),
     DEEPSEEK("deepseek", "DeepSeek"),
-    ANTHROPIC("anthropic", "Anthropic Claude")
+    ANTHROPIC("anthropic", "Anthropic Claude");
+
+    val defaultTextModel: String get() = when (this) {
+        GEMINI -> "gemini-2.5-flash"
+        GROQ -> "llama-3.3-70b-versatile"
+        OPENROUTER -> "openrouter/free"
+        DEEPSEEK -> "deepseek-chat"
+        ANTHROPIC -> "claude-sonnet-4-20250514"
+    }
+
+    /** Default for the text chat and task synthesis roles only. Vision and screen operation keep [defaultTextModel]. */
+    val defaultChatModel: String get() = when (this) {
+        GEMINI -> AppPreferences.DEFAULT_GEMINI_CHAT_MODEL
+        else -> defaultTextModel
+    }
 }
 
 enum class VoiceModeId(val id: String, val label: String) {
@@ -39,16 +53,38 @@ class AppPreferences @Inject constructor(
 ) {
     private val ds = context.appDataStore
 
+    val geminiImageModel: Flow<String> = ds.data.map { it[KEY_GEMINI_IMAGE_MODEL] ?: "" }
+    suspend fun setGeminiImageModel(model: String) = ds.edit { it[KEY_GEMINI_IMAGE_MODEL] = model }
+    val customProvidersJson: Flow<String> = ds.data.map { it[KEY_CUSTOM_PROVIDERS] ?: "[]" }
+    val activeCustomProviderId: Flow<String> = ds.data.map { it[KEY_ACTIVE_CUSTOM_PROVIDER] ?: "" }
+    suspend fun saveCustomProvidersJson(json: String) = ds.edit { it[KEY_CUSTOM_PROVIDERS] = json }
+    suspend fun activateCustomProvider(id: String) = ds.edit { it[KEY_ACTIVE_CUSTOM_PROVIDER] = id }
+
     val onboardingCompleted: Flow<Boolean> = ds.data.map { it[KEY_ONBOARDING] ?: false }
     val primaryProvider: Flow<ProviderId> = ds.data.map {
         runCatching { ProviderId.valueOf(it[KEY_PRIMARY_PROVIDER] ?: ProviderId.GEMINI.name) }
             .getOrDefault(ProviderId.GEMINI)
     }
-    val chatModel: Flow<String> = ds.data.map { it[KEY_CHAT_MODEL] ?: "gemini-2.5-flash" }
+    val chatModel: Flow<String> = ds.data.map { it[KEY_CHAT_MODEL] ?: DEFAULT_GEMINI_CHAT_MODEL }
     val screenOpModel: Flow<String> = ds.data.map { it[KEY_SCREEN_MODEL] ?: "gemini-2.5-flash" }
     val visionModel: Flow<String> = ds.data.map { it[KEY_VISION_MODEL] ?: "gemini-2.5-flash" }
     val liveVoiceModel: Flow<String> = ds.data.map {
         it[KEY_LIVE_MODEL] ?: DEFAULT_GEMINI_LIVE_MODEL
+    }
+
+    /** True only when the store holds the previous Live default explicitly; it may be a manual choice, so the user decides. */
+    val liveModelIsLegacy: Flow<Boolean> = ds.data.map { it[KEY_LIVE_MODEL] == LEGACY_GEMINI_LIVE_MODEL }
+
+    /** Applies the new Live default only if the stored value is still the legacy one. Returns true when changed. */
+    suspend fun applyDefaultLiveModelIfLegacy(): Boolean {
+        var changed = false
+        ds.edit {
+            if (it[KEY_LIVE_MODEL] == LEGACY_GEMINI_LIVE_MODEL) {
+                it[KEY_LIVE_MODEL] = DEFAULT_GEMINI_LIVE_MODEL
+                changed = true
+            }
+        }
+        return changed
     }
 
     val voiceMode: Flow<VoiceModeId> = ds.data.map {
@@ -75,7 +111,23 @@ class AppPreferences @Inject constructor(
     val quartoSelectedStageId: Flow<String> = ds.data.map { it[KEY_QUARTO_STAGE_ID] ?: "young_child" }
 
     suspend fun setOnboardingCompleted(done: Boolean) = ds.edit { it[KEY_ONBOARDING] = done }
-    suspend fun setPrimaryProvider(provider: ProviderId) = ds.edit { it[KEY_PRIMARY_PROVIDER] = provider.name }
+    /** Preserve each provider's task models atomically; leave Live and credentials untouched. */
+    suspend fun setPrimaryProvider(provider: ProviderId) = ds.edit { settings ->
+        settings.remove(KEY_ACTIVE_CUSTOM_PROVIDER)
+        val previous = runCatching { ProviderId.valueOf(settings[KEY_PRIMARY_PROVIDER] ?: ProviderId.GEMINI.name) }
+            .getOrDefault(ProviderId.GEMINI)
+        if (previous != provider) {
+            val keys = listOf(KEY_CHAT_MODEL, KEY_SCREEN_MODEL, KEY_VISION_MODEL)
+            val roles = listOf("chat", "screen", "vision")
+            roles.zip(keys).forEach { (role, key) ->
+                val previousFallback = if (role == "chat") previous.defaultChatModel else previous.defaultTextModel
+                val nextFallback = if (role == "chat") provider.defaultChatModel else provider.defaultTextModel
+                settings[providerModelKey(previous, role)] = settings[key] ?: previousFallback
+                settings[key] = settings[providerModelKey(provider, role)] ?: nextFallback
+            }
+            settings[KEY_PRIMARY_PROVIDER] = provider.name
+        }
+    }
     suspend fun setModels(chat: String, screen: String, vision: String, live: String) = ds.edit {
         it[KEY_CHAT_MODEL] = chat
         it[KEY_SCREEN_MODEL] = screen
@@ -103,9 +155,19 @@ class AppPreferences @Inject constructor(
     suspend fun setQuartoSelectedStageId(stageId: String) = ds.edit { it[KEY_QUARTO_STAGE_ID] = stageId }
 
     companion object {
-        // Modelo candidato validado via descoberta `/v1beta/models` (bidiGenerateContent) no aparelho
-        const val DEFAULT_GEMINI_LIVE_MODEL = "gemini-2.5-flash-native-audio-preview-09-2025"
+        /** Live voice default (owner-approved 24/11/2026). Real API smoke passed (run 45443197031); device audio NOT tested. */
+        const val DEFAULT_GEMINI_LIVE_MODEL = "gemini-3.8-live"
+        /** Previous Live default. Only a stored value equal to this is offered for upgrade; it is never overwritten silently. */
+        const val LEGACY_GEMINI_LIVE_MODEL = "gemini-2.5-flash-native-audio-preview-09-2025"
+        /** Text chat model for new installs (owner-approved 24/11/2026). Not used for Live voice. */
+        const val DEFAULT_GEMINI_CHAT_MODEL = "gemini-3.5-flash-lite"
 
+        private fun providerModelKey(provider: ProviderId, role: String) =
+            stringPreferencesKey("provider_model_${provider.id}_$role")
+
+        private val KEY_GEMINI_IMAGE_MODEL = stringPreferencesKey("gemini_image_model_v1")
+        private val KEY_CUSTOM_PROVIDERS = stringPreferencesKey("custom_providers_v1")
+        private val KEY_ACTIVE_CUSTOM_PROVIDER = stringPreferencesKey("active_custom_provider_v1")
         private val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
         private val KEY_PRIMARY_PROVIDER = stringPreferencesKey("primary_provider")
         private val KEY_CHAT_MODEL = stringPreferencesKey("chat_model")

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.novoagentehb.app.BuildConfig
 import com.novoagentehb.app.app.navigation.Screen
 import com.novoagentehb.app.data.prefs.ProviderId
 import com.novoagentehb.app.data.prefs.VoiceModeId
@@ -61,8 +62,15 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val primaryProvider by viewModel.primaryProvider.collectAsState()
+    val activeCustomId by viewModel.activeCustomId.collectAsState()
+    val customProviderList by viewModel.customProviderList.collectAsState()
+    val customMissingKeyIds by viewModel.customMissingKeyIds.collectAsState()
+    var confirmCustomActivation by remember { mutableStateOf<com.novoagentehb.app.data.providers.CustomProvider?>(null) }
     val chatModel by viewModel.chatModel.collectAsState()
     val liveModel by viewModel.liveVoiceModel.collectAsState()
+    val liveModelIsLegacy by viewModel.liveModelIsLegacy.collectAsState()
+    val screenModel by viewModel.screenOpModel.collectAsState()
+    val visionModel by viewModel.visionModel.collectAsState()
     val discoveredLiveModels by viewModel.discoveredLiveModels.collectAsState()
     val voiceMode by viewModel.voiceMode.collectAsState()
     val prosodyProfile by viewModel.prosodyProfile.collectAsState()
@@ -78,13 +86,30 @@ fun SettingsScreen(
     var deepSeekKeyInput by remember { mutableStateOf("") }
     var anthropicKeyInput by remember { mutableStateOf("") }
     var elevenLabsKeyInput by remember { mutableStateOf("") }
+    var nvidiaKeyInput by remember { mutableStateOf("") }
     var spotifyIdInput by remember { mutableStateOf("") }
     var spotifySecretInput by remember { mutableStateOf("") }
 
     var cityInput by remember(defaultCity) { mutableStateOf(defaultCity) }
     var chatModelInput by remember(chatModel) { mutableStateOf(chatModel) }
+    var screenModelInput by remember(screenModel) { mutableStateOf(screenModel) }
+    var visionModelInput by remember(visionModel) { mutableStateOf(visionModel) }
     var liveModelInput by remember(liveModel) { mutableStateOf(liveModel) }
+    var showProviderManager by remember { mutableStateOf(false) }
     var showBibleDialog by remember { mutableStateOf(false) }
+
+    if (showProviderManager) ProviderManagerDialog(viewModel) { showProviderManager = false }
+    confirmCustomActivation?.let { p ->
+        AlertDialog(
+            onDismissRequest = { confirmCustomActivation = null },
+            title = { Text("Ativar ${p.name}?") },
+            text = { Text("As próximas conversas serão enviadas a ${p.baseUrl} usando o modelo ${p.chatModel}. O serviço pode cobrar pelo uso. Confira preços e capacidades do seu plano antes de autorizar.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.activateCustomProvider(p.id); confirmCustomActivation = null }) { Text("Autorizar e ativar") }
+            },
+            dismissButton = { TextButton(onClick = { confirmCustomActivation = null }) { Text("Cancelar") } }
+        )
+    }
 
     Scaffold(
         containerColor = GabiTokens.NightBg,
@@ -126,6 +151,12 @@ fun SettingsScreen(
                             }
                         }
 
+                        item {
+                            GabiFeaturedSurface(borderColor = GabiTokens.Hairline) {
+                                Text("Gerenciamento de provedores", style = MaterialTheme.typography.titleMedium)
+                                OutlinedButton(onClick = { showProviderManager = true }) { Text("Adicionar, importar e gerenciar") }
+                            }
+                        }
                         // Cartão oficial R1.4 da Bíblia Visual & Identidade HB
                         item {
                             GabiFeaturedSurface(borderColor = GabiTokens.CopperAccent.copy(alpha = 0.45f)) {
@@ -162,8 +193,27 @@ fun SettingsScreen(
                             GabiFeaturedSurface(borderColor = GabiTokens.GoldAccent.copy(alpha = 0.25f)) {
                                 Text("Provedor principal (Gemini padrão)", style = MaterialTheme.typography.titleMedium, color = GabiTokens.GoldAccent)
                                 Spacer(Modifier.height(6.dp))
+                                customProviderList.forEach { cp ->
+                                    val selected = cp.id == activeCustomId
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (selected) GabiTokens.GoldAccent.copy(alpha = 0.16f) else GabiTokens.NightBg,
+                                        border = BorderStroke(1.dp, if (selected) GabiTokens.GoldAccent else GabiTokens.Hairline),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 3.dp)
+                                            .clickable { if (!selected) confirmCustomActivation = cp }
+                                    ) {
+                                        Text(
+                                            text = "${if (selected) "✓ " else ""}${cp.name} (compatível OpenAI)" +
+                                                if (cp.id in customMissingKeyIds) " · sem credencial: cole a chave no gerenciador" else "",
+                                            color = if (selected) GabiTokens.GoldAccent else GabiTokens.TextPrimary,
+                                            modifier = Modifier.padding(12.dp)
+                                        )
+                                    }
+                                }
                                 ProviderId.entries.forEach { p ->
-                                    val selected = p == primaryProvider
+                                    val selected = p == primaryProvider && activeCustomId.isBlank()
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
                                         color = if (selected) GabiTokens.GoldAccent.copy(alpha = 0.16f) else GabiTokens.NightBg,
@@ -219,6 +269,10 @@ fun SettingsScreen(
                                     viewModel.saveApiKey(SecureKeyVault.KEY_ELEVENLABS, elevenLabsKeyInput)
                                     elevenLabsKeyInput = ""
                                 }
+                                ApiKeyRow("NVIDIA NIM (imagens FLUX.1-schnell, ${if (viewModel.hasKey(SecureKeyVault.KEY_NVIDIA_API_KEY)) "configurada" else "ausente"})", nvidiaKeyInput, { nvidiaKeyInput = it }) {
+                                    viewModel.saveApiKey(SecureKeyVault.KEY_NVIDIA_API_KEY, nvidiaKeyInput)
+                                    nvidiaKeyInput = ""
+                                }
                                 ApiKeyRow("Spotify Client ID (${if (viewModel.hasKey(SecureKeyVault.KEY_SPOTIFY_CLIENT_ID)) "configurada" else "ausente"})", spotifyIdInput, { spotifyIdInput = it }) {
                                     viewModel.saveApiKey(SecureKeyVault.KEY_SPOTIFY_CLIENT_ID, spotifyIdInput)
                                     spotifyIdInput = ""
@@ -245,6 +299,18 @@ fun SettingsScreen(
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 OutlinedTextField(
+                                    value = screenModelInput, onValueChange = { screenModelInput = it },
+                                    label = { Text("Modelo para operação de tela") },
+                                    modifier = Modifier.fillMaxWidth(), singleLine = true
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                OutlinedTextField(
+                                    value = visionModelInput, onValueChange = { visionModelInput = it },
+                                    label = { Text("Modelo para visão") },
+                                    modifier = Modifier.fillMaxWidth(), singleLine = true
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                OutlinedTextField(
                                     value = liveModelInput,
                                     onValueChange = { liveModelInput = it },
                                     label = { Text("Modelo Gemini Live (bidiGenerateContent)") },
@@ -253,10 +319,20 @@ fun SettingsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true
                                 )
+                                if (liveModelIsLegacy) {
+                                    Text(
+                                        "O modelo Live salvo é o anterior (gemini-2.5-flash-native-audio). O padrão aprovado é gemini-3.8-live. Sua seleção não foi trocada automaticamente.",
+                                        color = GabiTokens.AmberAccent,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    OutlinedButton(onClick = { viewModel.applyDefaultLiveModel() }, shape = CircleShape) {
+                                        Text("Aplicar padrão gemini-3.8-live", color = GabiTokens.TealAccent)
+                                    }
+                                }
                                 Spacer(Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
-                                        onClick = { viewModel.updateModels(chatModelInput, liveModelInput) },
+                                        onClick = { viewModel.updateModels(chatModelInput, screenModelInput, visionModelInput, liveModelInput) },
                                         shape = CircleShape,
                                         colors = ButtonDefaults.buttonColors(containerColor = GabiTokens.GoldAccent)
                                     ) {
@@ -267,6 +343,7 @@ fun SettingsScreen(
                                     }
                                 }
                                 if (discoveredLiveModels.isNotEmpty()) {
+                                    Text("Candidatos bidirecionais: confirme compatibilidade de áudio, acesso e preço antes de selecionar. A listagem não garante gratuidade.", style = MaterialTheme.typography.bodySmall)
                                     Spacer(Modifier.height(6.dp))
                                     discoveredLiveModels.forEach { m ->
                                         Text(
@@ -277,7 +354,7 @@ fun SettingsScreen(
                                                 .fillMaxWidth()
                                                 .clickable {
                                                     liveModelInput = m
-                                                    viewModel.updateModels(chatModelInput, m)
+                                                    viewModel.selectDiscoveredLiveModel(m)
                                                 }
                                                 .padding(vertical = 3.dp)
                                         )
@@ -292,6 +369,12 @@ fun SettingsScreen(
                                 Text(
                                     text = "Nota de transparência: Gemini Live usa voz pré-construída Kore do modelo selecionado; o runtime local Pocket TTS (gabi_24l) não está embarcado no APK (fallback explícito para TTS Android).",
                                     color = GabiTokens.AmberAccent,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    text = "Build ${BuildConfig.VERSION_NAME} (código ${BuildConfig.VERSION_CODE})" +
+                                        if (BuildConfig.DEBUG) " · prévia debug, não homologada" else "",
+                                    color = GabiTokens.TealAccent,
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Spacer(Modifier.height(6.dp))

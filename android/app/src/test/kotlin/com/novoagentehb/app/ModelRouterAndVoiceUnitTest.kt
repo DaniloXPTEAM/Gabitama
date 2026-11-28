@@ -148,7 +148,7 @@ class ModelRouterAndVoiceUnitTest {
         val ready = GeminiLiveSessionReducer.reduce(LiveReducerInput(LiveSessionState.CONNECTING, keepAlive = true), GeminiLiveEvent.Ready)
         assertEquals(LiveSessionState.ACTIVE, ready.nextState)
         assertTrue(ready.startMicStream)
-        assertEquals(true, ready.isListening)
+        assertEquals(false, ready.isListening) // only after AudioRecord has actually started
 
         val audio = GeminiLiveSessionReducer.reduce(LiveReducerInput(LiveSessionState.ACTIVE, keepAlive = true), GeminiLiveEvent.AudioOutput(byteArrayOf(1, 2)))
         assertEquals(true, audio.isSpeaking)
@@ -175,6 +175,19 @@ class ModelRouterAndVoiceUnitTest {
         assertEquals(LiveSessionState.BLOCKED, failed.nextState)
         assertTrue(failed.stopMicStream)
         assertEquals("401 Unauthorized", failed.errorMessage)
+
+        val networkLoss = GeminiLiveSessionReducer.reduce(LiveReducerInput(LiveSessionState.ACTIVE, keepAlive = true), GeminiLiveEvent.ConnectionFailed("rede", retryable = true))
+        assertEquals(LiveSessionState.RECONNECTING, networkLoss.nextState)
+        assertTrue(networkLoss.attemptReconnect)
+        assertTrue(networkLoss.stopMicStream)
+        assertTrue(networkLoss.clearAudioQueue)
+        val retryFailed = GeminiLiveSessionReducer.reduce(LiveReducerInput(LiveSessionState.RECONNECTING, keepAlive = true, reconnectAttempts = 1), GeminiLiveEvent.ConnectionFailed("rede", retryable = true))
+        assertEquals(LiveSessionState.BLOCKED, retryFailed.nextState)
+        assertFalse(retryFailed.attemptReconnect)
+        val cancelled = GeminiLiveSessionReducer.reduce(LiveReducerInput(LiveSessionState.DISCONNECTED, keepAlive = false), GeminiLiveEvent.ConnectionFailed("rede", retryable = true))
+        assertFalse(cancelled.attemptReconnect)
+        val afterFailureClose = GeminiLiveSessionReducer.reduce(LiveReducerInput(LiveSessionState.BLOCKED), GeminiLiveEvent.Closed(1008, "recusado"))
+        assertEquals(LiveSessionState.BLOCKED, afterFailureClose.nextState)
 
         val parsedServer = GeminiLiveVoiceClient.parseServerMessage("""{"setupComplete":{},"serverContent":{"interrupted":true}}""")
         assertTrue(parsedServer.any { it is GeminiLiveEvent.Ready })

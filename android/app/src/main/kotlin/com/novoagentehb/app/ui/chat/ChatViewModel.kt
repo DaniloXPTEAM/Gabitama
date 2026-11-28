@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.novoagentehb.app.bridges.SpotifyHandoffMemory
+import com.novoagentehb.app.gabi.VoicePauseMemory
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,6 +55,23 @@ class ChatViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Chamado quando o chat volta ao primeiro plano. Se houve handoff (ex.: Spotify), grava um aviso
+     * explícito do que foi e do que NÃO foi confirmado. Consome o handoff uma única vez.
+     */
+    fun onAppResumed() {
+        val pending = SpotifyHandoffMemory.takeForResume(System.currentTimeMillis())
+        val voicePaused = VoicePauseMemory.consumePaused()
+        val notices = listOfNotNull(
+            pending?.let { SpotifyHandoffMemory.resumeText(it) },
+            if (voicePaused) VoicePauseMemory.resumeNotice() else null
+        )
+        if (notices.isEmpty()) return
+        viewModelScope.launch {
+            notices.forEach { orchestrator.recordResumeNotice(it) }
+        }
+    }
+
     fun send(text: String) {
         lastSubmitted = text
         orchestrator.submitUserMessage(text) { reply ->
@@ -80,6 +99,11 @@ class ChatViewModel @Inject constructor(
         voiceCoordinator.toggleGeminiLiveSession()
     }
 
+    /** Usuário negou o microfone ao tocar em Gemini Live: sem isso a tela não mostrava motivo algum. */
+    fun reportLiveMicrophoneDenied() {
+        _voiceError.value = LIVE_MIC_DENIED_MESSAGE
+    }
+
     fun resolveConfirmation(approved: Boolean) {
         orchestrator.resolveConfirmation(approved) { reply ->
             voiceCoordinator.speak(reply)
@@ -95,3 +119,6 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch { chatDao.clearAll() }
     }
 }
+
+internal const val LIVE_MIC_DENIED_MESSAGE =
+    "Microfone negado: o Gemini Live precisa do microfone. Conceda a permissão do microfone ao app nas configurações do aparelho e toque em Gemini Live de novo."

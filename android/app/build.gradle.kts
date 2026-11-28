@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -15,15 +16,15 @@ android {
         applicationId = "com.novoagentehb.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.2.5-r1.4.1"
+        versionCode = 9
+        versionName = "0.2.6-r1.4.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Nenhuma chave de API ou segredo é embutido em BuildConfig, assets ou APK.
         // Todas as credenciais BYOK ficam exclusivamente no SecureKeyVault (AES256-GCM) no aparelho.
         buildConfigField("String", "PROVISIONAL_INTERNAL_ID", "\"NOVO_AGENTE_HB\"")
-        buildConfigField("String", "BUILD_TIME", "\"2026-11-21-r1.4.1\"")
+        buildConfigField("String", "BUILD_TIME", "\"2026-11-26-r1.4.3\"")
     }
 
     buildTypes {
@@ -38,6 +39,8 @@ android {
         debug {
             isDebuggable = true
             applicationIdSuffix = ".debug"
+            // Mesmo applicationId (dados preservados); rótulo distinto para não confundir com builds anteriores.
+            resValue("string", "app_name", "Gabi (HB) PRÉVIA")
         }
     }
 
@@ -48,6 +51,14 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    // Original Tama/OpenMinis PTY bridge. It does not by itself provide PRoot or a sandbox.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     buildFeatures {
@@ -67,10 +78,11 @@ android {
 
     sourceSets {
         named("main") {
-            java.setSrcDirs(listOf("src/main/kotlin"))
+            // computer-contract: shared, Android-free contract of the experimental computer helper.
+            java.setSrcDirs(listOf("src/main/kotlin", "../computer-contract/src/main/kotlin", "../rootfs-extractor/src/main/kotlin", "../sandbox-proot-core/src/main/kotlin"))
         }
         named("test") {
-            java.setSrcDirs(listOf("src/test/kotlin"))
+            java.setSrcDirs(listOf("src/test/kotlin", "../computer-contract/src/test/kotlin", "../sandbox-proot-core/src/test/kotlin"))
         }
     }
 }
@@ -108,6 +120,7 @@ dependencies {
 
     implementation(libs.datastore.preferences)
     implementation(libs.androidx.security.crypto)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.documentfile)
     implementation(libs.coroutines.android)
     implementation(libs.gson)
@@ -117,10 +130,19 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.coroutines.test)
+    androidTestImplementation(libs.okhttp.mockwebserver)
+    androidTestImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
+    androidTestImplementation(libs.coroutines.test)
+    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+// Room: exporta o schema de cada versão para validar migrações em teste (27/11).
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }

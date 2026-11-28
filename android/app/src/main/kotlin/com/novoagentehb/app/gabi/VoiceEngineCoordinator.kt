@@ -6,11 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioRecord
-import android.media.AudioTrack
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
-import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
 import android.os.Bundle
 import android.os.Handler
@@ -163,15 +161,24 @@ object GeminiLiveSessionReducer {
             is GeminiLiveEvent.Ready -> LiveReducerDecision(
                 nextState = LiveSessionState.ACTIVE,
                 nextReconnectAttempts = 0,
-                isListening = true,
+                isListening = false,
                 startMicStream = true
             )
-            is GeminiLiveEvent.AudioOutput -> LiveReducerDecision(
-                nextState = LiveSessionState.ACTIVE,
-                nextReconnectAttempts = current.reconnectAttempts,
-                isSpeaking = true,
-                enqueuePcm24k = event.pcm24k
-            )
+            // During RECONNECTING the socket that produced this audio has been superseded: drop it and keep the state.
+            is GeminiLiveEvent.AudioOutput -> if (current.state == LiveSessionState.RECONNECTING) {
+                LiveReducerDecision(
+                    nextState = LiveSessionState.RECONNECTING,
+                    nextReconnectAttempts = current.reconnectAttempts,
+                    isSpeaking = false
+                )
+            } else {
+                LiveReducerDecision(
+                    nextState = LiveSessionState.ACTIVE,
+                    nextReconnectAttempts = current.reconnectAttempts,
+                    isSpeaking = true,
+                    enqueuePcm24k = event.pcm24k
+                )
+            }
             is GeminiLiveEvent.InputTranscript -> LiveReducerDecision(
                 nextState = current.state,
                 nextReconnectAttempts = current.reconnectAttempts,
@@ -183,10 +190,9 @@ object GeminiLiveSessionReducer {
                 assistantTranscript = event.text
             )
             is GeminiLiveEvent.Interrupted -> LiveReducerDecision(
-                nextState = LiveSessionState.ACTIVE,
+                nextState = if (current.state == LiveSessionState.RECONNECTING) LiveSessionState.RECONNECTING else LiveSessionState.ACTIVE,
                 nextReconnectAttempts = current.reconnectAttempts,
                 isSpeaking = false,
-                isListening = true,
                 clearAudioQueue = true
             )
             is GeminiLiveEvent.TurnComplete -> LiveReducerDecision(
@@ -221,17 +227,26 @@ object GeminiLiveSessionReducer {
                     )
                 }
             }
-            is GeminiLiveEvent.ConnectionFailed -> LiveReducerDecision(
-                nextState = LiveSessionState.BLOCKED,
-                nextReconnectAttempts = current.reconnectAttempts,
-                isListening = false,
-                isSpeaking = false,
-                stopMicStream = true,
-                clearAudioQueue = true,
-                errorMessage = event.reason
-            )
+            is GeminiLiveEvent.ConnectionFailed -> {
+                val retry = event.retryable && current.keepAlive && current.state == LiveSessionState.ACTIVE &&
+                    current.reconnectAttempts < MAX_RECONNECT_ATTEMPTS
+                LiveReducerDecision(
+                    nextState = if (retry) LiveSessionState.RECONNECTING else LiveSessionState.BLOCKED,
+                    nextReconnectAttempts = current.reconnectAttempts + if (retry) 1 else 0,
+                    isListening = false,
+                    isSpeaking = false,
+                    stopMicStream = true,
+                    clearAudioQueue = true,
+                    attemptReconnect = retry,
+                    errorMessage = event.reason
+                )
+            }
             is GeminiLiveEvent.Closed -> LiveReducerDecision(
-                nextState = if (current.state == LiveSessionState.RECONNECTING) LiveSessionState.RECONNECTING else LiveSessionState.DISCONNECTED,
+                nextState = when (current.state) {
+                    LiveSessionState.RECONNECTING -> LiveSessionState.RECONNECTING
+                    LiveSessionState.BLOCKED -> LiveSessionState.BLOCKED
+                    else -> LiveSessionState.DISCONNECTED
+                },
                 nextReconnectAttempts = current.reconnectAttempts,
                 isListening = false,
                 isSpeaking = false,
@@ -442,22 +457,36 @@ class VoiceEngineCoordinator @Inject constructor(
     private var recognizer: SpeechRecognizer? = null
     private var activeCall: Call? = null
     private var mediaPlayer: MediaPlayer? = null
-    private var pcmTrack: AudioTrack? = null
-    private var audioRecord: AudioRecord? = null
-    private var echoCanceler: AcousticEchoCanceler? = null
+    private var audioRecord: PcmCaptureSession? = null
     private var systemTts: TextToSpeech? = null
     private var systemTtsReady = false
     private var speechJob: Job? = null
     private var micStreamJob: Job? = null
     private var liveWatchdogJob: Job? = null
     private var liveReconnectJob: Job? = null
+    private var liveConnectJob: Job? = null
     private var livePlaybackJob: Job? = null
-    private val pcmLock = Any()
-    private val pcmOutChannel = Channel<ByteArray>(capacity = Channel.UNLIMITED)
+    private val micLock = Any()
+    private val micGeneration = java.util.concurrent.atomic.AtomicLong()
+    private data class PcmChunk(val generation: Long, val bytes: ByteArray)
+    private val pcmEngine = PcmPlaybackEngine(GeminiLiveVoiceClient.OUTPUT_SAMPLE_RATE) { pcmAudioFactory }
+    /** Contadores sanitizados da cadeia Live; lidos pelo `/diagnostico`. Não guardam áudio. */
+    val liveAudioDiagnostics = LiveAudioDiagnostics()
+    private val pcmOutChannel = Channel<PcmChunk>(capacity = Channel.UNLIMITED)
+    private val audioManager: AudioManager? by lazy { context.getSystemService(AudioManager::class.java) }
+    private var playbackFocus: AudioFocusRequest? = null
 
     private var liveReducerState = LiveReducerInput()
     private var activeLiveModel: String = AppPreferences.DEFAULT_GEMINI_LIVE_MODEL
     private var liveToolCallHandler: (suspend (callId: String, name: String, args: Map<String, String>) -> String)? = null
+    /** Test seam: when false the Live session never opens AudioRecord (CI emulators run without audio). Production keeps true. */
+    internal var microphoneEnabled: Boolean = true
+    /** Test seam for AudioRecord/AudioTrack; production always uses AndroidPcmAudioFactory. */
+    internal var pcmAudioFactory: PcmAudioFactory = AndroidPcmAudioFactory
+    /** Test seam for the RECORD_AUDIO decision. Production asks the platform; tests never change real permissions. */
+    internal var micPermissionCheck: () -> Boolean = {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    }
 
     private val _status = MutableStateFlow(VoiceStatusSnapshot())
     val status: StateFlow<VoiceStatusSnapshot> = _status.asStateFlow()
@@ -502,13 +531,30 @@ class VoiceEngineCoordinator @Inject constructor(
     private fun observeGeminiLiveEvents() {
         scope.launch {
             geminiLive.events.collect { evt ->
+                // A queued callback must not revive a session stopped by the user or after failure.
+                if (!liveReducerState.keepAlive) return@collect
+                val previousLiveState = liveReducerState.state
                 val decision = GeminiLiveSessionReducer.reduce(liveReducerState, evt)
                 liveReducerState = liveReducerState.copy(
                     state = decision.nextState,
+                    keepAlive = liveReducerState.keepAlive && decision.nextState != LiveSessionState.BLOCKED && decision.nextState != LiveSessionState.DISCONNECTED,
                     reconnectAttempts = decision.nextReconnectAttempts
                 )
 
                 val turnFlush = turnAggregator.onEvent(evt)
+
+                when (evt) {
+                    is GeminiLiveEvent.AudioOutput -> liveAudioDiagnostics.onAudioReceived(evt.pcm24k.size)
+                    is GeminiLiveEvent.Interrupted -> liveAudioDiagnostics.onInterrupted()
+                    is GeminiLiveEvent.ConnectionFailed -> liveAudioDiagnostics.onError(LiveAudioDiagnostics.ErrorCategory.CONNECTION)
+                    else -> Unit
+                }
+                if (decision.nextState == LiveSessionState.RECONNECTING && previousLiveState != LiveSessionState.RECONNECTING) {
+                    liveAudioDiagnostics.onReconnected()
+                }
+                if (evt is GeminiLiveEvent.Ready && previousLiveState == LiveSessionState.RECONNECTING) {
+                    liveAudioDiagnostics.onResumed()
+                }
 
                 if (evt is GeminiLiveEvent.Ready || evt is GeminiLiveEvent.ConnectionFailed || evt is GeminiLiveEvent.Closed) {
                     liveWatchdogJob?.cancel()
@@ -516,6 +562,12 @@ class VoiceEngineCoordinator @Inject constructor(
 
                 if (decision.clearAudioQueue) {
                     drainPcmOutQueueAndFlushTrack()
+                }
+                // A terminal state owns no playback resource: release the track, not only pause it. Nothing is
+                // written afterwards (generation was invalidated above); the next session creates a fresh track.
+                // RECONNECTING is not terminal and keeps the track.
+                if (decision.nextState == LiveSessionState.BLOCKED || decision.nextState == LiveSessionState.DISCONNECTED) {
+                    releasePcmTrack()
                 }
                 if (decision.stopMicStream) {
                     stopPcmMicCapture()
@@ -525,7 +577,7 @@ class VoiceEngineCoordinator @Inject constructor(
                 }
 
                 decision.enqueuePcm24k?.let { pcm ->
-                    pcmOutChannel.trySend(pcm)
+                    pcmOutChannel.trySend(PcmChunk(pcmEngine.generation, pcm))
                 }
 
                 emitTurnCommits(turnFlush)
@@ -600,17 +652,25 @@ class VoiceEngineCoordinator @Inject constructor(
     }
 
     fun startGeminiLiveSession() {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (liveReducerState.keepAlive) return
+        // The microphone gate is part of the microphone path; the test seam (microphoneEnabled = false) skips both.
+        if (microphoneEnabled && !micPermissionCheck()) {
             val msg = "Permissão de microfone necessária para Gemini Live."
+            liveAudioDiagnostics.onMicPermission(LiveAudioDiagnostics.MicPermission.DENIED)
+            liveAudioDiagnostics.onCaptureBlocked(LiveAudioDiagnostics.CaptureBlock.NO_PERMISSION)
+            liveAudioDiagnostics.onError(LiveAudioDiagnostics.ErrorCategory.PERMISSION)
             updateStatus { it.copy(liveSessionState = LiveSessionState.BLOCKED, liveConnectionError = msg) }
             _events.tryEmit(VoiceTranscriptEvent.VoiceError(msg))
             return
         }
-        scope.launch {
-            turnAggregator.reset()
-            liveReducerState = LiveReducerInput(state = LiveSessionState.CONNECTING, keepAlive = true, reconnectAttempts = 0)
-            connectGeminiLiveInternal(isReconnect = false)
-        }
+        turnAggregator.reset()
+        liveAudioDiagnostics.reset()
+        liveAudioDiagnostics.onMicPermission(
+            if (!microphoneEnabled || micPermissionCheck()) LiveAudioDiagnostics.MicPermission.GRANTED
+            else LiveAudioDiagnostics.MicPermission.DENIED
+        )
+        liveReducerState = LiveReducerInput(state = LiveSessionState.CONNECTING, keepAlive = true, reconnectAttempts = 0)
+        liveConnectJob = scope.launch { connectGeminiLiveInternal(isReconnect = false) }
     }
 
     private suspend fun connectGeminiLiveInternal(isReconnect: Boolean) {
@@ -625,6 +685,7 @@ class VoiceEngineCoordinator @Inject constructor(
 
         val model = prefs.liveVoiceModel.first().ifBlank { AppPreferences.DEFAULT_GEMINI_LIVE_MODEL }
         activeLiveModel = model
+        liveAudioDiagnostics.onModelResolved(model)
         val city = prefs.defaultCity.first()
         val systemPrompt = GabiPersona.buildSystemPrompt(defaultCity = city)
 
@@ -663,7 +724,8 @@ class VoiceEngineCoordinator @Inject constructor(
             if (liveReducerState.state == LiveSessionState.CONNECTING ||
                 liveReducerState.state == LiveSessionState.RECONNECTING
             ) {
-                val msg = "Tempo limite ao aguardar handshake Gemini Live (modelo: $model)."
+                val hint = GeminiLiveVoiceClient.liveModelHint(model)?.let { " $it" } ?: ""
+                val msg = "Tempo limite ao aguardar handshake Gemini Live (modelo: $model).$hint"
                 liveReducerState = LiveReducerInput(state = LiveSessionState.BLOCKED, keepAlive = false)
                 geminiLive.disconnect()
                 updateStatus { it.copy(liveSessionState = LiveSessionState.BLOCKED, liveConnectionError = msg) }
@@ -673,6 +735,8 @@ class VoiceEngineCoordinator @Inject constructor(
     }
 
     fun stopGeminiLiveSession() {
+        liveConnectJob?.cancel()
+        liveConnectJob = null
         liveWatchdogJob?.cancel()
         liveReconnectJob?.cancel()
         emitTurnCommits(turnAggregator.flushOnStop())
@@ -691,127 +755,106 @@ class VoiceEngineCoordinator @Inject constructor(
         }
     }
 
+    /** Fail closed, without exposing audio, keys or raw exception messages. */
+    private fun failLiveAudio(message: String) {
+        if (!liveReducerState.keepAlive || liveReducerState.state != LiveSessionState.ACTIVE) return
+        liveWatchdogJob?.cancel()
+        liveReconnectJob?.cancel()
+        liveReducerState = LiveReducerInput(state = LiveSessionState.BLOCKED, keepAlive = false)
+        stopPcmMicCapture()
+        drainPcmOutQueueAndFlushTrack()
+        releasePcmTrack()
+        geminiLive.disconnect()
+        updateStatus { it.copy(liveSessionState = LiveSessionState.BLOCKED, liveConnectionError = message, isListening = false, isSpeaking = false) }
+        _events.tryEmit(VoiceTranscriptEvent.VoiceError(message))
+    }
+
     @SuppressLint("MissingPermission")
     private fun startPcmMicCapture() {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (!microphoneEnabled) return
+        stopPcmMicCapture()
+        val generation = micGeneration.get()
+        if (!micPermissionCheck()) {
+            scope.launch { if (generation == micGeneration.get()) failLiveAudio("Permissão de microfone necessária para Gemini Live.") }
             return
         }
-        stopPcmMicCapture()
         micStreamJob = scope.launch(Dispatchers.IO) {
-            val sampleRate = GeminiLiveVoiceClient.INPUT_SAMPLE_RATE
-            val minBuf = AudioRecord.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
-            ).coerceAtLeast(3200)
-
-            val recorder = runCatching {
-                AudioRecord(
-                    MediaRecorder.AudioSource.VOICE_COMMUNICATION,
-                    sampleRate,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                    minBuf * 2
+            var session: PcmCaptureSession? = null
+            var echo: AcousticEchoCanceler? = null
+            try {
+                val minBuf = PcmIoContracts.requireBufferSize(pcmAudioFactory.minCaptureBufferSize(
+                    GeminiLiveVoiceClient.INPUT_SAMPLE_RATE
+                )).coerceAtLeast(3200)
+                val created = PcmCaptureSession(
+                    pcmAudioFactory.createCapture(GeminiLiveVoiceClient.INPUT_SAMPLE_RATE, minBuf * 2)
                 )
-            }.getOrNull() ?: return@launch
-
-            if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                recorder.release()
-                return@launch
-            }
-
-            audioRecord = recorder
-            if (AcousticEchoCanceler.isAvailable()) {
-                runCatching {
-                    echoCanceler = AcousticEchoCanceler.create(recorder.audioSessionId)?.apply { enabled = true }
+                session = created
+                created.checkInitialized()
+                synchronized(micLock) {
+                    if (generation != micGeneration.get()) return@launch
+                    audioRecord = created
+                    created.startRecording()
                 }
-            }
-
-            val chunkBuffer = ByteArray(1280) // ~40ms de PCM16 16kHz mono
-            runCatching {
-                recorder.startRecording()
-                while (isActive && liveReducerState.keepAlive && geminiLive.connected.value) {
-                    val read = recorder.read(chunkBuffer, 0, chunkBuffer.size)
-                    if (read > 0) {
-                        val payload = if (read == chunkBuffer.size) chunkBuffer.copyOf() else chunkBuffer.copyOf(read)
-                        geminiLive.sendPcm16AudioChunk(payload)
+                if (AcousticEchoCanceler.isAvailable()) {
+                    echo = runCatching { AcousticEchoCanceler.create(created.audioSessionId)?.apply { enabled = true } }.getOrNull()
+                }
+                liveAudioDiagnostics.onCaptureStarted()
+                scope.launch {
+                    if (generation == micGeneration.get() && liveReducerState.state == LiveSessionState.ACTIVE) {
+                        updateStatus { it.copy(isListening = true) }
                     }
                 }
+                created.pump(
+                    buffer = ByteArray(1280),
+                    active = { isActive && generation == micGeneration.get() && geminiLive.connected.value },
+                    sink = { bytes ->
+                        val sent = geminiLive.sendPcm16AudioChunk(bytes)
+                        if (sent) liveAudioDiagnostics.onAudioSent(bytes.size)
+                        sent
+                    },
+                )
+            } catch (_: Exception) {
+                if (generation == micGeneration.get() && isActive) scope.launch {
+                    if (generation == micGeneration.get()) failLiveAudio("Falha no microfone ou no envio de áudio Live. Verifique a permissão e tente novamente.")
+                }
+            } finally {
+                runCatching { echo?.release() }
+                synchronized(micLock) { if (audioRecord === session) audioRecord = null }
+                session?.close()
             }
         }
     }
 
     private fun stopPcmMicCapture() {
+        micGeneration.incrementAndGet()
         micStreamJob?.cancel()
         micStreamJob = null
-        runCatching { echoCanceler?.release() }
-        echoCanceler = null
-        runCatching {
-            audioRecord?.stop()
-            audioRecord?.release()
-        }
-        audioRecord = null
+        // interrupt() unblocks read(); the capture job owns close(), so release never races with a read.
+        synchronized(micLock) { audioRecord?.interrupt() }
     }
 
-    private fun writePcm24kBlocking(pcmBytes: ByteArray) {
-        if (pcmBytes.isEmpty()) return
-        runCatching {
-            val minBuf = AudioTrack.getMinBufferSize(
-                GeminiLiveVoiceClient.OUTPUT_SAMPLE_RATE,
-                AudioFormat.CHANNEL_OUT_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
-            ).coerceAtLeast(4800)
-
-            val track = synchronized(pcmLock) {
-                if (pcmTrack == null) {
-                    pcmTrack = AudioTrack.Builder()
-                        .setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                                .build()
-                        )
-                        .setAudioFormat(
-                            AudioFormat.Builder()
-                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(GeminiLiveVoiceClient.OUTPUT_SAMPLE_RATE)
-                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                                .build()
-                        )
-                        .setBufferSizeInBytes(maxOf(minBuf * 2, pcmBytes.size))
-                        .setTransferMode(AudioTrack.MODE_STREAM)
-                        .build()
-                    pcmTrack?.play()
-                } else if (pcmTrack?.playState != AudioTrack.PLAYSTATE_PLAYING) {
-                    pcmTrack?.play()
-                }
-                pcmTrack
+    private fun writePcm24kBlocking(chunk: PcmChunk) {
+        try {
+            liveAudioDiagnostics.onPlaybackWritten(pcmEngine.write(chunk.generation, chunk.bytes))
+        } catch (_: Exception) {
+            liveAudioDiagnostics.onError(LiveAudioDiagnostics.ErrorCategory.PLAYBACK)
+            scope.launch {
+                if (chunk.generation == pcmEngine.generation) failLiveAudio("Falha na reprodução de áudio Live. Verifique a saída de áudio e tente novamente.")
             }
-            track?.write(pcmBytes, 0, pcmBytes.size)
         }
     }
 
     private fun drainPcmOutQueueAndFlushTrack() {
+        pcmEngine.invalidate()
         while (pcmOutChannel.tryReceive().isSuccess) {
             // descarta áudio pendente imediatamente em barge-in/encerramento
         }
-        synchronized(pcmLock) {
-            runCatching {
-                pcmTrack?.pause()
-                pcmTrack?.flush()
-            }
-        }
+        pcmEngine.silence()
     }
 
     private fun releasePcmTrack() {
-        synchronized(pcmLock) {
-            runCatching {
-                pcmTrack?.pause()
-                pcmTrack?.flush()
-                pcmTrack?.release()
-            }
-            pcmTrack = null
-        }
+        pcmEngine.release()
+        abandonPlaybackFocus()
     }
 
     fun startListening() {
@@ -863,7 +906,7 @@ class VoiceEngineCoordinator @Inject constructor(
     }
 
     fun speak(text: String, allowPaidTtsConsent: Boolean = false) {
-        val clean = text.trim()
+        val clean = SpeechText.fromMarkdown(text)
         if (clean.isBlank()) return
 
         stopSpeaking()
@@ -938,8 +981,9 @@ class VoiceEngineCoordinator @Inject constructor(
 
     fun playPcm24kAudio(pcmBytes: ByteArray) {
         if (pcmBytes.isEmpty()) return
+        requestPlaybackFocus()
         ensurePcmPlayerConsumer()
-        pcmOutChannel.trySend(pcmBytes)
+        pcmOutChannel.trySend(PcmChunk(pcmEngine.generation, pcmBytes))
     }
 
     fun stopSpeaking() {
@@ -954,7 +998,55 @@ class VoiceEngineCoordinator @Inject constructor(
         mediaPlayer = null
         drainPcmOutQueueAndFlushTrack()
         runCatching { systemTts?.stop() }
+        abandonPlaybackFocus()
         updateStatus { it.copy(isSpeaking = false) }
+    }
+
+    /**
+     * Foco de áudio para a fala. Perder o foco (outro app tocando, chamada) para a fala;
+     * não há retomada automática: a pessoa decide quando voltar a ouvir a Gabi.
+     */
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            mainHandler.post { stopSpeaking() }
+        }
+    }
+
+    private fun requestPlaybackFocus() {
+        if (playbackFocus != null) return
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
+            .setOnAudioFocusChangeListener(focusListener, mainHandler)
+            .build()
+        // Se o foco não for concedido, a fala continua: a pessoa já pediu a resposta.
+        runCatching { audioManager?.requestAudioFocus(req) }
+        playbackFocus = req
+    }
+
+    private fun abandonPlaybackFocus() {
+        val req = playbackFocus ?: return
+        playbackFocus = null
+        runCatching { audioManager?.abandonAudioFocusRequest(req) }
+    }
+
+    /**
+     * Chamado quando o app sai do primeiro plano (ex.: o usuário abriu outro app).
+     * Para escuta, fala e Gemini Live e lembra a pausa. Não apaga conversa nem preferências.
+     */
+    fun onAppBackgrounded() {
+        val liveOn = liveReducerState.keepAlive
+        val busy = _status.value.isListening || _status.value.isSpeaking
+        if (!liveOn && !busy) return
+        VoicePauseMemory.markPaused()
+        stopListening()
+        stopSpeaking()
+        if (liveOn) stopGeminiLiveSession()
+        abandonPlaybackFocus()
     }
 
     fun stopAllVoice() {
@@ -984,8 +1076,10 @@ class VoiceEngineCoordinator @Inject constructor(
             })
             cont.invokeOnCancellation { runCatching { systemTts?.stop() } }
             val params = Bundle()
+            requestPlaybackFocus()
             systemTts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
         }
+        abandonPlaybackFocus()
         updateStatus { it.copy(isSpeaking = false) }
     }
 

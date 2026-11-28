@@ -4,6 +4,8 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.novoagentehb.app.agent.orchestrator.ToolDescriptor
+import com.novoagentehb.app.data.providers.CustomProviderRepository
+import com.novoagentehb.app.data.providers.ProviderNetwork
 import com.novoagentehb.app.data.prefs.AppPreferences
 import com.novoagentehb.app.data.prefs.ProviderId
 import com.novoagentehb.app.data.security.SecureKeyVault
@@ -33,6 +35,7 @@ enum class FailureCategory(val label: String) {
     RATE_LIMITED("Limite de requisições (429)"),
     NETWORK_OR_TIMEOUT("Sem rede ou tempo esgotado"),
     PROVIDER_ERROR("Erro do provedor"),
+    MODEL_NOT_FOUND("Modelo ou endpoint inexistente"),
     NO_KEY_CONFIGURED("Chave não configurada")
 }
 
@@ -83,7 +86,9 @@ sealed class ModelTurnResult {
 class ModelRouter @Inject constructor(
     private val okHttpClient: OkHttpClient,
     private val prefs: AppPreferences,
-    private val keyVault: SecureKeyVault
+    private val keyVault: SecureKeyVault,
+    private val customProviders: CustomProviderRepository,
+    private val providerNetwork: ProviderNetwork
 ) {
     suspend fun generateTurn(
         role: ModelRole,
@@ -92,6 +97,21 @@ class ModelRouter @Inject constructor(
         tools: List<ToolDescriptor>,
         explicitProvider: ProviderId? = null
     ): ModelTurnResult {
+        if (explicitProvider == null && customProviders.activeId.first().isNotBlank()) {
+            val custom = customProviders.active()
+                ?: return ModelTurnResult.Failure(ProviderFailure("custom", "", null, FailureCategory.PROVIDER_ERROR, "Provedor inativo ou alterado; selecione e autorize um provedor em Ajustes.", ""))
+            val model = when (role) {
+                ModelRole.CHAT, ModelRole.TASK_SYNTHESIS -> custom.chatModel
+                ModelRole.SCREEN_OP -> custom.screenModel
+                ModelRole.VISION -> custom.visionModel
+                ModelRole.MEDIA_GEN -> return ModelTurnResult.Failure(ProviderFailure(custom.id, "", null, FailureCategory.PROVIDER_ERROR, "Este provedor não tem rota de mídia configurada.", ""))
+            }
+            val key = customProviders.key(custom.id)
+            if (key.isBlank()) return ModelTurnResult.Failure(ProviderFailure(custom.id, model, null, FailureCategory.NO_KEY_CONFIGURED, "Credencial não configurada para ${custom.name}.", ""))
+            return withContext(Dispatchers.IO) {
+                callOpenAiCompatible(custom.id, "${custom.baseUrl}/chat/completions", key, model, systemPrompt, history, tools, providerNetwork.client, true)
+            }
+        }
         val provider = explicitProvider ?: prefs.primaryProvider.first()
         val model = resolveModelForRole(provider, role)
         val apiKey = resolveApiKey(provider)
@@ -145,18 +165,20 @@ class ModelRouter @Inject constructor(
     }
 
     suspend fun resolveModelForRole(provider: ProviderId, role: ModelRole): String {
-        return when (provider) {
-            ProviderId.GEMINI -> when (role) {
-                ModelRole.CHAT, ModelRole.TASK_SYNTHESIS -> prefs.chatModel.first().ifBlank { "gemini-2.5-flash" }
-                ModelRole.SCREEN_OP -> prefs.screenOpModel.first().ifBlank { "gemini-2.5-flash" }
-                ModelRole.VISION -> prefs.visionModel.first().ifBlank { "gemini-2.5-flash" }
-                ModelRole.MEDIA_GEN -> "UNAVAILABLE_IN_CATALOGUE"
-            }
-            ProviderId.GROQ -> "llama-3.3-70b-versatile"
-            ProviderId.OPENROUTER -> "openrouter/free"
-            ProviderId.DEEPSEEK -> "deepseek-chat"
-            ProviderId.ANTHROPIC -> "claude-sonnet-4-20250514"
+        if (role == ModelRole.MEDIA_GEN) return "UNAVAILABLE_IN_CATALOGUE"
+        val fallback = if (role == ModelRole.CHAT || role == ModelRole.TASK_SYNTHESIS) {
+            provider.defaultChatModel
+        } else {
+            provider.defaultTextModel
         }
+        // Explicitly requesting a different provider must not reuse a model ID saved for the active provider.
+        if (provider != prefs.primaryProvider.first()) return fallback
+        return when (role) {
+            ModelRole.CHAT, ModelRole.TASK_SYNTHESIS -> prefs.chatModel.first()
+            ModelRole.SCREEN_OP -> prefs.screenOpModel.first()
+            ModelRole.VISION -> prefs.visionModel.first()
+            ModelRole.MEDIA_GEN -> "UNAVAILABLE_IN_CATALOGUE"
+        }.ifBlank { fallback }
     }
 
     fun resolveApiKey(provider: ProviderId): String = when (provider) {
@@ -173,25 +195,7 @@ class ModelRouter @Inject constructor(
      */
     suspend fun discoverGeminiLiveModels(apiKey: String = resolveApiKey(ProviderId.GEMINI)): Result<List<String>> =
         withContext(Dispatchers.IO) {
-            val clean = apiKey.trim()
-            if (clean.isBlank()) {
-                return@withContext Result.failure(IllegalStateException("Chave Gemini não configurada no cofre."))
-            }
-            val req = Request.Builder()
-                .url("https://generativelanguage.googleapis.com/v1beta/models")
-                .addHeader("x-goog-api-key", clean)
-                .get()
-                .build()
-            runCatching {
-                okHttpClient.newCall(req).execute().use { resp ->
-                    val raw = resp.body?.string().orEmpty()
-                    if (!resp.isSuccessful) {
-                        val fail = classifyHttpFailure("gemini", "models/list", resp.code, raw)
-                        throw IllegalStateException(fail.userSummary)
-                    }
-                    parseGeminiLiveModels(raw)
-                }
-            }
+            runCatching { GeminiLiveDiscovery.list(okHttpClient, apiKey) }
         }
 
     private fun callGeminiNative(
@@ -239,7 +243,9 @@ class ModelRouter @Inject constructor(
         model: String,
         systemPrompt: String,
         history: List<ModelChatMessage>,
-        tools: List<ToolDescriptor>
+        tools: List<ToolDescriptor>,
+        client: OkHttpClient = okHttpClient,
+        privateErrors: Boolean = false
     ): ModelTurnResult {
         val body = buildOpenAiRequestJson(model, systemPrompt, history, tools)
         val req = Request.Builder()
@@ -250,10 +256,10 @@ class ModelRouter @Inject constructor(
             .build()
 
         return runCatching {
-            okHttpClient.newCall(req).execute().use { resp ->
+            client.newCall(req).execute().use { resp ->
                 val raw = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
-                    return@use ModelTurnResult.Failure(classifyHttpFailure(providerId, model, resp.code, raw))
+                    return@use ModelTurnResult.Failure(classifyHttpFailure(providerId, model, resp.code, if (privateErrors) "" else raw))
                 }
                 parseOpenAiResponse(providerId, model, raw)
             }
@@ -265,7 +271,7 @@ class ModelRouter @Inject constructor(
                     httpStatus = null,
                     category = FailureCategory.NETWORK_OR_TIMEOUT,
                     userSummary = "Falha de rede ao consultar $providerId.",
-                    sanitizedDetail = SecureKeyVault.redactSecrets(err.message ?: "Erro de rede")
+                    sanitizedDetail = if (privateErrors) "Falha de rede ou resposta inválida." else SecureKeyVault.redactSecrets(err.message ?: "Erro de rede")
                 )
             )
         }
@@ -343,6 +349,7 @@ class ModelRouter @Inject constructor(
                     FailureCategory.QUOTA_OR_CREDIT
                 statusCode == 403 -> FailureCategory.ACCESS_DENIED
                 statusCode == 402 -> FailureCategory.QUOTA_OR_CREDIT
+                statusCode == 404 -> FailureCategory.MODEL_NOT_FOUND
                 statusCode == 413 -> FailureCategory.PAYLOAD_TOO_LARGE
                 statusCode == 429 && (lower.contains("insufficient_quota") || lower.contains("billing")) ->
                     FailureCategory.QUOTA_OR_CREDIT
@@ -353,6 +360,7 @@ class ModelRouter @Inject constructor(
                 FailureCategory.AUTH_REJECTED -> "Chave rejeitada pelo provedor ($providerId). Verifique em Ajustes."
                 FailureCategory.ACCESS_DENIED -> "Acesso negado para o modelo $modelId ($providerId HTTP 403)."
                 FailureCategory.QUOTA_OR_CREDIT -> "Cota ou saldo insuficiente reportado por $providerId."
+                FailureCategory.MODEL_NOT_FOUND -> "Modelo ou endpoint não encontrado em $providerId (HTTP 404)."
                 FailureCategory.PAYLOAD_TOO_LARGE -> "Contexto/prompt excedeu o limite do modelo (HTTP 413)."
                 FailureCategory.RATE_LIMITED -> "Limite temporário de requisições atingido em $providerId (HTTP 429)."
                 else -> "Provedor $providerId retornou HTTP $statusCode."
@@ -507,6 +515,8 @@ class ModelRouter @Inject constructor(
                 ?: return ModelTurnResult.Failure(
                     ProviderFailure(providerId, modelId, 200, FailureCategory.PROVIDER_ERROR, "JSON inválido.", "")
                 )
+            val reportedModel = runCatching { root.get("model")?.asString }.getOrNull()
+                ?.takeIf { it.matches(Regex("[A-Za-z0-9._:/-]{1,160}")) } ?: modelId
             val msg = root.getAsJsonArray("choices")?.firstOrNull()?.asJsonObject?.getAsJsonObject("message")
                 ?: return ModelTurnResult.Failure(
                     ProviderFailure(providerId, modelId, 200, FailureCategory.PROVIDER_ERROR, "Resposta sem choices.", "")
@@ -527,14 +537,14 @@ class ModelRouter @Inject constructor(
                 }
                 if (name.isNotBlank()) calls.add(ModelToolCall(id, name, parsedArgs))
             }
-            if (calls.isNotEmpty()) return ModelTurnResult.ToolCallReply(calls, providerId, modelId)
+            if (calls.isNotEmpty()) return ModelTurnResult.ToolCallReply(calls, providerId, reportedModel)
 
             val content = msg.get("content")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
             // Alguns modelos via Groq/DeepSeek colocam texto somente em reasoning_content
             val reasoningFallback = msg.get("reasoning_content")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
             val finalReply = content.ifBlank { reasoningFallback }
             return if (finalReply.isNotBlank()) {
-                ModelTurnResult.TextReply(finalReply, providerId, modelId)
+                ModelTurnResult.TextReply(finalReply, providerId, reportedModel)
             } else {
                 ModelTurnResult.Failure(
                     ProviderFailure(providerId, modelId, 200, FailureCategory.PROVIDER_ERROR, "Resposta vazia do provedor.", "")

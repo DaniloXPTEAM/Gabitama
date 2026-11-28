@@ -110,15 +110,14 @@ fun HomeScreen(
     val audioLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            if (pendingLiveAfterPermission) {
-                pendingLiveAfterPermission = false
-                viewModel.onLiveTap(true)
-            } else {
-                viewModel.onMicTap(true)
-            }
-        } else {
-            pendingLiveAfterPermission = false
+        val liveWasPending = pendingLiveAfterPermission
+        pendingLiveAfterPermission = false
+        when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onPermissionResult(granted, liveWasPending)) {
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.onLiveTap(true)
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.REPORT_DENIED -> viewModel.reportLiveMicrophoneDenied()
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.IGNORE ->
+                if (granted) viewModel.onMicTap(true)
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.REQUEST_PERMISSION -> Unit
         }
     }
 
@@ -378,11 +377,12 @@ fun HomeScreen(
                             modifier = Modifier.clickable {
                                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                                     PackageManager.PERMISSION_GRANTED
-                                if (granted) {
-                                    viewModel.onLiveTap(true)
-                                } else {
-                                    pendingLiveAfterPermission = true
-                                    audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onLiveTap(granted)) {
+                                    com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.onLiveTap(true)
+                                    else -> {
+                                        pendingLiveAfterPermission = true
+                                        audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    }
                                 }
                             }
                         ) {

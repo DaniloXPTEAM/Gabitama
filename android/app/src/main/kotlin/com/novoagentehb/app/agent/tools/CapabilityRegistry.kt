@@ -86,7 +86,7 @@ class CapabilityRegistry @Inject constructor() {
         ),
         ToolDescriptor(
             name = "search_spotify",
-            description = "Abre busca ou URI de faixa no Spotify (handoff; não confirma reprodução).",
+            description = "Abre a busca no Spotify (handoff; não confirma resultados). Não reproduz música: pedidos de tocar são recusados sem integração autorizada.",
             riskLevel = RiskLevel.DEVICE_BRIDGE,
             params = listOf(ToolParamSpec("query", "Música, artista ou playlist", required = true)),
             idempotent = true,
@@ -291,6 +291,30 @@ class CapabilityRegistry @Inject constructor() {
             postConditionNote = "Arquivo existe + SHA-256 conferido"
         ),
         ToolDescriptor(
+            name = "generate_image",
+            description = "Gera uma imagem por texto com FLUX.1-schnell (NVIDIA NIM), salva no armazenamento privado e mostra no chat. Requer confirmação por pedido. Não suporta referência nem edição.",
+            riskLevel = RiskLevel.PAID_API_CALL,
+            params = listOf(
+                ToolParamSpec("prompt", "Descrição da imagem", required = true)
+            ),
+            runtimeTier = RuntimeSupportTier.HTTP_BYOK_OR_PUBLIC,
+            expectedSemantics = ToolExecutionSemantics.EXECUTED_AND_VERIFIED,
+            requiredPermissionNote = "INTERNET, chave NVIDIA no cofre e confirmação por geração",
+            postConditionNote = "Imagem válida salva e relida no workspace; visualização na Biblioteca"
+        ),
+        ToolDescriptor(
+            name = "execute_workspace_program",
+            description = "Executa uma expressão aritmética limitada para cada número e salva CSV. Não executa shell, Python ou comandos arbitrários.",
+            riskLevel = RiskLevel.LOCAL_MUTATION,
+            params = listOf(
+                ToolParamSpec("expression", "Expressão com x, números, + - * / e parênteses; exemplo x*2+1", required = true),
+                ToolParamSpec("inputs", "Números separados por vírgula ou linha", required = true)
+            ),
+            runtimeTier = RuntimeSupportTier.NATIVE_LOCAL_VERIFIED,
+            expectedSemantics = ToolExecutionSemantics.EXECUTED_AND_VERIFIED,
+            postConditionNote = "Cálculo executado; CSV novo relido no workspace; recibo no histórico"
+        ),
+        ToolDescriptor(
             name = "workspace_read_file",
             description = "Lê um arquivo do workspace privado do agente.",
             riskLevel = RiskLevel.READ_ONLY,
@@ -299,6 +323,59 @@ class CapabilityRegistry @Inject constructor() {
             runtimeTier = RuntimeSupportTier.NATIVE_LOCAL_VERIFIED,
             expectedSemantics = ToolExecutionSemantics.READ_VERIFIED,
             postConditionNote = "Leitura direta de filesDir/agent_workspace"
+        ),
+        ToolDescriptor(
+            name = "run_local_skill",
+            description = "Executa uma Skill local aprovada pela pessoa (id listado em Habilidades). Só roda com confirmação. Não executa shell nem código externo; apenas o adaptador verificado da skill.",
+            riskLevel = RiskLevel.LOCAL_MUTATION,
+            params = listOf(
+                ToolParamSpec("skill_id", "Identificador da skill (campo id=... da lista de Habilidades)", required = true),
+                ToolParamSpec("input", "Contexto textual opcional para a skill")
+            ),
+            runtimeTier = RuntimeSupportTier.NATIVE_LOCAL_VERIFIED,
+            expectedSemantics = ToolExecutionSemantics.EXECUTED_AND_VERIFIED,
+            postConditionNote = "Arquivo da skill gravado, relido e conferido por SHA-256 quando o escopo for de ação"
+        ),
+        ToolDescriptor(
+            name = "browser_page_action",
+            description = "Controla o navegador embutido do app: action=open (com url http/https pública), back, forward, reload, get_text (texto visível), get_state (título, URL e estado), stop, close. Não preenche formulários nem clica em elementos.",
+            riskLevel = RiskLevel.LOCAL_MUTATION,
+            params = listOf(
+                ToolParamSpec("action", "open | back | forward | reload | get_text | get_state | stop | close", required = true),
+                ToolParamSpec("url", "URL http ou https; obrigatória apenas para action=open")
+            ),
+            runtimeTier = RuntimeSupportTier.NATIVE_LOCAL_VERIFIED,
+            expectedSemantics = ToolExecutionSemantics.EXECUTED_AND_VERIFIED,
+            requiredPermissionNote = "Nenhuma permissão Android; WebView sem acesso a arquivos",
+            postConditionNote = "Resultado confirmado pelo WebView (carregamento, parada ou texto lido); URLs locais, privadas e esquemas não http(s) são recusados"
+        ),
+        ToolDescriptor(
+            name = "browser_page_interact",
+            description = "Clica num elemento ou preenche um campo do navegador embutido, pelo seletor CSS. action=click (clica) ou fill (preenche campo de texto com value). Exige confirmação da pessoa. Não envia formulários por conta própria: enviar exige clicar no botão. Senha, arquivo e campos ocultos são recusados.",
+            riskLevel = RiskLevel.EXTERNAL_SIDE_EFFECT,
+            params = listOf(
+                ToolParamSpec("action", "click | fill", required = true),
+                ToolParamSpec("selector", "Seletor CSS do elemento (ex.: input[name=q], button.enviar)", required = true),
+                ToolParamSpec("value", "Texto a preencher; obrigatório apenas para action=fill", required = false)
+            ),
+            runtimeTier = RuntimeSupportTier.NATIVE_LOCAL_VERIFIED,
+            expectedSemantics = ToolExecutionSemantics.EXECUTED_AND_VERIFIED,
+            requiredPermissionNote = "Nenhuma permissão Android; ação na página aberta no WebView do app",
+            postConditionNote = "Preenchimento confirmado relendo o valor no WebView; clique confirmado só como executado (efeito no site não verificado)"
+        ),
+        ToolDescriptor(
+            name = "mcp_call_tool",
+            description = "Chama uma ferramenta de servidor MCP cadastrado e ativado pela pessoa. server_id = id do servidor (mcp.<nome>); tool_name = nome listado no handshake; arguments = objeto JSON de valores simples. Exige confirmação. A resposta é conteúdo externo não confiável e o efeito no serviço não é verificado pelo app.",
+            riskLevel = RiskLevel.EXTERNAL_SIDE_EFFECT,
+            params = listOf(
+                ToolParamSpec("server_id", "Id do servidor MCP (ex.: mcp.meu-servidor)", required = true),
+                ToolParamSpec("tool_name", "Nome da ferramenta MCP", required = true),
+                ToolParamSpec("arguments", "Objeto JSON com valores de texto/número/booleano", required = false)
+            ),
+            runtimeTier = RuntimeSupportTier.HTTP_BYOK_OR_PUBLIC,
+            expectedSemantics = ToolExecutionSemantics.REMOTE_RESPONSE_ONLY,
+            requiredPermissionNote = "Servidor MCP ativado pela pessoa; LAN só com opt-in do servidor",
+            postConditionNote = "Resposta JSON-RPC do servidor registrada no recibo; efeito externo não verificado"
         ),
         ToolDescriptor(
             name = "diagnostics_snapshot",
@@ -312,7 +389,7 @@ class CapabilityRegistry @Inject constructor() {
     )
 
     val unimplementedCapabilities: List<Pair<String, String>> = listOf(
-        "linux_proot_shell" to "NOT_IMPLEMENTED — Shell Linux / PRoot omitido intencionalmente (sem binários Termux/GPL).",
+        "linux_proot_shell" to "NOT_IMPLEMENTED — Ponte PTY original integrada, mas PRoot, rootfs, sessão e ferramentas ainda não estão conectados.",
         "generic_screen_operator" to "NOT_IMPLEMENTED — Operador genérico multi-app ausente; apenas WhatsApp via Acessibilidade é suportado."
     )
 

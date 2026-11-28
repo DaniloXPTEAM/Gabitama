@@ -33,3 +33,11 @@ __pycache__/
 Thumbs.db
 *.tmp
 *.bak
+
+# Entregas locais geradas, não publicar artefatos binários no repositório
+/entrega-r1-4-2/
+
+# Alpine minirootfs: CI-only debug test asset, never committed or distributed (see docs/TAMA_TWO_PACKAGE_POC.md)
+android/computer-helper/src/debug/assets/alpine-minirootfs-*
+# CI-only PRoot build outputs copied into the helper debug source set (never committed, never distributed).
+android/computer-helper/src/debug/jniLibs/

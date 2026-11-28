@@ -41,7 +41,8 @@ class SafLibraryManager @Inject constructor(
         if (sanitized.isBlank()) {
             return WorkspaceWriteOutcome(false, "", 0L, "", "Nome de arquivo inválido.")
         }
-        val target = File(workspaceRoot, sanitized)
+        val target = workspaceTarget(sanitized)
+            ?: return WorkspaceWriteOutcome(false, sanitized, 0L, "", "Caminho fora do workspace.")
         return runCatching {
             target.parentFile?.mkdirs()
             target.writeText(content, Charsets.UTF_8)
@@ -59,16 +60,41 @@ class SafLibraryManager @Inject constructor(
         }
     }
 
+    /** Create a new artifact only: never replace an existing user file. */
+    fun createWorkspaceFile(relativePath: String, content: String): WorkspaceWriteOutcome =
+        createWorkspaceBytes(relativePath, content.toByteArray(Charsets.UTF_8))
+
+    fun createWorkspaceBytes(relativePath: String, bytes: ByteArray): WorkspaceWriteOutcome {
+        val sanitized = sanitizeRelative(relativePath)
+        if (sanitized.isBlank()) return WorkspaceWriteOutcome(false, "", 0L, "", "Nome de arquivo inválido.")
+        var created: File? = null
+        return try {
+            val target = workspaceTarget(sanitized) ?: return WorkspaceWriteOutcome(false, sanitized, 0L, "", "Caminho fora do workspace.")
+            check(target.parentFile?.let { it.exists() || it.mkdirs() } == true)
+            check(workspaceTarget(sanitized) == target)
+            check(target.createNewFile()) { "Arquivo já existe." }
+            created = target
+            target.writeBytes(bytes)
+            val readBack = target.readBytes()
+            check(readBack.contentEquals(bytes))
+            WorkspaceWriteOutcome(true, sanitized, readBack.size.toLong(), sha256Hex(readBack))
+        } catch (_: Exception) {
+            created?.delete()
+            WorkspaceWriteOutcome(false, sanitized, 0L, "", "Não foi possível criar ou verificar o arquivo sem sobrescrever.")
+        }
+    }
+
     fun readWorkspaceFile(relativePath: String): String? {
         val sanitized = sanitizeRelative(relativePath)
         if (sanitized.isBlank()) return null
-        val target = File(workspaceRoot, sanitized)
+        val target = workspaceTarget(sanitized) ?: return null
         return if (target.exists() && target.isFile) target.readText(Charsets.UTF_8) else null
     }
 
     fun listWorkspaceFiles(): List<LibraryEntry> {
         return workspaceRoot.walkTopDown()
-            .filter { it.isFile }
+            .onEnter { directory -> directory == workspaceRoot || !java.nio.file.Files.isSymbolicLink(directory.toPath()) }
+            .filter { it.isFile && workspaceTarget(it.relativeTo(workspaceRoot).path) != null }
             .sortedByDescending { it.lastModified() }
             .map {
                 LibraryEntry(
@@ -86,14 +112,29 @@ class SafLibraryManager @Inject constructor(
     fun deleteWorkspaceFile(relativePath: String): Boolean {
         val sanitized = sanitizeRelative(relativePath)
         if (sanitized.isBlank()) return false
-        val target = File(workspaceRoot, sanitized)
+        val target = workspaceTarget(sanitized) ?: return false
         return target.exists() && target.delete()
+    }
+
+    fun openWorkspaceFile(relativePath: String): Boolean {
+        val sanitized = sanitizeRelative(relativePath)
+        if (sanitized.isBlank()) return false
+        val target = workspaceTarget(sanitized) ?: return false
+        if (!target.isFile) return false
+        return runCatching {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
+            context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, guessMime(target.name))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            true
+        }.getOrDefault(false)
     }
 
     fun shareWorkspaceFile(relativePath: String): Boolean {
         val sanitized = sanitizeRelative(relativePath)
         if (sanitized.isBlank()) return false
-        val target = File(workspaceRoot, sanitized)
+        val target = workspaceTarget(sanitized) ?: return false
         if (!target.exists() || !target.isFile) return false
         return runCatching {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
@@ -191,6 +232,13 @@ class SafLibraryManager @Inject constructor(
             true
         }.getOrDefault(false)
     }
+
+    /** Reject paths whose resolved target escapes the app-private workspace, including symlinks. */
+    private fun workspaceTarget(relative: String): File? = runCatching {
+        val root = workspaceRoot.canonicalFile
+        val target = File(root, relative).canonicalFile
+        target.takeIf { it.path.startsWith(root.path + File.separator) }
+    }.getOrNull()
 
     private fun sanitizeRelative(raw: String): String =
         raw.trim().replace("..", "").trimStart('/', '\\')

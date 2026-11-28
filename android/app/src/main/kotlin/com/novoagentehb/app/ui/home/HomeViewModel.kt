@@ -95,9 +95,17 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onLiveTap(hasAudioPermission: Boolean) {
-        if (!hasAudioPermission) return
+        if (!hasAudioPermission) {
+            reportLiveMicrophoneDenied()
+            return
+        }
         _voiceError.value = null
         voiceCoordinator.toggleGeminiLiveSession()
+    }
+
+    /** Mesmo texto do Chat: a Home não pode ficar muda quando o microfone é negado. */
+    fun reportLiveMicrophoneDenied() {
+        _voiceError.value = com.novoagentehb.app.ui.chat.LIVE_MIC_DENIED_MESSAGE
     }
 
     fun submitPrompt(text: String) {

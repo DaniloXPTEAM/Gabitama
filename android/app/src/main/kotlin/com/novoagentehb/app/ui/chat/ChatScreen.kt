@@ -81,6 +81,15 @@ fun ChatScreen(
     val context = LocalContext.current
     val hbState by viewModel.hbState.collectAsState()
     val messages by viewModel.messages.collectAsState()
+    // Retomada: ao voltar ao GabiTama (ex.: depois do Spotify), registra o aviso do handoff pendente.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.onAppResumed()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val turnState by viewModel.turnState.collectAsState()
     val voiceState by viewModel.voiceState.collectAsState()
     val voiceError by viewModel.voiceError.collectAsState()
@@ -92,15 +101,14 @@ fun ChatScreen(
     val audioLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            if (pendingLiveAfterPermission) {
-                pendingLiveAfterPermission = false
-                viewModel.toggleLiveSession(true)
-            } else {
-                viewModel.toggleListening(true)
-            }
-        } else {
-            pendingLiveAfterPermission = false
+        val liveWasPending = pendingLiveAfterPermission
+        pendingLiveAfterPermission = false
+        when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onPermissionResult(granted, liveWasPending)) {
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.toggleLiveSession(true)
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.REPORT_DENIED -> viewModel.reportLiveMicrophoneDenied()
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.IGNORE ->
+                if (granted) viewModel.toggleListening(true)
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.REQUEST_PERMISSION -> Unit
         }
     }
 
@@ -166,11 +174,12 @@ fun ChatScreen(
                                 onClick = {
                                     val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                                         PackageManager.PERMISSION_GRANTED
-                                    if (granted) {
-                                        viewModel.toggleLiveSession(true)
-                                    } else {
-                                        pendingLiveAfterPermission = true
-                                        audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onLiveTap(granted)) {
+                                        com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.toggleLiveSession(true)
+                                        else -> {
+                                            pendingLiveAfterPermission = true
+                                            audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                        }
                                     }
                                 }
                             )
@@ -295,6 +304,7 @@ fun ChatScreen(
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = GabiTokens.TextPrimary
                                         )
+                                        if (!isUser) WorkspaceImagePreview(msg.content)
                                         if (!isUser && !msg.providerUsed.isNullOrBlank()) {
                                             Spacer(Modifier.height(4.dp))
                                             Text(

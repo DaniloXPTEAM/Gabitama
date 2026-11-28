@@ -158,22 +158,25 @@ class AndroidDeviceBridge @Inject constructor(
         }
     }
 
+    /**
+     * Abre a BUSCA no Spotify. Não resolve nem abre a primeira faixa: isso reproduziria música
+     * sem pedido de reprodução. Sucesso aqui é handoff; verified=false porque o app não vê a tela.
+     */
     suspend fun searchSpotify(query: String): BridgeOutcome {
-        val trackUri = spotifyBridge.resolveTrackUri(query)
-        val uriToOpen = trackUri ?: "https://open.spotify.com/search/${URLEncoder.encode(query.trim(), "UTF-8")}"
+        val cleanQuery = query.trim()
+        if (cleanQuery.isEmpty()) return BridgeOutcome(false, false, SpotifyOutcomeRules.forBlankQuery().message, "SPOTIFY_QUERY_EMPTY")
+        val uriToOpen = "https://open.spotify.com/search/${URLEncoder.encode(cleanQuery, "UTF-8")}"
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uriToOpen)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (isInstalled("com.spotify.music")) setPackage("com.spotify.music")
         }
         return runCatching {
             context.startActivity(intent)
-            if (trackUri != null) {
-                BridgeOutcome(true, true, "Abrindo faixa correspondente no Spotify ($trackUri).")
-            } else {
-                BridgeOutcome(true, true, "Busca no Spotify aberta para \"$query\".")
-            }
+            val r = SpotifyOutcomeRules.forOpen(opened = true, query = cleanQuery, failureMessage = null)
+            BridgeOutcome(r.success, r.verified, r.message)
         }.getOrElse { err ->
-            BridgeOutcome(false, false, "Não consegui abrir o Spotify: ${err.message}", "SPOTIFY_FAILED")
+            val r = SpotifyOutcomeRules.forOpen(opened = false, query = cleanQuery, failureMessage = "Não consegui abrir o Spotify: ${err.message}")
+            BridgeOutcome(false, false, r.message, r.errorCode)
         }
     }
 
@@ -195,25 +198,19 @@ class AndroidDeviceBridge @Inject constructor(
             isInstalled("com.whatsapp.w4b") -> "com.whatsapp.w4b"
             else -> return BridgeOutcome(false, false, "WhatsApp não está instalado neste aparelho.", "WHATSAPP_MISSING")
         }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            return BridgeOutcome(false, false, "Permissão de contatos necessária para identificar o destinatário.", "MISSING_READ_CONTACTS")
+        }
         val phone = findContactPhone(contactName)?.replace(Regex("[^0-9]"), "")
-        val intent = if (!phone.isNullOrBlank()) {
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")).apply {
-                setPackage(waPkg)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        } else {
-            context.packageManager.getLaunchIntentForPackage(waPkg)?.apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        } ?: return BridgeOutcome(false, false, "Não foi possível abrir o WhatsApp.", "WHATSAPP_LAUNCH_FAILED")
+            ?: return BridgeOutcome(false, false, "Contato não encontrado exatamente ou possui números ambíguos; escolha o nome e número antes de continuar.", "CONTACT_AMBIGUOUS_OR_MISSING")
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")).apply {
+            setPackage(waPkg)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
 
         return runCatching {
             context.startActivity(intent)
-            if (phone != null) {
-                BridgeOutcome(true, true, "Conversa com $contactName aberta no WhatsApp (nenhuma mensagem enviada ainda).")
-            } else {
-                BridgeOutcome(true, false, "WhatsApp aberto; número de \"$contactName\" não localizado nos contatos.")
-            }
+            BridgeOutcome(true, false, "Solicitada abertura da conversa com $contactName; confirme o destinatário no WhatsApp. Nenhuma mensagem foi enviada.")
         }.getOrElse { err ->
             BridgeOutcome(false, false, "Erro ao abrir WhatsApp: ${err.message}", "WHATSAPP_ERROR")
         }
@@ -237,13 +234,13 @@ class AndroidDeviceBridge @Inject constructor(
             if (service.isStopRequested()) break
             delay(150L)
             if (service.isStopRequested()) break
-            if (service.attemptTypeAndSendWhatsApp(message)) {
+            if (service.attemptTypeAndSendWhatsApp(contactName, message)) {
                 sent = true
                 break
             }
         }
         return if (sent) {
-            BridgeOutcome(true, true, "Mensagem enviada via acessibilidade para $contactName.")
+            BridgeOutcome(true, false, "Clique em enviar solicitado via acessibilidade para $contactName; envio e entrega não foram verificados.", "WHATSAPP_SEND_UNVERIFIED")
         } else {
             BridgeOutcome(
                 false,
@@ -432,25 +429,17 @@ class AndroidDeviceBridge @Inject constructor(
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
             return null
         }
-        val normQuery = normalize(contactQuery)
         val projection = arrayOf(
             ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
             ContactsContract.CommonDataKinds.Phone.NUMBER
         )
         return runCatching {
             context.contentResolver.query(
-                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                projection,
-                null,
-                null,
-                null
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI, projection, null, null, null
             )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    val name = normalize(cursor.getString(0).orEmpty())
-                    val number = cursor.getString(1).orEmpty()
-                    if (name.contains(normQuery) && number.isNotBlank()) return@use number
-                }
-                null
+                val contacts = mutableListOf<Pair<String, String>>()
+                while (cursor.moveToNext()) contacts.add(cursor.getString(0).orEmpty() to cursor.getString(1).orEmpty())
+                ContactMatch.uniqueNumber(contactQuery, contacts)
             }
         }.getOrNull()
     }
@@ -492,6 +481,13 @@ class AndroidDeviceBridge @Inject constructor(
             return null
         }
 
+        private fun spotifyIntent(cmd: SpotifyCommandParser.Command): Pair<String, Map<String, String>>? = when (cmd) {
+            is SpotifyCommandParser.Command.Open -> "open_app" to mapOf("app_name" to cmd.appName)
+            is SpotifyCommandParser.Command.Search -> "search_spotify" to mapOf("query" to cmd.query)
+            is SpotifyCommandParser.Command.PlayRequest -> "search_spotify" to mapOf("query" to cmd.target, "mode" to "play")
+            SpotifyCommandParser.Command.NotSpotify -> null
+        }
+
         /**
          * Parser offline de contingência em pt-BR quando não há modelo LLM configurado.
          * Preserva os comandos offline clássicos da Gabi (`voz-latencia`).
@@ -502,6 +498,9 @@ class AndroidDeviceBridge @Inject constructor(
                 // Comando especifico antes de abertura generica de apps.
                 norm.contains("camera") || norm.contains("tirar foto") ->
                     "take_photo" to emptyMap()
+                // Spotify antes das regras genéricas (abrir, pesquisar, tocar): "abre o Spotify" não vira busca.
+                SpotifyCommandParser.parse(input) !is SpotifyCommandParser.Command.NotSpotify ->
+                    spotifyIntent(SpotifyCommandParser.parse(input))
                 norm.startsWith("abrir ") || norm.startsWith("abre ") -> {
                     val app = input.trim().substringAfter(" ").trim()
                     "open_app" to mapOf("app_name" to app)
@@ -537,10 +536,6 @@ class AndroidDeviceBridge @Inject constructor(
                     "read_gmail" to emptyMap()
                 norm.contains("pausar musica") || norm.contains("para a musica") || norm.contains("pausa a musica") ->
                     "pause_music" to emptyMap()
-                norm.startsWith("tocar ") || norm.contains("spotify") -> {
-                    val q = input.replace(Regex("(?i)(tocar|no spotify|spotify)"), "").trim()
-                    "search_spotify" to mapOf("query" to q.ifBlank { "Brasil" })
-                }
                 norm.startsWith("youtube ") || norm.contains("no youtube") -> {
                     val q = input.replace(Regex("(?i)(buscar|pesquisar|no youtube|youtube)"), "").trim()
                     "search_youtube" to mapOf("query" to q)

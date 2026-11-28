@@ -319,6 +319,28 @@ class TaskOrchestrator @Inject constructor(
         return res
     }
 
+    /** Request a bounded local computation through the same confirmation and receipt path as agent tools. */
+    fun requestWorkspaceProgram(expression: String, inputs: String, onResult: (String) -> Unit) {
+        if (_turnState.value.status != TaskStatus.IDLE || _turnState.value.pendingConfirmation != null) {
+            onResult("Outra ação está em andamento ou aguardando confirmação.")
+            return
+        }
+        val taskId = UUID.randomUUID().toString()
+        publishTurnState { it.copy(status = TaskStatus.PLANNING, activeTaskDescription = "Preparando cálculo local…") }
+        currentJob = scope.launch {
+            queueMutex.withLock {
+                val receipt = executeCapabilityWithPolicies(ToolExecutionRequest(
+                    taskId = taskId, idempotencyKey = "$taskId:workspace_program",
+                    capabilityName = "execute_workspace_program", args = mapOf("expression" to expression, "inputs" to inputs)
+                ))
+                if (receipt.status != TaskStatus.AWAITING_CONFIRMATION) {
+                    publishTurnState { it.copy(status = TaskStatus.IDLE, activeTaskDescription = "", lastReceipt = receipt) }
+                    onResult(receipt.summary)
+                }
+            }
+        }
+    }
+
     fun requestMcpToolExecution(
         skillId: String,
         toolName: String,
@@ -410,7 +432,7 @@ class TaskOrchestrator @Inject constructor(
                 }
 
                 val receipt = executeCapabilityWithPolicies(
-                    request = ToolExecutionRequest(
+                    rawRequest = ToolExecutionRequest(
                         taskId = pending.taskId,
                         idempotencyKey = pending.idempotencyKey,
                         capabilityName = pending.capabilityName,
@@ -488,13 +510,25 @@ class TaskOrchestrator @Inject constructor(
                     voiceMode = prefs.voiceMode.first(),
                     prosodyProfile = prefs.prosodyProfile.first(),
                     lastFailure = _turnState.value.lastProviderFailure,
-                    petComponentsPresent = false
+                    petComponentsPresent = false,
+                    liveAudioLines = voiceCoordinator.liveAudioDiagnostics.render()
                 )
             )
             saveAssistantMessage(report, taskId = taskId)
             publishTurnState { it.copy(status = TaskStatus.IDLE, activeTaskDescription = "") }
             hbController.notifyTaskOutcome(true, false, taskId, "Diagnóstico gerado")
             onAssistantReply?.invoke("Relatório de diagnóstico local gerado na tela.")
+            return
+        }
+
+        val imagePrompt = com.novoagentehb.app.agent.media.ImageRequestIntent.parse(text)
+        if (imagePrompt != null) {
+            val receipt = executeCapabilityWithPolicies(ToolExecutionRequest(taskId, "$taskId:generate_image", "generate_image", mapOf("prompt" to imagePrompt), goalId))
+            if (receipt.status != TaskStatus.AWAITING_CONFIRMATION) {
+                saveAssistantMessage(receipt.summary, taskId)
+                publishTurnState { it.copy(status = TaskStatus.IDLE, activeTaskDescription = "", lastReceipt = receipt) }
+                onAssistantReply?.invoke(receipt.summary)
+            }
             return
         }
 
@@ -599,10 +633,11 @@ class TaskOrchestrator @Inject constructor(
     }
 
     suspend fun executeCapabilityWithPolicies(
-        request: ToolExecutionRequest,
+        rawRequest: ToolExecutionRequest,
         providerUsed: String? = null,
         liveCallId: String? = null
     ): ExecutionReceipt {
+        val request = rawRequest
         val descriptor = registry.find(request.capabilityName)
             ?: return ExecutionReceipt(
                 taskId = request.taskId,
@@ -741,6 +776,9 @@ class TaskOrchestrator @Inject constructor(
         val skillsFrag = skillRegistry.activeSkillsPromptFragment()
         return if (skillsFrag.isBlank()) base else "$base\n\n$skillsFrag"
     }
+
+    /** Registra o aviso de retomada (ex.: voltou do Spotify) na mesma sessão do chat. */
+    suspend fun recordResumeNotice(text: String) = saveAssistantMessage(text)
 
     private suspend fun saveAssistantMessage(
         content: String,
