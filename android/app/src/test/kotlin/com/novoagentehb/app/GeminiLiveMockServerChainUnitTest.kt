@@ -70,6 +70,12 @@ class GeminiLiveMockServerChainUnitTest {
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
             onMessage(webSocket, bytes.utf8())
         }
+
+        // Completes the close handshake started by the client (disconnect sends close(1000) without
+        // waiting). Without this reply the server socket stays open and MockWebServer.shutdown() fails.
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+            webSocket.close(code, reason)
+        }
     }
 
     private fun awaitTrue(timeoutMs: Long = 5_000, condition: () -> Boolean): Boolean {
