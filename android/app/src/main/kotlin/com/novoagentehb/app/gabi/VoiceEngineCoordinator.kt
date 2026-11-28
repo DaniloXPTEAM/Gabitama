@@ -470,6 +470,8 @@ class VoiceEngineCoordinator @Inject constructor(
     private val micGeneration = java.util.concurrent.atomic.AtomicLong()
     private data class PcmChunk(val generation: Long, val bytes: ByteArray)
     private val pcmEngine = PcmPlaybackEngine(GeminiLiveVoiceClient.OUTPUT_SAMPLE_RATE) { pcmAudioFactory }
+    /** Contadores sanitizados da cadeia Live; lidos pelo `/diagnostico`. Não guardam áudio. */
+    val liveAudioDiagnostics = LiveAudioDiagnostics()
     private val pcmOutChannel = Channel<PcmChunk>(capacity = Channel.UNLIMITED)
     private val audioManager: AudioManager? by lazy { context.getSystemService(AudioManager::class.java) }
     private var playbackFocus: AudioFocusRequest? = null
@@ -531,6 +533,7 @@ class VoiceEngineCoordinator @Inject constructor(
             geminiLive.events.collect { evt ->
                 // A queued callback must not revive a session stopped by the user or after failure.
                 if (!liveReducerState.keepAlive) return@collect
+                val previousLiveState = liveReducerState.state
                 val decision = GeminiLiveSessionReducer.reduce(liveReducerState, evt)
                 liveReducerState = liveReducerState.copy(
                     state = decision.nextState,
@@ -539,6 +542,19 @@ class VoiceEngineCoordinator @Inject constructor(
                 )
 
                 val turnFlush = turnAggregator.onEvent(evt)
+
+                when (evt) {
+                    is GeminiLiveEvent.AudioOutput -> liveAudioDiagnostics.onAudioReceived(evt.pcm24k.size)
+                    is GeminiLiveEvent.Interrupted -> liveAudioDiagnostics.onInterrupted()
+                    is GeminiLiveEvent.ConnectionFailed -> liveAudioDiagnostics.onError(LiveAudioDiagnostics.ErrorCategory.CONNECTION)
+                    else -> Unit
+                }
+                if (decision.nextState == LiveSessionState.RECONNECTING && previousLiveState != LiveSessionState.RECONNECTING) {
+                    liveAudioDiagnostics.onReconnected()
+                }
+                if (evt is GeminiLiveEvent.Ready && previousLiveState == LiveSessionState.RECONNECTING) {
+                    liveAudioDiagnostics.onResumed()
+                }
 
                 if (evt is GeminiLiveEvent.Ready || evt is GeminiLiveEvent.ConnectionFailed || evt is GeminiLiveEvent.Closed) {
                     liveWatchdogJob?.cancel()
@@ -640,11 +656,19 @@ class VoiceEngineCoordinator @Inject constructor(
         // The microphone gate is part of the microphone path; the test seam (microphoneEnabled = false) skips both.
         if (microphoneEnabled && !micPermissionCheck()) {
             val msg = "Permissão de microfone necessária para Gemini Live."
+            liveAudioDiagnostics.onMicPermission(LiveAudioDiagnostics.MicPermission.DENIED)
+            liveAudioDiagnostics.onCaptureBlocked(LiveAudioDiagnostics.CaptureBlock.NO_PERMISSION)
+            liveAudioDiagnostics.onError(LiveAudioDiagnostics.ErrorCategory.PERMISSION)
             updateStatus { it.copy(liveSessionState = LiveSessionState.BLOCKED, liveConnectionError = msg) }
             _events.tryEmit(VoiceTranscriptEvent.VoiceError(msg))
             return
         }
         turnAggregator.reset()
+        liveAudioDiagnostics.reset()
+        liveAudioDiagnostics.onMicPermission(
+            if (!microphoneEnabled || micPermissionCheck()) LiveAudioDiagnostics.MicPermission.GRANTED
+            else LiveAudioDiagnostics.MicPermission.DENIED
+        )
         liveReducerState = LiveReducerInput(state = LiveSessionState.CONNECTING, keepAlive = true, reconnectAttempts = 0)
         liveConnectJob = scope.launch { connectGeminiLiveInternal(isReconnect = false) }
     }
@@ -661,6 +685,7 @@ class VoiceEngineCoordinator @Inject constructor(
 
         val model = prefs.liveVoiceModel.first().ifBlank { AppPreferences.DEFAULT_GEMINI_LIVE_MODEL }
         activeLiveModel = model
+        liveAudioDiagnostics.onModelResolved(model)
         val city = prefs.defaultCity.first()
         val systemPrompt = GabiPersona.buildSystemPrompt(defaultCity = city)
 
@@ -773,6 +798,7 @@ class VoiceEngineCoordinator @Inject constructor(
                 if (AcousticEchoCanceler.isAvailable()) {
                     echo = runCatching { AcousticEchoCanceler.create(created.audioSessionId)?.apply { enabled = true } }.getOrNull()
                 }
+                liveAudioDiagnostics.onCaptureStarted()
                 scope.launch {
                     if (generation == micGeneration.get() && liveReducerState.state == LiveSessionState.ACTIVE) {
                         updateStatus { it.copy(isListening = true) }
@@ -781,7 +807,11 @@ class VoiceEngineCoordinator @Inject constructor(
                 created.pump(
                     buffer = ByteArray(1280),
                     active = { isActive && generation == micGeneration.get() && geminiLive.connected.value },
-                    sink = { bytes -> geminiLive.sendPcm16AudioChunk(bytes) },
+                    sink = { bytes ->
+                        val sent = geminiLive.sendPcm16AudioChunk(bytes)
+                        if (sent) liveAudioDiagnostics.onAudioSent(bytes.size)
+                        sent
+                    },
                 )
             } catch (_: Exception) {
                 if (generation == micGeneration.get() && isActive) scope.launch {
@@ -805,8 +835,9 @@ class VoiceEngineCoordinator @Inject constructor(
 
     private fun writePcm24kBlocking(chunk: PcmChunk) {
         try {
-            pcmEngine.write(chunk.generation, chunk.bytes)
+            liveAudioDiagnostics.onPlaybackWritten(pcmEngine.write(chunk.generation, chunk.bytes))
         } catch (_: Exception) {
+            liveAudioDiagnostics.onError(LiveAudioDiagnostics.ErrorCategory.PLAYBACK)
             scope.launch {
                 if (chunk.generation == pcmEngine.generation) failLiveAudio("Falha na reprodução de áudio Live. Verifique a saída de áudio e tente novamente.")
             }

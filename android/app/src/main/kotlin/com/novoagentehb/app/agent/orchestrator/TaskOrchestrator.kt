@@ -510,7 +510,8 @@ class TaskOrchestrator @Inject constructor(
                     voiceMode = prefs.voiceMode.first(),
                     prosodyProfile = prefs.prosodyProfile.first(),
                     lastFailure = _turnState.value.lastProviderFailure,
-                    petComponentsPresent = false
+                    petComponentsPresent = false,
+                    liveAudioLines = voiceCoordinator.liveAudioDiagnostics.render()
                 )
             )
             saveAssistantMessage(report, taskId = taskId)

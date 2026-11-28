@@ -268,4 +268,14 @@ class PcmPlaybackEngineUnitTest {
         assertArrayEquals(second, factory.tracks[1].received.toByteArray())
         assertNull(factory.tracks[1].errorCode)
     }
+
+    @Test
+    fun writeReturnsOnlyBytesAcceptedByTheTrack() {
+        val factory = FakeFactory()
+        val engine = PcmPlaybackEngine(24_000) { factory }
+        val accepted = engine.write(engine.generation, pcm(3000))
+        assertEquals(3000, accepted)
+        assertEquals(0, engine.write(engine.generation + 1, pcm(100)))
+        engine.release()
+    }
 }

@@ -101,16 +101,14 @@ fun ChatScreen(
     val audioLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            if (pendingLiveAfterPermission) {
-                pendingLiveAfterPermission = false
-                viewModel.toggleLiveSession(true)
-            } else {
-                viewModel.toggleListening(true)
-            }
-        } else {
-            if (pendingLiveAfterPermission) viewModel.reportLiveMicrophoneDenied()
-            pendingLiveAfterPermission = false
+        val liveWasPending = pendingLiveAfterPermission
+        pendingLiveAfterPermission = false
+        when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onPermissionResult(granted, liveWasPending)) {
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.toggleLiveSession(true)
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.REPORT_DENIED -> viewModel.reportLiveMicrophoneDenied()
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.IGNORE ->
+                if (granted) viewModel.toggleListening(true)
+            com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.REQUEST_PERMISSION -> Unit
         }
     }
 
@@ -176,11 +174,12 @@ fun ChatScreen(
                                 onClick = {
                                     val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                                         PackageManager.PERMISSION_GRANTED
-                                    if (granted) {
-                                        viewModel.toggleLiveSession(true)
-                                    } else {
-                                        pendingLiveAfterPermission = true
-                                        audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onLiveTap(granted)) {
+                                        com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.toggleLiveSession(true)
+                                        else -> {
+                                            pendingLiveAfterPermission = true
+                                            audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                        }
                                     }
                                 }
                             )

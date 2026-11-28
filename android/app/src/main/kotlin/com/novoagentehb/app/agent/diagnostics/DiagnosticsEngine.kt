@@ -15,7 +15,9 @@ data class DiagnosticsInput(
     val voiceMode: VoiceModeId,
     val prosodyProfile: String,
     val lastFailure: ProviderFailure? = null,
-    val petComponentsPresent: Boolean = false
+    val petComponentsPresent: Boolean = false,
+    /** Linhas sanitizadas do estado de áudio Live (ver LiveAudioDiagnostics.render). */
+    val liveAudioLines: List<String> = emptyList()
 )
 
 /**
@@ -49,6 +51,10 @@ class DiagnosticsEngine @Inject constructor() {
             appendLine("motor_voz: ${input.voiceMode.id} (perfil=${input.prosodyProfile})")
             appendLine("ultima_falha_rede: $failureSummary")
             appendLine("camada_pet_excluida: ${!input.petComponentsPresent}")
+            if (input.liveAudioLines.isNotEmpty()) {
+                appendLine("--- áudio Gemini Live (sem conteúdo de áudio) ---")
+                input.liveAudioLines.forEach { appendLine(it) }
+            }
         }.trim()
 
         return SecureKeyVault.redactSecrets(rawReport)

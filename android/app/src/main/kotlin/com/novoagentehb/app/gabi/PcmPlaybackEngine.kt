@@ -26,12 +26,15 @@ internal class PcmPlaybackEngine(
     /** Current generation. Chunks queued with an older value are discarded. */
     val generation: Long get() = gen.get()
 
-    /** Writes one chunk. Throws on initialization failure, platform error or a stalled track. */
-    fun write(chunkGeneration: Long, bytes: ByteArray) {
-        if (bytes.isEmpty() || chunkGeneration != gen.get()) return
+    /**
+     * Writes one chunk. Returns the bytes accepted by the track, 0 when the chunk was discarded by an
+     * invalidation or release. Throws on initialization failure, platform error or a stalled track.
+     */
+    fun write(chunkGeneration: Long, bytes: ByteArray): Int {
+        if (bytes.isEmpty() || chunkGeneration != gen.get()) return 0
         val minBuf = PcmIoContracts.requireBufferSize(factory().minPlaybackBufferSize(sampleRate)).coerceAtLeast(4800)
         synchronized(lock) {
-            if (chunkGeneration != gen.get()) return
+            if (chunkGeneration != gen.get()) return 0
             if (track == null) {
                 track = factory().createPlayback(sampleRate, maxOf(minBuf * 2, bytes.size))
             }
@@ -43,8 +46,8 @@ internal class PcmPlaybackEngine(
         var stalledSince = -1L
         while (offset < bytes.size) {
             val accepted = synchronized(lock) {
-                if (chunkGeneration != gen.get()) return
-                val current = track ?: return
+                if (chunkGeneration != gen.get()) return offset
+                val current = track ?: return offset
                 current.writeNonBlocking(bytes, offset, minOf(bytes.size - offset, WRITE_SLICE))
             }
             check(accepted >= 0) { "Falha de reprodução de áudio (código $accepted)." }
@@ -58,6 +61,7 @@ internal class PcmPlaybackEngine(
             check(now - stalledSince < stallTimeoutNanos) { "Reprodução de áudio sem progresso." }
             Thread.sleep(WAIT_MILLIS)
         }
+        return offset
     }
 
     /** Makes every chunk queued before this call inert, including a write already in progress. */
