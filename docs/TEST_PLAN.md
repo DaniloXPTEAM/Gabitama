@@ -4,7 +4,7 @@
 
 | Suíte | Localização | Ferramenta | Execução atual no sandbox |
 | --- | --- | --- | --- |
-| T1 — Auditoria IP / zero GPL / zero Pet / SBOM | `scripts/license-audit/audit_ip_and_no_pet.py` | Python `unittest` | **EXECUTADA E APROVADA (4/4 PASS)** |
+| T1 — Auditoria IP / zero GPL / zero Pet / SBOM | `scripts/license-audit/audit_ip_and_no_pet.py` | Python `unittest` | **EXECUTADA E APROVADA (4/4 PASS)** — *CORREÇÃO 30/11/2026: "zero GPL" é falso; o teste só verifica `libs.versions.toml`, não prova ausência de GPL* |
 | T2 — Integridade XML, JSON, 1.324 SHA-256, Kotlin, rotas e `strings.xml` | `scripts/tests/verify_project_integrity.py` | Python `unittest` | **EXECUTADA E APROVADA (5/5 PASS)** |
 | T3 — Testes unitários JVM de agência, política, diagnóstico, router e voz | `android/app/src/test/kotlin/com/novoagentehb/app/{AgentCoreUnitTest,ModelRouterAndVoiceUnitTest}.kt` | JUnit 4 (`./gradlew testDebugUnitTest`) | **ESCRITA (`NOT_EXECUTED_IN_SANDBOX` — sem JDK/Gradle)** |
 | T4 — Build Debug & Verificação de Pacote/Assinatura | `android/` (`./gradlew assembleDebug`) | Gradle / AGP 8.7.0 / Android SDK 34 | **BLOCKED neste sandbox (`java`/`gradle`/`sdk` ausentes)** |
