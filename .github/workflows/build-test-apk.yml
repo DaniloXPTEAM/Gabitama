@@ -5,8 +5,6 @@ name: Build APK de teste (artefato privado, sem release)
 # Permissões mínimas: leitura do repositório; sem segredos persistidos.
 
 on:
-  push:
-    branches: [arena/186c3b10-gabitama]
   workflow_dispatch:
 
 permissions:
