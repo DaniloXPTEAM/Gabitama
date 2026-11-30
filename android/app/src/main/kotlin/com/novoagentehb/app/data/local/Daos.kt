@@ -21,6 +21,10 @@ interface ChatMessageDao {
 
     @Query("DELETE FROM chat_messages")
     suspend fun clearAll()
+
+    /** Leitura somente para backup: não altera o banco nem o esquema. */
+    @Query("SELECT * FROM chat_messages ORDER BY createdAt ASC, id ASC")
+    suspend fun allForBackup(): List<ChatMessageEntity>
 }
 
 @Dao
