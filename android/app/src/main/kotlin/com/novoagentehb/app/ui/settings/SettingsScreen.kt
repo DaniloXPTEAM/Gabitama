@@ -1,5 +1,7 @@
 package com.novoagentehb.app.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,6 +81,11 @@ fun SettingsScreen(
     val statusBanner by viewModel.statusBanner.collectAsState()
     val exportJson by viewModel.exportJson.collectAsState()
     val diagnosticsText by viewModel.diagnosticsText.collectAsState()
+    val chatBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri: android.net.Uri? ->
+        if (uri != null) viewModel.backupGabiChatTo(uri)
+    }
 
     var geminiKeyInput by remember { mutableStateOf("") }
     var groqKeyInput by remember { mutableStateOf("") }
@@ -465,7 +472,7 @@ fun SettingsScreen(
                                 OutlinedButton(onClick = { viewModel.generateExport() }, shape = CircleShape, modifier = Modifier.weight(1f)) {
                                     Text("Exportar JSON", color = GabiTokens.GoldAccent)
                                 }
-                                OutlinedButton(onClick = { viewModel.backupGabiChat() }, shape = CircleShape, modifier = Modifier.weight(1f)) {
+                                OutlinedButton(onClick = { chatBackupLauncher.launch(null) }, shape = CircleShape, modifier = Modifier.weight(1f)) {
                                     Text("Backup do chat", color = GabiTokens.GoldAccent)
                                 }
                                 OutlinedButton(onClick = { viewModel.runLocalDiagnostics() }, shape = CircleShape, modifier = Modifier.weight(1f)) {

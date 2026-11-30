@@ -239,10 +239,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Grava o chat da Gabi em uma pasta privada do app. Não altera o banco. */
-    fun backupGabiChat() {
+    /** Grava o chat da Gabi na pasta escolhida pelo usuário. Não altera o banco. */
+    fun backupGabiChatTo(treeUri: android.net.Uri) {
         viewModelScope.launch {
-            _statusBanner.value = runCatching { chatBackup.exportNow() }
+            _statusBanner.value = runCatching { chatBackup.exportToTree(treeUri) }
                 .getOrElse { "Falha no backup do chat: ${it.message ?: it::class.java.simpleName}" }
         }
     }
