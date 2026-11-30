@@ -465,6 +465,9 @@ fun SettingsScreen(
                                 OutlinedButton(onClick = { viewModel.generateExport() }, shape = CircleShape, modifier = Modifier.weight(1f)) {
                                     Text("Exportar JSON", color = GabiTokens.GoldAccent)
                                 }
+                                OutlinedButton(onClick = { viewModel.backupGabiChat() }, shape = CircleShape, modifier = Modifier.weight(1f)) {
+                                    Text("Backup do chat", color = GabiTokens.GoldAccent)
+                                }
                                 OutlinedButton(onClick = { viewModel.runLocalDiagnostics() }, shape = CircleShape, modifier = Modifier.weight(1f)) {
                                     Text("Diagnóstico", color = GabiTokens.TealAccent)
                                 }

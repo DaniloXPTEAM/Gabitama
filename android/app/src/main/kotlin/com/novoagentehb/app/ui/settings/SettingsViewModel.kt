@@ -7,6 +7,7 @@ import com.novoagentehb.app.agent.diagnostics.DiagnosticsInput
 import com.novoagentehb.app.agent.models.ModelRouter
 import com.novoagentehb.app.agent.orchestrator.TaskOrchestrator
 import com.novoagentehb.app.data.migration.ExplicitDataExporter
+import com.openminis.app.backup.GabiChatBackupService
 import com.novoagentehb.app.data.providers.CustomProvider
 import com.novoagentehb.app.data.providers.CustomProviderFormat
 import com.novoagentehb.app.data.providers.CustomProviderRepository
@@ -32,6 +33,7 @@ class SettingsViewModel @Inject constructor(
     private val prefs: AppPreferences,
     private val keyVault: SecureKeyVault,
     private val exporter: ExplicitDataExporter,
+    private val chatBackup: GabiChatBackupService,
     private val diagnosticsEngine: DiagnosticsEngine,
     private val orchestrator: TaskOrchestrator,
     private val modelRouter: ModelRouter,
@@ -234,6 +236,14 @@ class SettingsViewModel @Inject constructor(
     fun generateExport() {
         viewModelScope.launch {
             _exportJson.value = exporter.exportToJson()
+        }
+    }
+
+    /** Grava o chat da Gabi em uma pasta privada do app. Não altera o banco. */
+    fun backupGabiChat() {
+        viewModelScope.launch {
+            _statusBanner.value = runCatching { chatBackup.exportNow() }
+                .getOrElse { "Falha no backup do chat: ${it.message ?: it::class.java.simpleName}" }
         }
     }
 
