@@ -9,7 +9,7 @@ name: Validação técnica GabiTama (sem artefatos)
 
 on:
   push:
-    branches: [main, arena/1dba9faf-gabitama]
+    branches: [main, arena/1dba9faf-gabitama, arena/186c3b10-gabitama]
   workflow_dispatch:
 
 permissions:
