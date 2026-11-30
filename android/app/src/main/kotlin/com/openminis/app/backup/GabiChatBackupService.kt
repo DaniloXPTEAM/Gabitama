@@ -17,9 +17,10 @@ import kotlinx.coroutines.withContext
 /**
  * Grava o chat da Gabi na pasta escolhida pelo usuário (SAF, OpenDocumentTree).
  *
- * Fluxo: escreve o pacote numa pasta temporária privada, copia cada arquivo
- * para uma subpasta `gabi-chat-<data>` dentro da pasta escolhida e apaga a
- * temporária. Só lê o banco; não apaga nem altera dados.
+ * Layout do pacote (igual ao do Tama): `manifest.json` na raiz e os dados em
+ * `data/`. O pacote é montado numa pasta temporária privada, copiado para uma
+ * subpasta `gabi-chat-<data>` da pasta escolhida e a temporária é apagada.
+ * Só lê o banco; não apaga nem altera dados.
  */
 @Singleton
 class GabiChatBackupService @Inject constructor(
@@ -31,18 +32,31 @@ class GabiChatBackupService @Inject constructor(
         val temp = File(context.cacheDir, "gabi-chat-tmp-$stamp")
         check(temp.mkdirs() || temp.isDirectory) { "não foi possível criar a pasta temporária" }
         try {
-            val counts = GabiChatBackupSource.exportTo(chatMessageDao, temp)
+            val dataDir = File(temp, "data").apply { mkdirs() }
+            val counts = GabiChatBackupSource.exportTo(chatMessageDao, dataDir)
+            GabiChatPackageManifest.write(temp, counts.messages, appVersion())
+
             val root = DocumentFile.fromTreeUri(context, treeUri)
                 ?: error("pasta escolhida inacessível")
             check(root.canWrite()) { "sem permissão de escrita na pasta escolhida" }
             val target = root.createDirectory("gabi-chat-$stamp")
                 ?: error("não foi possível criar a subpasta na pasta escolhida")
+
             var copied = 0
-            temp.listFiles().orEmpty().sortedBy { it.name }.forEach { source ->
-                val doc = target.createFile("application/octet-stream", source.name)
-                    ?: error("não foi possível criar ${source.name}")
+            val base = temp.canonicalFile
+            base.walkTopDown().filter { it.isFile }.sortedBy { it.path }.forEach { source ->
+                val parts = source.relativeTo(base).path.split(File.separatorChar)
+                var dir: DocumentFile = target
+                for (folder in parts.dropLast(1)) {
+                    dir = dir.findFile(folder)?.takeIf { it.isDirectory }
+                        ?: dir.createDirectory(folder)
+                        ?: error("não foi possível criar a pasta $folder")
+                }
+                val name = parts.last()
+                val doc = dir.createFile("application/octet-stream", name)
+                    ?: error("não foi possível criar $name")
                 val out = context.contentResolver.openOutputStream(doc.uri)
-                    ?: error("não foi possível abrir ${source.name} para escrita")
+                    ?: error("não foi possível abrir $name para escrita")
                 out.use { dest -> source.inputStream().use { it.copyTo(dest) } }
                 copied += 1
             }
@@ -52,4 +66,8 @@ class GabiChatBackupService @Inject constructor(
             temp.deleteRecursively()
         }
     }
+
+    private fun appVersion(): String = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
+    }.getOrDefault("?")
 }
