@@ -1,0 +1,56 @@
+name: Build APK de teste (artefato privado, sem release)
+
+# Build de teste solicitado pelo proprietário. Não cria release nem pré-release.
+# O APK fica só como artefato temporário (3 dias). Não é distribuição nem homologação.
+# Permissões mínimas: leitura do repositório; sem segredos persistidos.
+
+on:
+  push:
+    branches: [arena/186c3b10-gabitama]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-test-apk:
+    name: APK debug de teste
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout (somente leitura)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar APK debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Registrar SHA-256 do APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          echo "::notice title=SHA256 APK de teste::$(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "::notice title=Tamanho::$(stat -c%s "$APK") bytes"
+
+      - name: Enviar APK de teste (artefato privado, 3 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gabitama-teste-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+          if-no-files-found: error
