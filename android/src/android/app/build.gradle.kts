@@ -222,8 +222,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.4.0")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("com.google.code.gson:gson:2.11.0")
-    implementation("com.google.dagger:hilt-android:2.52")
-    ksp("com.google.dagger:hilt-android-compiler:2.52")
+    implementation("com.google.dagger:hilt-android:2.56.2")
+    ksp("com.google.dagger:hilt-android-compiler:2.56.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     // Compose BOM
     val composeBom = platform("androidx.compose:compose-bom:2025.09.00")
