@@ -1,7 +1,7 @@
 package com.novoagentehb.app.agent.diagnostics
 
 import android.os.Build
-import com.novoagentehb.app.BuildConfig
+import com.openminis.app.BuildConfig
 import com.novoagentehb.app.agent.models.ProviderFailure
 import com.novoagentehb.app.data.prefs.ProviderId
 import com.novoagentehb.app.data.prefs.VoiceModeId

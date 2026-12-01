@@ -65,6 +65,8 @@ android {
 
         // System prompt prefix required by Anthropic for Claude Code OAuth
         // credentials. Empty in the public mirror (see provider-customization.properties).
+        buildConfigField("String", "PROVISIONAL_INTERNAL_ID", "\"\"")
+        buildConfigField("long", "BUILD_TIME", "0L")
         buildConfigField(
             "String",
             "ANTHROPIC_OAUTH_IDENTIFIER_PROMPT",

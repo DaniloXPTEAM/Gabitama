@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_proactive">Avisos da Gabi</string>
+    <string name="notification_channel_proactive_desc">Avisos proativos autorizados pela pessoa</string>
+    <string name="notification_channel_voice">Voz e Sessão da Gabi</string>
+    <string name="notification_channel_voice_desc">Sessão ativa da assistente e execução de tarefas</string>
+    <string name="reminder_channel_desc">Notificações dos lembretes criados com a Gabi</string>
+    <string name="reminder_channel_name">Lembretes</string>
+    <string name="reminder_notification_title">Lembrete da Gabi</string>
+</resources>
