@@ -1,0 +1,74 @@
+name: "Validação: base Tama V2 compila (sem artefatos)"
+
+# Verifica a base do app (árvore do Tama V2 neste branch) com os mesmos passos
+# do próprio Tama. Não gera APK exportado, release nem artefato.
+on:
+  push:
+    branches: [arena/186c3b10-gabitama]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: 27.2.12479018
+
+jobs:
+  base-tama-build:
+    name: Build debug da base Tama V2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: false
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-36 build-tools;35.0.0 cmake;3.22.1 ndk;${{ env.NDK_VERSION }}
+
+      - name: Compilar dependências nativas (script do Tama)
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          export GOROOT="$(go env GOROOT)" GOPATH="$(go env GOPATH)"
+          export PATH="$GOPATH/bin:$PATH"
+          bash scripts/android/build-natives.sh
+
+      - name: Montar APK debug (somente verificação)
+        working-directory: android/src/android
+        run: |
+          set -o pipefail
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          # Heap do Gradle/Kotlin: o gradle.properties do Tama (2 GB) não basta para o compilador.
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8/' gradle.properties
+          echo "kotlin.daemon.jvmargs=-Xmx4g" >> gradle.properties
+          ./gradlew :app:assembleDebug --console=plain --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+
+      - name: Diagnóstico da falha (anotações, sem artefato)
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, re
+          log = os.path.join(os.environ['RUNNER_TEMP'], 'gradle.log')
+          try:
+              lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
+          except FileNotFoundError:
+              lines = ['gradle.log ausente']
+          keys = re.compile(r'What went wrong|FAILED|Could not|^e: |error:|Caused by|Execution failed', re.I)
+          picked = [l for l in lines if keys.search(l)][:40] or lines[-40:]
+          for l in picked:
+              print('::error title=Gradle::' + l.replace('\r', '')[:300])
+          PY
