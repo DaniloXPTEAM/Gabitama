@@ -625,6 +625,10 @@ private fun TabHeader(
                         onClick = { menu = false; navController.safeNavigate(io.github.nanomuse.ui.sysfiles.ROUTE_SYSTEM_FILES) },
                     )
                     DropdownMenuItem(
+                        text = { Text(stringResource(com.openminis.app.R.string.gabi_open_menu)) },
+                        onClick = { menu = false; navController.safeNavigate(Routes.GABI) },
+                    )
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.nm_drawer_settings)) },
                         onClick = { menu = false; navController.safeNavigate(Routes.SETTINGS) },
                     )

@@ -87,6 +87,8 @@ private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
 
 object Routes {
     const val SESSION_LIST = "sessions"
+    /** Gabi: the Gabi app graph (home, habitat, chat, HB) hosted inside the Tama shell. */
+    const val GABI = "gabi"
     const val CHAT = "chat/{sessionId}"
     const val SETTINGS = "settings"
     const val PROVIDER_LIST = "providers"
@@ -590,6 +592,10 @@ fun AppNavigation(
         // share handoff, Move-to, the widget, notifications — and every one of
         // them keeps working unchanged. On a phone the scaffold resolves to a
         // single pane, so those pushes look and behave exactly as before.
+        composable(Routes.GABI) {
+            com.novoagentehb.app.app.navigation.NovoAgenteNavGraph()
+        }
+
         composable(Routes.SESSION_LIST) {
             // nanoMuse: compact windows open on the home shell (main chat +
             // bottom tabs); the upstream split keeps wide windows.
