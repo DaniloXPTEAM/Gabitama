@@ -7,11 +7,9 @@ import android.os.Build
 import com.openminis.app.R
 import com.novoagentehb.app.agent.orchestrator.TaskOrchestrator
 import com.novoagentehb.app.gabi.HBCharacterController
-import dagger.hilt.android.HiltAndroidApp
 import dagger.Lazy
 import javax.inject.Inject
 
-@HiltAndroidApp
 class NovoAgenteApplication : Application() {
 
     // Inicializa os coordenadores globais no startup para manter voz, Live tool-calls e HB sincronizados
