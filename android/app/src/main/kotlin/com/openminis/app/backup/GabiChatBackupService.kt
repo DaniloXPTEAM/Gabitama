@@ -32,9 +32,7 @@ class GabiChatBackupService @Inject constructor(
         val temp = File(context.cacheDir, "gabi-chat-tmp-$stamp")
         check(temp.mkdirs() || temp.isDirectory) { "não foi possível criar a pasta temporária" }
         try {
-            val dataDir = File(temp, "data").apply { mkdirs() }
-            val counts = GabiChatBackupSource.exportTo(chatMessageDao, dataDir)
-            GabiChatPackageManifest.write(temp, counts.messages, appVersion())
+            val counts = stagePackage(temp)
 
             val root = DocumentFile.fromTreeUri(context, treeUri)
                 ?: error("pasta escolhida inacessível")
@@ -67,7 +65,19 @@ class GabiChatBackupService @Inject constructor(
         }
     }
 
-    private fun appVersion(): String = runCatching {
+    /**
+     * Monta o pacote completo (dados em `data/` e `manifest.json`) dentro de [temp].
+     * Não usa SAF; é a parte testável no emulador com Room real.
+     */
+    suspend fun stagePackage(temp: File): GabiChatPackageCounts = withContext(Dispatchers.IO) {
+        check(temp.mkdirs() || temp.isDirectory) { "não foi possível criar a pasta do pacote" }
+        val dataDir = File(temp, "data").apply { mkdirs() }
+        val counts = GabiChatBackupSource.exportTo(chatMessageDao, dataDir)
+        GabiChatPackageManifest.write(temp, counts.messages, appVersion())
+        counts
+    }
+
+    private fun appVersion() = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
     }.getOrDefault("?")
 }
