@@ -67,7 +67,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
@@ -87,7 +87,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
@@ -107,7 +107,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
@@ -127,7 +127,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
@@ -147,7 +147,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
@@ -167,7 +167,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
@@ -187,7 +187,7 @@ jobs:
               lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
           except FileNotFoundError:
               lines = ['gradle.log ausente']
-          keys = re.compile(r'^e: |^w: .*error|What went wrong|Execution failed|Could not', re.I)
+          keys = re.compile(r'^e: |error|What went wrong|Execution failed|Could not|AAPT|duplicate|Caused by', re.I)
           seen = []
           for l in lines:
               if keys.search(l) and l not in seen:
