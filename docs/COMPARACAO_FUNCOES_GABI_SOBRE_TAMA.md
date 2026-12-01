@@ -48,3 +48,23 @@ Não é teste de funcionamento. "Presente" significa que existe o arquivo; não 
 - A Home da Gabi (`ui/home/HomeScreen.kt`) depende, por imports, de cerca de **102 arquivos** do app da Gabi (orquestrador de agentes, banco Room, preferências, bridges, design system e voz). Lista em `docs/PASSO2_FECHAMENTO_DEPENDENCIAS.txt`.
 - Portar a Home exige portar essa dependência, não só a tela. Não foi feito nesta rodada.
 - Itens 3 (Quarto), 5 (Spotify), 6 (FLUX) e 7 (Chat) têm o mesmo problema: dependem do orquestrador e do banco da Gabi.
+
+## Correção de fonte (23/11/2026)
+
+A comparação acima usou `a8c98aa` como referência da Gabi. **Isso estava errado para as funções mais recentes.** O estado atual da Gabi está em `arena/1dba9faf-gabitama`, commit `3196cc35` (CI verde, 105 arquivos `.kt` em `com/novoagentehb/app`). `a8c98aa` não contém os commits `808dd79`, `b4a96de`, `eb64dcf`, `4790e8b`, `54d7c46` nem `b12b0e6`.
+
+Fonte: `GABITAMA_HANDOFF_v38_PRESERVADA.md` (Drive, id `1uC5_SIXyQQZoRZ0Ya2Ym5SnqbKEIZAT3`), seção 2 e 3.
+
+| Função | Onde está o código (em `3196cc35`) | Situação registrada no handoff |
+|---|---|---|
+| Provedores (F1) | `agent/models/ModelRouter.kt`, `data/providers/*` | Implementado; testado só por JVM com mocks |
+| Skills locais e MCP (F2) | `agent/skills/LocalSkillExecutor.kt`, `McpJsonRpcClient.kt` | Implementado; servidores MCP reais não testados |
+| Navegador embutido (F3) | `agent/browser/BrowserUseManager.kt` | Implementado; cliques em sites reais não validados |
+| Geração de imagem FLUX (F4) | `agent/media/image/NvidiaFluxSchnellProvider.kt` | Implementado; geração real não validada (sem credencial e sem autorização de custo) |
+| Room 1→2 | `data/local/AppDatabase.kt` | Migração instrumentada 4/4 no emulador API 34; `fallbackToDestructiveMigration` removido |
+| Spotify | `bridges/SpotifyBridge.kt`, `SpotifyCommandParser.kt`, `SpotifyHandoffMemory.kt` | Implementado; reprodução não é afirmada (handoff) |
+| Pausa de voz ao sair do app | `gabi/VoicePauseMemory.kt` | Implementado; ciclo de vida e áudio focus não validados no aparelho |
+| Animações de respiração do Quarto | `assets/anim/scene_comer`, `scene_ler`, `scene_dormir`, `scene_comendo_reacao` | Implementado; visual não validado no aparelho |
+| Voz `gabi_24l` | `gabi/VoiceProfiles.kt` (padrão `gabi_24l`) | Especificação em código. O Live usa a voz **Kore**, que não é `gabi_24l`. Pocket TTS não está embarcado |
+
+Pendências do handoff que afetam a Etapa 2: validação no aparelho de tudo acima; Gemini Live não homologado; gate de licença ausente (decisão do proprietário, não tratada aqui); remoção de `GEMINI_LIVE_TEST_KEY` pelo proprietário.
