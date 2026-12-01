@@ -42,3 +42,9 @@ Não é teste de funcionamento. "Presente" significa que existe o arquivo; não 
 2. **Backup**: o Tama já tem um; o trabalho de backup do chat feito nesta branch é paralelo.
 3. **Banco de dados**: esquemas diferentes; migração ou separação.
 4. **Tamanho do APK**: os assets da Gabi somam cerca de 81,6 MB. Entram no APK se forem ligados ao build.
+
+## Atualização: fechamento de dependências da Home (passo 2)
+
+- A Home da Gabi (`ui/home/HomeScreen.kt`) depende, por imports, de cerca de **102 arquivos** do app da Gabi (orquestrador de agentes, banco Room, preferências, bridges, design system e voz). Lista em `docs/PASSO2_FECHAMENTO_DEPENDENCIAS.txt`.
+- Portar a Home exige portar essa dependência, não só a tela. Não foi feito nesta rodada.
+- Itens 3 (Quarto), 5 (Spotify), 6 (FLUX) e 7 (Chat) têm o mesmo problema: dependem do orquestrador e do banco da Gabi.

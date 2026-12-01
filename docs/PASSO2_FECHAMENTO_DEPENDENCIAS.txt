@@ -1,0 +1,6 @@
+Fechamento de dependências da Home da Gabi (ui/home/HomeScreen.kt), calculado a partir de a8c98aa.
+Seeds: HomeScreen, gabi/HBCharacterController, HBCharacterModel, GabiAvatarViews, HBAnimationCatalog,
+PcmPlaybackEngine, VoiceEngineCoordinator, GeminiLiveVoiceClient, design/GabiTokens, Components, GabiBottomBar, Theme.
+Método: seguir imports "com.novoagentehb.app.*" recursivamente. Resultado aproximado: 102 arquivos.
+Lista completa abaixo (caminhos relativos a android/app/src/main/kotlin/com/novoagentehb/app/).
+agent/ bridges/ computer/ data/ design/ gabi/ app/ ui/browser/ (ver lista gerada)
