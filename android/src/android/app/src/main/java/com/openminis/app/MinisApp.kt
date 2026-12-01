@@ -58,6 +58,7 @@ import com.openminis.app.service.SessionActivityTracker
 import com.openminis.app.ui.MinisImageFetcher
 import kotlinx.coroutines.launch
 
+@dagger.hilt.android.HiltAndroidApp
 class MinisApp : Application(), ImageLoaderFactory {
     /**
      * T-android-safemode-lateinit-crash: true once the heavy subsystem
