@@ -1,0 +1,58 @@
+name: Sonda: base Tama V2 compila (sem artefatos)
+
+# Sonda de viabilidade: compila o app Android do Tama V2 (branch main) com os
+# mesmos passos da verificação do próprio Tama. Não publica APK, release ou artefato.
+on:
+  push:
+    branches: [arena/186c3b10-gabitama]
+    paths: [.github/workflows/tama-base-probe.yml]
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: 27.2.12479018
+
+jobs:
+  tama-base-build:
+    name: Build da base Tama V2 (sem artefatos)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: DaniloXPTEAM/tama-v2
+          ref: main
+          path: tama
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: false
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-36 build-tools;35.0.0 cmake;3.22.1 ndk;${{ env.NDK_VERSION }}
+
+      - name: Compilar dependências nativas (script do próprio Tama)
+        working-directory: tama
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          export GOROOT="$(go env GOROOT)" GOPATH="$(go env GOPATH)"
+          export PATH="$GOPATH/bin:$PATH"
+          bash scripts/android/build-natives.sh
+
+      - name: Montar APK debug da base (não exportado)
+        working-directory: tama/android/src/android
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          ./gradlew :app:assembleDebug --console=plain --no-daemon
