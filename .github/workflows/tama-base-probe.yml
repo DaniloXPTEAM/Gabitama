@@ -1,4 +1,4 @@
-name: Sonda: base Tama V2 compila (sem artefatos)
+name: "Sonda: base Tama V2 compila (sem artefatos)"
 
 # Sonda de viabilidade: compila o app Android do Tama V2 (branch main) com os
 # mesmos passos da verificação do próprio Tama. Não publica APK, release ou artefato.
