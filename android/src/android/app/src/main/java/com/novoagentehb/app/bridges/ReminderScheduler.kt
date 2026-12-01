@@ -11,7 +11,7 @@ import androidx.core.app.NotificationCompat
 import com.openminis.app.R
 import com.novoagentehb.app.app.MainActivity
 import com.novoagentehb.app.app.NovoAgenteApplication
-import com.novoagentehb.app.data.local.AppDatabase
+import com.openminis.app.data.db.AppDatabase
 import com.novoagentehb.app.data.local.ReminderDao
 import com.novoagentehb.app.data.local.ReminderItemEntity
 import dagger.hilt.EntryPoint

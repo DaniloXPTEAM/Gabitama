@@ -14,6 +14,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CompactMarkerEntity::class,
         WebAppShortcutEntity::class,
         FolderEntity::class,
+        // Gabi tables (schema v2 of novo_agente_hb.db), now in minis.db. See GabiLegacyDb.
+        com.novoagentehb.app.data.local.ChatMessageEntity::class,
+        com.novoagentehb.app.data.local.MemoryItemEntity::class,
+        com.novoagentehb.app.data.local.GoalItemEntity::class,
+        com.novoagentehb.app.data.local.ReminderItemEntity::class,
+        com.novoagentehb.app.data.local.FeedEventEntity::class,
+        com.novoagentehb.app.data.local.TaskReceiptEntity::class,
+        com.novoagentehb.app.data.local.SkillRecordEntity::class,
+        com.novoagentehb.app.data.local.BrowserHistoryEntity::class,
     ],
     version = 13,
     // [T-android-downgrade-compat] Kept ON so MigrationTestHelper and CI can
@@ -25,6 +34,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 abstract class AppDatabase : RoomDatabase() {
     abstract fun chatDao(): ChatDao
     abstract fun webAppShortcutDao(): WebAppShortcutDao
+    // Gabi DAOs (same tables, same queries) served by this database.
+    abstract fun chatMessageDao(): com.novoagentehb.app.data.local.ChatMessageDao
+    abstract fun memoryDao(): com.novoagentehb.app.data.local.MemoryDao
+    abstract fun goalDao(): com.novoagentehb.app.data.local.GoalDao
+    abstract fun reminderDao(): com.novoagentehb.app.data.local.ReminderDao
+    abstract fun feedEventDao(): com.novoagentehb.app.data.local.FeedEventDao
+    abstract fun taskReceiptDao(): com.novoagentehb.app.data.local.TaskReceiptDao
+    abstract fun skillRecordDao(): com.novoagentehb.app.data.local.SkillRecordDao
+    abstract fun browserHistoryDao(): com.novoagentehb.app.data.local.BrowserHistoryDao
 
     companion object {
         @Volatile
@@ -335,6 +353,16 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
                         MIGRATION_11_12, MIGRATION_12_11, MIGRATION_12_13, MIGRATION_13_12,
                     )
+                    .addCallback(object : RoomDatabase.Callback() {
+                        override fun onOpen(db: SupportSQLiteDatabase) {
+                            // Gabi data already inside the app (novo_agente_hb.db); idempotent per table.
+                            try {
+                                GabiLegacyDb.importFrom(db, context.applicationContext.getDatabasePath("novo_agente_hb.db"))
+                            } catch (_: Exception) {
+                                // Import failure must not block the app; rows stay in the legacy file.
+                            }
+                        }
+                    })
                     .build()
                     .also { INSTANCE = it }
             }

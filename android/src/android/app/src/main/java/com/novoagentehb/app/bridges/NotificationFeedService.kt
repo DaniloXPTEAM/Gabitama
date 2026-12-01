@@ -9,7 +9,7 @@ import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
-import com.novoagentehb.app.data.local.AppDatabase
+import com.openminis.app.data.db.AppDatabase
 import com.novoagentehb.app.data.local.FeedEventEntity
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
