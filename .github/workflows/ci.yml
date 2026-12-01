@@ -1,0 +1,9 @@
+name: Temporarily paused during no-upload verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  paused:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Temporarily paused; no artifacts or cache are saved.'
