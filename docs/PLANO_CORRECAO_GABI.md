@@ -19,7 +19,7 @@ Nada é marcado como pronto sem ter sido testado no aparelho.
       YouTube, Bluetooth, foto, compartilhar e configurações
 
 Referência: `Jarvis-Projeto` (privado), ramo `main`, pasta `android/`.
-**Atenção:** este repositório é público; copiar código da Gabi 2 o torna público.
+Este repositório é **privado** desde 02/12/2026, por decisão do dono, para poder receber o código da Gabi 2.
 
 ## Etapa 2 — trazer do TAMA V2
 - [ ] Criar imagem (com Agnes)
