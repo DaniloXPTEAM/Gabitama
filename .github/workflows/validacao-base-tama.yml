@@ -57,6 +57,12 @@ jobs:
           echo "kotlin.daemon.jvmargs=-Xmx4g" >> gradle.properties
           ./gradlew :app:assembleDebug --console=plain --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log"
 
+      - name: Testes do banco da Gabi (mapeamento de importação)
+        working-directory: android/src/android
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests "com.openminis.app.data.db.GabiLegacyDbSchemaTest" --console=plain --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-test.log"
+
       - name: Diagnóstico 1 (erros 1 a 10, anotações)
         if: failure()
         run: |
