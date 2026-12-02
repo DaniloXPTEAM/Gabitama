@@ -1,6 +1,7 @@
 package com.openminis.app.data.db
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -45,6 +46,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun browserHistoryDao(): com.novoagentehb.app.data.local.BrowserHistoryDao
 
     companion object {
+        private const val TAG = "AppDatabase"
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -358,8 +361,9 @@ abstract class AppDatabase : RoomDatabase() {
                             // Gabi data already inside the app (novo_agente_hb.db); idempotent per table.
                             try {
                                 GabiLegacyDb.importFrom(db, context.applicationContext.getDatabasePath("novo_agente_hb.db"))
-                            } catch (_: Exception) {
+                            } catch (e: Exception) {
                                 // Import failure must not block the app; rows stay in the legacy file.
+                                Log.e(TAG, "Gabi legacy database import failed; legacy data remains available.", e)
                             }
                         }
                     })
