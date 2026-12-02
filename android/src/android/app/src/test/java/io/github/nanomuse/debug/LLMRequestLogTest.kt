@@ -45,7 +45,7 @@ class LLMRequestLogTest {
 
     @Before fun clear() {
         // The parallel variant deliberately records nothing; its own test checks that policy.
-        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
         LLMRequestLog.clear()
     }
 

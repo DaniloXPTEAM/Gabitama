@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 
 // nanoMuse: isolate the extra Hub safety checks to the TAMA parallel package.
 private fun tamaParallelHubSafety(): Boolean =
-    com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
 /** Another device of the account, as the hub lists it. */
 data class Device(

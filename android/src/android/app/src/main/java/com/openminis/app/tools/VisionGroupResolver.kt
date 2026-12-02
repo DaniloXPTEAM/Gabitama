@@ -43,7 +43,7 @@ import kotlinx.coroutines.withTimeout
 object VisionGroupResolver {
     // nanoMuse: provider errors and user-configured model ids may contain secrets.
     private val nmParallel: Boolean
-        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     private const val NM_AUTOMATIC_VISION_UNVERIFIED =
         "automatic vision dispatch is unavailable until the target and its image cost can be verified; do not retry automatically"
 

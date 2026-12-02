@@ -169,7 +169,7 @@ internal object HeadlessChatRunner {
         beforeDispatch: (() -> Unit)? = null, // nanoMuse: a synchronous veto for an unattended routine.
         alarmWake: RoutineWakes.Wake? = null, // nanoMuse: only new Test alarm prompts get an owned wake.
     ): PromptResult = withContext(Dispatchers.Main) {
-        val testApp = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val testApp = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         require(alarmWake == null || (testApp && wait && persistentTurn == null && beforeDispatch != null && thinkingLevel == null))
         // Parallel persistent turns currently carry only text. Do not put caller
         // media into the shared local composer's draft, even if the turn is refused.

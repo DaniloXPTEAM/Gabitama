@@ -12,7 +12,7 @@ class ModelCostGuardTest {
     }
 
     @Test fun `possible charges need an explicit process local opt in`() {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
             assertTrue(ModelCostGuard.permits())
             assertFalse(ModelCostGuard.allowedForCurrentProcess())
             return
@@ -37,7 +37,7 @@ class ModelCostGuardTest {
     }
 
     @Test fun `a cost observation does not survive a revoke and re-enable`() {
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         ModelCostGuard.setAllowedForCurrentProcess(true)
         try {
             val first = ModelCostGuard.observe()

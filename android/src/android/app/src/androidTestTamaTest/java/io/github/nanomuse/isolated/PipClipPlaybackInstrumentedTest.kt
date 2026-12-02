@@ -48,7 +48,7 @@ class PipClipPlaybackInstrumentedTest {
 
     @Test fun gifAndAvatarVideoOnTheSameFrames() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         val recorded = InstrumentationRegistry.getArguments().getString("tama_profile_recorded") == "true"
         fun checkRecorder() = assertEquals(recorded, shell("pidof screenrecord").trim().matches(Regex("[0-9]+(?: [0-9]+)*")))
         checkRecorder()

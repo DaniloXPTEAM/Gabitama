@@ -75,7 +75,7 @@ internal fun ProviderErrorDetailSheet(
     val unavailable = stringResource(R.string.nm_reach_sheet_unavailable)
     val providerLabel = stringResource(R.string.model_entry_provider)
     val modelLabel = stringResource(R.string.nm_chat_menu_model)
-    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val messageLabel = stringResource(if (parallelTest) R.string.nm_reach_safe_summary else R.string.nm_reach_sheet_message)
     val http = reach.httpStatus?.toString() ?: unavailable
     val provider = ProviderReach.redactBody(reach.host).ifBlank { unavailable }

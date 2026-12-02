@@ -75,7 +75,7 @@ object AvatarMotion {
 
     // nanoMuse: video batches have no exact-model automatic approval yet.
     private fun requireManualVideoMode(context: Context) = ai.tama.media.AutomaticVideoGuard.requireAllowed(
-        parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+        parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
         automatic = { ai.tama.router.AutoModelStore.enabled(context) },
     )
 
@@ -103,7 +103,7 @@ object AvatarMotion {
         }
         val selectedEndpoint = MediaModels.videoEndpoint(context) ?: return false
         // nanoMuse: the parallel package does not follow later in-place route edits.
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val ep = if (parallel) selectedEndpoint.copy(instance = selectedEndpoint.instance.copy()) else selectedEndpoint
         val choice = MediaModels.videoChoiceRevision()
         val account = ai.tama.router.AutoModelRuntime.accountRevision()
@@ -163,7 +163,7 @@ object AvatarMotion {
                             error = context.getString(com.openminis.app.R.string.nm_model_cost_blocked))
                         return@launch
                     }
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                         if (e is kotlinx.coroutines.CancellationException) throw e
                         AppLogger.warning(TAG, "clip failed")
                         lastError = context.getString(com.openminis.app.R.string.nm_error_private_generic)

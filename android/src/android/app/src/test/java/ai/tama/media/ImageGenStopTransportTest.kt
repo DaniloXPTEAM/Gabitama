@@ -28,7 +28,7 @@ class ImageGenStopTransportTest {
     private lateinit var context: Context
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val app = Mockito.mock(MinisApp::class.java)
         val preferences = PetPrefsContext()
         context = object : ContextWrapper(null) {

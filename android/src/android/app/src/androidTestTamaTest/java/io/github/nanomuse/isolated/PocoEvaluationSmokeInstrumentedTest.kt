@@ -324,7 +324,7 @@ class PocoEvaluationSmokeInstrumentedTest {
     }
 
     @Test fun openChatProfileAvatarSettingsAndHabitat() {
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         step("WELCOME") {
             compose.waitUntil(60_000) { app.subsystemsReady() && app.providerRepositoryOrNull?.configLoaded?.value == true }
             assertTrue(app.providerRepository.config.value.instances.isEmpty())

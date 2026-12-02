@@ -12,7 +12,7 @@ import org.json.JSONObject
  * gateways must not inherit an unverified wire rule.
  */
 internal object GroqHistoryPolicy {
-    private const val TEST_PACKAGE = "ai.tama.assistant.tamav2test"
+    private const val TEST_PACKAGE = "com.novoagentehb.app.debug"
     private const val GROQ_HOST = "api.groq.com"
 
     fun applies(applicationId: String, baseUrl: String): Boolean {

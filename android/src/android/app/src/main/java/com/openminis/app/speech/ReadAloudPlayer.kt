@@ -146,7 +146,7 @@ class ReadAloudPlayer(context: Context) {
                 runCatching { speakOne(text) }
                     .onFailure {
                         // nanoMuse: provider and system errors can echo private text in the test app.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                             if (it is kotlinx.coroutines.CancellationException) throw it
                             AppLogger.error(TAG, "utterance failed")
                         } else AppLogger.error(TAG, "utterance failed: $it")
@@ -358,11 +358,11 @@ class ReadAloudPlayer(context: Context) {
                         costBlocked = true
                         notifyModelCostBlocked()
                     } else {
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                             it is kotlinx.coroutines.CancellationException) throw it
                         AppLogger.error(
                             TAG,
-                            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                                 "provider TTS failed, falling back to system engine"
                             else "provider TTS failed (model=${modelEntry.model.id} " +
                                 "vendor=${instance.providerType}), falling back to system engine: $it",
@@ -438,11 +438,11 @@ class ReadAloudPlayer(context: Context) {
         val apiKey = repo.loadApiKey(instance.id)
             // nanoMuse: custom identifiers and endpoints can themselves contain credentials.
             ?: return false.also { AppLogger.error(TAG,
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     "provider TTS skipped: no API key" else "provider TTS skipped: no API key for ${instance.id}") }
         val voice = VoiceProviderFactory.make(instance, apiKey)
             ?: return false.also { AppLogger.error(TAG,
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     "provider TTS skipped: no voice adapter" else "provider TTS skipped: no voice adapter for ${instance.providerType}/${instance.customBaseURL}") }
         if (!voice.supportsVoiceOutput) {
             AppLogger.error(TAG, "provider TTS skipped: ${voice.javaClass.simpleName} does not support output")
@@ -473,7 +473,7 @@ class ReadAloudPlayer(context: Context) {
         }
         if (data.isEmpty()) {
             // nanoMuse: a model ID is user-controlled and need not be safe to log.
-            AppLogger.error(TAG, if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            AppLogger.error(TAG, if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 "provider TTS returned empty audio" else "provider TTS returned empty audio (model=${modelEntry.model.id})")
             return false
         }
@@ -534,12 +534,12 @@ class ReadAloudPlayer(context: Context) {
                         mp.playbackParams = mp.playbackParams.setSpeed(speed)
                     }.onFailure {
                         // nanoMuse: platform exceptions can include paths or other private data.
-                        AppLogger.error(TAG, if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                        AppLogger.error(TAG, if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                             "playback speed rejected, playing at 1×" else "playback speed $speed rejected by this ROM's MediaPlayer, playing at 1×: $it")
                     }
                 }
             }.onFailure {
-                AppLogger.error(TAG, if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                AppLogger.error(TAG, if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     "MediaPlayer setup failed" else "MediaPlayer setup failed: $it")
                 finish()
             }

@@ -119,14 +119,14 @@ class ChatRepository(internal val dao: ChatDao) {
 
     suspend fun updateSessionModel(sessionId: String, modelId: String) {
         // nanoMuse: a model-only writer can also invalidate a provisional binding.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             nmBindingWrites.submit(sessionId) { dao.updateSessionModel(sessionId, modelId) }.await()
         else dao.updateSessionModel(sessionId, modelId)
     }
 
     suspend fun updateSessionBinding(sessionId: String, binding: String, modelId: String) {
         // nanoMuse: preserve the normal package's existing write path.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             nmEnqueueSessionBinding(sessionId, binding, modelId).await()
         } else dao.updateSessionBinding(sessionId, binding, modelId)
     }

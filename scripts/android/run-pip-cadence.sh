@@ -14,7 +14,7 @@ guest() { adb -s emulator-5554 "$@"; }
 [[ $(guest shell getprop ro.build.version.sdk | tr -d '\r') == 35 ]]
 [[ $(guest shell getprop ro.product.cpu.abi | tr -d '\r') == x86_64 ]]
 guest shell 'iptables -w -C OUTPUT ! -o lo -j DROP && ip6tables -w -C OUTPUT ! -o lo -j DROP'
-app=ai.tama.assistant.tamav2test
+app=com.novoagentehb.app.debug
 packages=$(guest shell pm list packages)
 ! grep -Eq '^package:ai\.tama\.assistant(\.|[[:space:]]|$)' <<< "$packages" || exit 1
 work=$(mktemp -d "$RUNNER_TEMP/pip-cadence.XXXXXX")

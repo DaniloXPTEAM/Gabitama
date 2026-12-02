@@ -93,7 +93,7 @@ fun SlotPickerScreen(
 
     // nanoMuse: even an empty video probe may create a billable task. The
     // parallel app offers manual confirmation on the image and video screen instead.
-    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     if (slot == Slot.VIDEO && ai.tama.media.VideoProbeBatch.mayStartAutomatically(parallelTest)) {
         LaunchedEffect(groups.size) {
             val stale = groups.map { it.instance }.filter { MediaModels.availableVideoModels(context, it) == null || !MediaModels.videoCheckIsFresh(context, it) }

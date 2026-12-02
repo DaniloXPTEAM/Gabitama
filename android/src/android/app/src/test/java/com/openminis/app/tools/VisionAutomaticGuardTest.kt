@@ -13,7 +13,7 @@ import org.mockito.Mockito.verifyNoInteractions
 
 class VisionAutomaticGuardTest {
     @Test fun automaticVisionStopsBeforeResolvingAnyProvider() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val context = PetPrefsContext()
         AutoModelStore.setEnabled(context, true)
         val repo = mock(ProviderRepository::class.java)
@@ -24,7 +24,7 @@ class VisionAutomaticGuardTest {
     }
 
     @Test fun missingContextAlsoFailsClosedInParallel() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val repo = mock(ProviderRepository::class.java)
         val result = VisionGroupResolver.describe(repo, null, byteArrayOf(1), "image/png")
         assertTrue(result is VisionGroupResolver.VisionResult.Failure)

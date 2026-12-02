@@ -279,7 +279,7 @@ private fun ChooseProviderScreen(
         onBack = onBack,
     ) {
         // nanoMuse: named vendors are explicit choices, not inferred from a key.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             ai.tama.providers.KnownProviderSection(onSelect = onSelectVoiceTemplate)
         }
         SettingsSection(
@@ -477,7 +477,7 @@ private fun ConfigureProviderScreen(
         if (!labelEdited) label = defaultLabel
     }
     // nanoMuse: fill the endpoint for the chosen vendor, not from a key prefix.
-    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val context = LocalContext.current
     var customBaseURL by remember(providerType, voiceTemplate?.id) {
         mutableStateOf(voiceTemplate?.baseURL ?: if (nmParallel) ai.tama.providers.ProviderEndpoints.editableDefault(providerType) else "")
@@ -578,7 +578,7 @@ private fun ColumnScope.ApiKeyConfigSection(
 ) {
     val scope = rememberCoroutineScope()
     var showApiKeyPlaintext by remember { mutableStateOf(false) }
-    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val pendingInstanceId = remember { UUID.randomUUID().toString() } // nanoMuse
     var saveFailed by remember { mutableStateOf(false) } // nanoMuse
     // OpenAI API Format: false = Chat Completions, true = Responses API
@@ -816,7 +816,7 @@ private fun ColumnScope.OAuthConfigSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val pendingInstanceId = remember { UUID.randomUUID().toString() }
     var saveFailed by remember { mutableStateOf(false) } // nanoMuse
     var isAuthenticating by remember { mutableStateOf(false) }
@@ -982,7 +982,7 @@ private fun ColumnScope.OAuthConfigSection(
                                 // signal.
                                 errorMessage = if (e is com.openminis.app.auth.OAuthNetworkUnreachableException) {
                                     context.getString(R.string.add_provider_oauth_network_unreachable)
-                                } else if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                                } else if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                                     // nanoMuse: arbitrary server and network text can contain credentials.
                                     context.getString(R.string.nm_error_private_generic)
                                 } else {

@@ -41,7 +41,7 @@ class ModelCostDispatchTest {
     private val messages = listOf(LLMMessage(LLMMessage.Role.USER, "fixture"))
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ModelCostGuard.setAllowedForCurrentProcess(false)
         server = MockWebServer().also { it.start() }
     }

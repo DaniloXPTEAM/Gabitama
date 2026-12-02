@@ -86,7 +86,7 @@ object AvatarStudio {
     }
 
     private val parallelTest: Boolean
-        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     // nanoMuse: these batches do not yet carry exact automatic-image approval.
     private fun requireManualAvatarMode(context: Context) = ai.tama.media.AutomaticAvatarGuard.requireManual(parallelTest) {

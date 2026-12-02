@@ -58,7 +58,7 @@ class VideoAttemptTrackerTest {
     }
 
     @Test fun `clearing the chat stops a registered video attempt in the parallel package`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val session = UUID.randomUUID().toString()
         val attempt = VideoAttemptTracker.begin(session)
         try {

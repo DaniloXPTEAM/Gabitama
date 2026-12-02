@@ -24,7 +24,7 @@ class MediaModelChangeDispatchTest {
     }
 
     @Test fun `parallel DashScope edit refuses implicit sibling before encoding or sending`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ai.tama.pricing.ModelCostGuard.setAllowedForCurrentProcess(true)
         val server = MockWebServer()
         server.start()
@@ -44,7 +44,7 @@ class MediaModelChangeDispatchTest {
     }
 
     @Test fun `parallel video refuses sibling before upload or task submission`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ai.tama.pricing.ModelCostGuard.setAllowedForCurrentProcess(true)
         val server = MockWebServer()
         server.start()

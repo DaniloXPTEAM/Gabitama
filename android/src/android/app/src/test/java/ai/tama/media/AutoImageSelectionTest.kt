@@ -109,7 +109,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `automatic slot stays on Agnes with both cost permissions on and a paid alternate approved`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val paid = requireNotNull(AutoImageSelection.choose(f.context))
         assertEquals(f.identity.modelId, paid.modelId)
@@ -138,7 +138,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `shortcut native tool and CLI never submit to the approved paid alternate`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         val sent = mutableListOf<Pair<String, String>>()
@@ -253,7 +253,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `Auto chat reference journey needs its own decision and displays only the Agnes reply`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ModelCostGuard.setAllowedForCurrentProcess(false)
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
@@ -401,7 +401,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `restored image pin and review use exact saved identity independently of chat`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         val image = entries.first()
@@ -455,7 +455,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `missing and ambiguous legacy rows do not substitute a different model`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         val image = entries.first()
@@ -478,7 +478,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `Auto reference uses only the approved Studio editor without changing the unrelated generation pin`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         val studio = AutoModelStore.identity(entries[0], agnes)
@@ -504,7 +504,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `a paid refusal does not replace the pinned Agnes model with another unknown price`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         val model = entries[1].model.id
@@ -541,7 +541,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `legacy custom duplicate uses the unique bundled entry without inheriting its approval`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         val bundled = entries.first()
@@ -569,7 +569,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `unavailable saved Agnes choice cannot become a paid route or revive after a new choice`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val (agnes, entries) = f.addAgnes()
         AutoModelStore.setImageApproved(f.context, AutoModelStore.identity(entries.first(), agnes), true)
@@ -600,7 +600,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `parallel selection does not survive consent capability or account ABA`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val f = fixture()
         val context = f.context
         val identity = f.identity
@@ -624,7 +624,7 @@ class AutoImageSelectionTest {
     }
 
     @Test fun `normal selection keeps its previous revalidation behavior`() {
-        assumeTrue(BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
         val f = fixture()
         val context = f.context
         val identity = f.identity

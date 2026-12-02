@@ -37,7 +37,7 @@ profile_only=${TAMA_WORLD_CARE_PROFILE_ONLY:-false}
 out="$RUNNER_TEMP/tama-pip-evidence"
 if [[ $profile_only == true ]]; then out="$RUNNER_TEMP/tama-pip-perf-$renderer"; fi
 mkdir -- "$out"
-app=ai.tama.assistant.tamav2test
+app=com.novoagentehb.app.debug
 apks=android/src/android/app/build/outputs/apk
 upgrade_only=${TAMA_WORLD_UPGRADE_ONLY:-false}
 clips_only=${TAMA_WORLD_CLIPS_ONLY:-false}

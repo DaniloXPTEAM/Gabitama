@@ -47,7 +47,7 @@ class PipClipHabitatInstrumentedTest {
 
     @Before fun setUp() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         PetStore.forgetForTests()
         PetStore.load(fixture)
         val egg = checkNotNull(PetStore.state.value.world)

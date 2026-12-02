@@ -51,7 +51,7 @@ class MediaImageTransportIntegrationTest {
     private lateinit var endpoint: ImageGen.Endpoint
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         manager.init(PetPrefsContext())
         manager.setLevel("image_generation", OffloadPermissionManager.PermissionLevel.ASK_ONCE)
         ModelCostGuard.setAllowedForCurrentProcess(true)

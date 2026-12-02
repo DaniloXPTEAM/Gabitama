@@ -80,7 +80,7 @@ fun AddModelsToGroupScreen(
         )
     }
 
-    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     Scaffold(
         topBar = {
             io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)

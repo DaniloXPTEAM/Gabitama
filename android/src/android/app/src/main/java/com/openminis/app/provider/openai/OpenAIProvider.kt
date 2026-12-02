@@ -675,7 +675,7 @@ class OpenAIProvider private constructor(
         thinkingLevel: ThinkingLevel,
     ): Flow<LLMStreamChunk> = callbackFlow {
         // nanoMuse: review the recipient before sending a recognized key, independently of cost consent.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             ai.tama.providers.KeyDestinationGuard.requireAllowed(true, apiKey, if (isAzure) azureBase else basePath)
         }
         val ticket = DocumentedChatDispatch.ticket(coroutineContext)
@@ -1146,7 +1146,7 @@ class OpenAIProvider private constructor(
                                     responsesToolCalls[itemId] = ResponsesToolCallAccumulator(callId = callId, name = name)
                                     val combined = combineResponsesAPIIds(callId, itemId)
                                     // nanoMuse: untrusted tool fields can contain private text.
-                                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                                         android.util.Log.d("ToolChain[Provider]", "→ ToolUseStart (Responses) id=$combined name=$name")
                                     send(LLMStreamChunk.ToolUseStart(combined, name))
                                     responsesToolCalls[itemId]?.started = true
@@ -1187,7 +1187,7 @@ class OpenAIProvider private constructor(
                                 val args = try { JSONObject(argsStr) } catch (_: Exception) { JSONObject() }
                                 val combined = combineResponsesAPIIds(acc.callId, itemId)
                                 // nanoMuse: tool arguments can contain prompts or credentials.
-                                if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                                     android.util.Log.d("ToolChain[Provider]", "→ ToolCallComplete (Responses) id=$combined name=${acc.name} args=${args.toString().take(300)}")
                                 send(LLMStreamChunk.ToolCallComplete(combined, acc.name, args))
                             }
@@ -1428,14 +1428,14 @@ class OpenAIProvider private constructor(
                                 if (!acc.started && acc.id.isNotEmpty() && acc.name.isNotEmpty()) {
                                     acc.started = true
                                     // nanoMuse: do not log provider-supplied tool identifiers in parallel.
-                                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                                         android.util.Log.d("ToolChain[Provider]", "→ ToolUseStart id=${acc.id} name=${acc.name}")
                                     send(LLMStreamChunk.ToolUseStart(acc.id, acc.name))
                                 }
                                 // Emit input delta
                                 if (acc.id.isNotEmpty() && acc.args.isNotEmpty()) {
                                     // nanoMuse: even a tool id is an untrusted provider value.
-                                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                                         android.util.Log.d("ToolChain[Provider]", "→ ToolInputDelta id=${acc.id} accumulated=${acc.args.length}chars")
                                     send(LLMStreamChunk.ToolInputDelta(acc.id, acc.args.toString()))
                                 }
@@ -1484,7 +1484,7 @@ class OpenAIProvider private constructor(
                 if (acc.id.isNotEmpty() && acc.name.isNotEmpty()) {
                     val args = try { JSONObject(acc.args.toString()) } catch (_: Exception) { JSONObject() }
                     // nanoMuse: do not put tool arguments in parallel logcat or crash reports.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                         android.util.Log.d("ToolChain[Provider]", "→ ToolCallComplete id=${acc.id} name=${acc.name} args=${args.toString().take(300)}")
                     send(LLMStreamChunk.ToolCallComplete(acc.id, acc.name, args))
                 }
@@ -1706,7 +1706,7 @@ class OpenAIProvider private constructor(
     ): LLMResponse = withContext(Dispatchers.IO) {
         // nanoMuse: image capability and approval do not verify image pricing.
         ai.tama.pricing.ModelCostGuard.requireAllowed()
-        val agnes = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        val agnes = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             ai.tama.media.CustomImageRoute.agnes(basePath) && model.id == ai.tama.media.AgnesImages.DEFAULT &&
             !isAzure && imagePathOverride == null && absoluteEndpointOverride == null && imageExtraBody.isEmpty()
         val retryAllowed = allowFormatRetry && !singleUseDirectRequest && !agnes
@@ -1788,7 +1788,7 @@ class OpenAIProvider private constructor(
             val imageClient = if (retryAllowed) client else client.singleUseImageClient()
             // nanoMuse: revalidate before every image POST, including a format retry.
             beforeDirectRequest?.invoke()
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 ai.tama.providers.KeyDestinationGuard.requireAllowed(true, apiKey, if (isAzure) azureBase else basePath)
             }
             ai.tama.pricing.ModelCostGuard.requireAllowed()
@@ -2013,14 +2013,14 @@ class OpenAIProvider private constructor(
                     try {
                         // nanoMuse: a result URL is another network request; revocation
                         // cannot undo the image already submitted, but stops this follow-up.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                             beforeDirectRequest?.invoke()
                             ai.tama.pricing.ModelCostGuard.requireAllowed()
                         }
                         val dlReq = Request.Builder().url(urlStr).get().build()
                         // nanoMuse: result URLs are separate requests, so do not
                         // silently follow redirects or retry them in the parallel app.
-                        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                         val downloadClient = if (parallel) client.singleUseImageClient() else client
                         downloadClient.newCall(dlReq).execute().use { dlResp ->
                             if (parallel && !dlResp.isSuccessful) throw IOException("Image download failed")
@@ -2033,7 +2033,7 @@ class OpenAIProvider private constructor(
                         }
                     } catch (e: Exception) {
                         // nanoMuse: never turn a local refusal or cancellation into a successful empty image.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                             if (ai.tama.pricing.ModelCostGuard.causedByBlock(e) || e is ai.tama.net.DirectModelUseGuard.Blocked ||
                                 e is ai.tama.media.AutomaticAvatarGuard.Blocked || e is ai.tama.media.ImageDispatch.AuthorizationChanged ||
                                 e is ai.tama.media.ImageAttemptTracker.Stopped || e is kotlinx.coroutines.CancellationException) throw e

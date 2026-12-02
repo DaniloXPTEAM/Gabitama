@@ -57,7 +57,7 @@ object LLMRequestLog {
         // OOM the HONOR PTP-AN00 user hit. Debug builds still record, with
         // each entry truncated to MAX_BODY_CHARS so even a single retained
         // entry can't push a memory-tight device over the line.
-        if (!BuildConfig.DEBUG || BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") return
+        if (!BuildConfig.DEBUG || BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return
         // nanoMuse: the parallel test build does not retain raw requests, which can
         // contain private conversation text and unknown custom-header credentials.
         // nanoMuse: keep an independent, masked copy of the headers so no credential sits

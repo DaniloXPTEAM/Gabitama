@@ -15,7 +15,7 @@ import com.openminis.app.provider.openai.OpenAIProvider
 internal object ImageModelRequests {
     fun supports(instance: ProviderInstance): Boolean =
         instance.isEnabled && instance.credentialType == ProviderCredential.apiKey &&
-            !(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+            !(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 ai.tama.media.CustomImageRoute.nvidia(ImageGen.baseUrlOf(instance))) &&
             instance.providerType in setOf(
                 ProviderType.openAI, ProviderType.openAIResponses, ProviderType.openRouter,

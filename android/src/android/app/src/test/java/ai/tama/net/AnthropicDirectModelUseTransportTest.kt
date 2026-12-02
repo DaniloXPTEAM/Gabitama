@@ -138,7 +138,7 @@ class AnthropicDirectModelUseTransportTest {
     }
 
     @Test fun `cost ABA witness refuses Anthropic before dispatch`() = runBlocking {
-        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val source = MockWebServer()
         source.start()
         try {

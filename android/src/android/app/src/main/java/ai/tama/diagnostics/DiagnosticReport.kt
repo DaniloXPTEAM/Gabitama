@@ -108,9 +108,9 @@ internal object DiagnosticReport {
 
     /** Unknown or altered identifiers are never echoed. */
     fun variant(applicationId: String, buildType: String): Variant = when {
-        applicationId == "ai.tama.assistant" && buildType == "debug" -> Variant.NORMAL_DEBUG
-        applicationId == "ai.tama.assistant" && buildType == "release" -> Variant.NORMAL_RELEASE
-        applicationId == "ai.tama.assistant.tamav2test" && buildType == "tamaTest" -> Variant.PARALLEL_TEST
+        applicationId == "com.novoagentehb.app" && buildType == "debug" -> Variant.NORMAL_DEBUG
+        applicationId == "com.novoagentehb.app" && buildType == "release" -> Variant.NORMAL_RELEASE
+        applicationId == "com.novoagentehb.app.debug" && buildType == "tamaTest" -> Variant.PARALLEL_TEST
         else -> Variant.OTHER
     }
 
@@ -144,8 +144,8 @@ internal object DiagnosticReport {
                 (it.testRevision?.let { rev -> "-teste.$rev" } ?: "")
         } ?: "UNAVAILABLE"
         val packageId = when (snapshot.variant) {
-            Variant.NORMAL_DEBUG, Variant.NORMAL_RELEASE -> "ai.tama.assistant"
-            Variant.PARALLEL_TEST -> "ai.tama.assistant.tamav2test"
+            Variant.NORMAL_DEBUG, Variant.NORMAL_RELEASE -> "com.novoagentehb.app"
+            Variant.PARALLEL_TEST -> "com.novoagentehb.app.debug"
             Variant.OTHER -> "UNAVAILABLE"
         }
         val status = snapshot.lastFailure?.httpStatus?.takeIf { it in 100..599 }?.toString()

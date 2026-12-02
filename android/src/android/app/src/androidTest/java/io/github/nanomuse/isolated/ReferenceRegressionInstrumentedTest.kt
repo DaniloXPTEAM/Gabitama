@@ -81,16 +81,16 @@ class ReferenceRegressionInstrumentedTest {
         compose.waitUntil(45_000) { app.subsystemsReady() && app.providerRepositoryOrNull?.configLoaded?.value == true }
     }
 
-    @Test fun normalChatSendsAndRendersOnLoopback() = chatSendsAndRendersOnLoopback("ai.tama.assistant")
+    @Test fun normalChatSendsAndRendersOnLoopback() = chatSendsAndRendersOnLoopback("com.novoagentehb.app")
 
-    @Test fun tamaTestChatSendsAndRendersOnLoopback() = chatSendsAndRendersOnLoopback("ai.tama.assistant.tamav2test")
+    @Test fun tamaTestChatSendsAndRendersOnLoopback() = chatSendsAndRendersOnLoopback("com.novoagentehb.app.debug")
 
     @Test fun tamaTestChatBlocksUnapprovedLoopback() =
-        chatSendsAndRendersOnLoopback("ai.tama.assistant.tamav2test", approveIsolatedSend = false)
+        chatSendsAndRendersOnLoopback("com.novoagentehb.app.debug", approveIsolatedSend = false)
 
     private fun chatSendsAndRendersOnLoopback(expectedPackage: String, approveIsolatedSend: Boolean = true) {
         assertEquals(expectedPackage, BuildConfig.APPLICATION_ID)
-        val parallel = expectedPackage == "ai.tama.assistant.tamav2test"
+        val parallel = expectedPackage == "com.novoagentehb.app.debug"
         if (parallel) {
             assertEquals("The chat fixture requires the fenced guest runner", "true",
                 InstrumentationRegistry.getArguments().getString("tama_loopback_fenced"))
@@ -160,7 +160,7 @@ class ReferenceRegressionInstrumentedTest {
                 assertEquals(LocalOpenAiFixture.MODEL_ID, answers.single().getString("model"))
                 assertFalse(answers.single().has("tools"))
                 assertFalse(AutoModelStore.enabled(context))
-                if (expectedPackage == "ai.tama.assistant") ReferenceEmulatorEvidence(context).screen(compose, "normal-chat")
+                if (expectedPackage == "com.novoagentehb.app") ReferenceEmulatorEvidence(context).screen(compose, "normal-chat")
             } finally {
                 if (parallel) ModelCostGuard.setAllowedForCurrentProcess(false)
                 compose.runOnUiThread { shown = false }
@@ -174,7 +174,7 @@ class ReferenceRegressionInstrumentedTest {
     }
 
     @Test fun literalToolTextIsNotACommand() {
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         assertFalse(ModelCostGuard.permits())
         LocalOpenAiFixture().use { server ->
             server.textChunks = listOf("Synthetic reply. ", "<tool_", "call>{\"name\":\"generate_image\",\"arguments\":",
@@ -212,7 +212,7 @@ class ReferenceRegressionInstrumentedTest {
     }
 
     @Test fun standaloneGenerationSavesOneRenderedPng() {
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         assertFalse(ModelCostGuard.permits())
         assertFalse(AutoModelStore.allowUnverifiedAutomaticCost(context))
         val providers = app().providerRepository

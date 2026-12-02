@@ -160,7 +160,7 @@ internal class AndroidMediaImageServices(private val context: Context) : MediaIm
     override suspend fun edit(
         endpoint: ImageGen.Endpoint, reference: Bitmap, prompt: String, beforeRequest: (() -> Unit)?,
     ): MediaPicture = picture(ImageGen.edit(context, endpoint, reference, prompt,
-        allowFormatRetry = com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test",
+        allowFormatRetry = com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug",
         beforeRequest = beforeRequest))
 
     override suspend fun editAgnes(

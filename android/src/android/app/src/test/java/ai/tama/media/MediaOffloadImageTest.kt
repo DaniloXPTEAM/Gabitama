@@ -219,7 +219,7 @@ class MediaOffloadImageTest {
         val gate = testGate { _, _, _, _, _ -> permissions++; true }
         val handler = MediaOffloadHandler(context(), fake, gate)
         val blocked = handler.handle(request(sid, "--prompt", "Draw a bird"))
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
             assertEquals(0, blocked.exitCode)
             assertEquals(1, fake.submissions)
             return
@@ -247,7 +247,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `a side chat CLI cannot inherit a paid default or stale authorization`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val sideChat = UUID.randomUUID().toString()
         val defaultChat = UUID.randomUUID().toString()
         val fake = FakeImages().apply {
@@ -316,7 +316,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `account change while selecting image is refused before the permission dialog`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         var dialogs = 0
         val fake = FakeImages().apply { onSelect = { ai.tama.router.AutoModelRuntime.invalidateAccount(endpoint.instanceId) } }
         val gate = testGate { _, _, _, _, _ -> dialogs++; true }
@@ -328,7 +328,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `parallel transport rechecks automatic approval after request preparation`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply { revokedOnValidation = 3 }
         val sid = UUID.randomUUID().toString()
         val result = MediaOffloadHandler(context(), fake, allow).handle(request(sid, "--prompt", "Draw a bird"))
@@ -341,7 +341,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `cost revoke and re-enable before the POST does not revive an image attempt`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply {
             beforeStage = { if (it == 0) { modelCostAllowed = false; modelCostAllowed = true } }
         }
@@ -352,7 +352,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `cost revoke and re-enable after the POST stops download with a charge warning`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply {
             simulateDownload = true
             beforeStage = { if (it == 1) { modelCostAllowed = false; modelCostAllowed = true } }
@@ -367,7 +367,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `automatic mode ABA after the POST stops download with a charge warning`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply {
             simulateDownload = true
             beforeStage = { if (it == 1) { mode = false; mode = true } }
@@ -382,7 +382,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `parallel transport refuses a changed manual route at submission`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply {
             mode = false
             beforeStage = { if (it == 0) manual = endpoint.copy(model = "other-model") }
@@ -395,7 +395,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `manual choice changed away and back during approval does not authorize the old attempt`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply { mode = false }
         val gate = testGate { _, _, _, _, _ ->
             fake.manual = endpoint.copy(model = "other-model")
@@ -410,7 +410,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `manual choice ABA at transport stages blocks posting or further download`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         for (changeAt in 0..1) {
             val fake = FakeImages().apply {
                 mode = false
@@ -435,7 +435,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `revocation before download does not claim the submitted image was unsent`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply {
             simulateDownload = true
             beforeStage = { if (it == 1) mode = false }
@@ -452,7 +452,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `cost revocation before download retains the possible charge warning`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val fake = FakeImages().apply {
             simulateDownload = true
             beforeStage = { if (it == 1) modelCostAllowed = false }
@@ -468,7 +468,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `permission revocation before and after submission closes the witness`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         for (revokeAt in 0..1) {
             var current = true
             var closed = 0
@@ -489,7 +489,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `clearing an approved session during preparation stops the real gate before posting`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val manager = OffloadPermissionManager
         manager.init(PetPrefsContext())
         manager.setLevel("image_generation", OffloadPermissionManager.PermissionLevel.ASK_ONCE)
@@ -514,7 +514,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `late CLI image handler cannot use an old peer after PID reuse`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val sid = UUID.randomUUID().toString()
         val old = ai.tama.sandbox.OffloadPeerBindings.register(91032, sid) { true }
         ai.tama.sandbox.OffloadPeerBindings.release(91032, old)
@@ -533,7 +533,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `stop withdraws a registered CLI image permission dialog before submission`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val manager = OffloadPermissionManager
         manager.init(PetPrefsContext())
         manager.setLevel("image_generation", OffloadPermissionManager.PermissionLevel.ASK_ONCE)
@@ -562,7 +562,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `stop after a CLI image submission warns and prevents a follow up`() {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val sid = UUID.randomUUID().toString()
         var warning = false
         val fake = FakeImages().apply {
@@ -581,7 +581,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `stop after a native image submission prevents a follow up without cancelling its caller`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val sid = UUID.randomUUID().toString()
         var warning = false
         val fake = FakeImages().apply {
@@ -596,7 +596,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `cancellation releases the permission observation`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         var closed = 0
         val fake = FakeImages().apply { failure = CancellationException("fixture cancellation") }
         val gate = testGate(onClose = { closed++ }) { _, _, _, _, _ -> true }
@@ -632,7 +632,7 @@ class MediaOffloadImageTest {
         val sid = UUID.randomUUID().toString()
         val result = MediaOffloadHandler(context(), fake, allow).handle(request(sid, "--prompt", "Draw a bird"))
         assertEquals(0, result.exitCode)
-        assertEquals(if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") 4 else 2,
+        assertEquals(if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") 4 else 2,
             fake.manualCalls) // the parallel transport re-reads before I/O and after the result
         assertEquals(0, fake.selects)
         assertEquals(0, fake.validates)
@@ -714,7 +714,7 @@ class MediaOffloadImageTest {
     }
 
     private fun referenceFixture(model: String = AgnesImages.DEFAULT, caption: String = referenceCaption): ReferenceFixture {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         return ReferenceFixture(model, caption)
     }
 
@@ -1119,7 +1119,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `manual Agnes forwards the session reference only after fresh approval`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val sid = UUID.randomUUID().toString()
         val original = java.util.Base64.getDecoder().decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1CYAAAAASUVORK5CYII=",
@@ -1179,7 +1179,7 @@ class MediaOffloadImageTest {
         assertEquals(1, fake.generateCalls)
         assertEquals(0, fake.manualCalls)
         assertFalse(result.output.contains("fixture-key"))
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             assertEquals("Image could not be completed", JSONObject(result.output).getString("message"))
             assertFalse(result.output.contains("private bird prompt"))
         } else {
@@ -1200,7 +1200,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `custom catalogue with only chat output returns its specific reason without asking or sending`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val reason = CustomImageRoute.missingModel("fixture/chat", mapOf("fixture/chat" to setOf("text")))
         assertEquals(CustomImageRoute.Problem.CHAT_ONLY, reason)
         assertEquals(CustomImageRoute.Problem.UNCONFIRMED, CustomImageRoute.missingModel("fixture/unknown", emptyMap()))
@@ -1289,7 +1289,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `Agnes passes free-only and both cost gates without skipping image permission`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val base = FakeImages().apply { modelCostAllowed = false; costAllowed = false; mode = false; freeOnly = true }
         val agnes = endpoint.copy(instance = endpoint.instance.copy(customBaseURL = "https://apihub.agnes-ai.com/v1"),
             model = AgnesImages.DEFAULT)
@@ -1325,7 +1325,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `native Studio generation uses the selected route rather than an unrelated free generator`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val base = FakeImages().apply { modelCostAllowed = false; costAllowed = false }
         val studio = endpoint.copy(instance = endpoint.instance.copy(customBaseURL = ProviderEndpoints.AGNES_BASE),
             model = AgnesImages.DEFAULT)
@@ -1371,7 +1371,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `an unavailable image pick blocks before permission even with a free and paid alternate`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val base = FakeImages().apply { problem = CustomImageRoute.Problem.AGNES_UNAVAILABLE }
         val images = object : MediaImageServices by base {
             override fun hasDeclaredFreeImage() = true
@@ -1386,7 +1386,7 @@ class MediaOffloadImageTest {
     }
 
     @Test fun `automatic Agnes fallback is payment-only and requests new permission for the other free model`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val failures = mapOf(
             AgnesImageApi.Problem.PAYMENT to "agnes_image_payment",
             AgnesImageApi.Problem.QUEUE to "agnes_image_queue",

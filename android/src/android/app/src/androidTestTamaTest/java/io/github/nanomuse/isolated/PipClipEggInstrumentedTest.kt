@@ -50,7 +50,7 @@ class PipClipEggInstrumentedTest {
 
     @Before fun setUp() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         assertTrue(ValueAnimator.areAnimatorsEnabled())
         PetStore.forgetForTests()
         PetStore.load(fixture)

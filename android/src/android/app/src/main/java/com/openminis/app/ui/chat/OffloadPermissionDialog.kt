@@ -66,7 +66,7 @@ fun OffloadPermissionDialog(quickTestSessionId: String? = null, chatSessionId: S
     if ((chatSessionId == avatarSession || req.sessionId == avatarSession) && req.sessionId != chatSessionId) return
     if ((req.ownerOnly || req.referencePreviews.isNotEmpty()) && req.sessionId != chatSessionId) return
     // nanoMuse: the matching Test chat offers a full consent dialog, not an IME overlay.
-    if (req.referencePreviews.isNotEmpty() && BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+    if (req.referencePreviews.isNotEmpty() && BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
         val focus = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
         LaunchedEffect(req.requestId) {

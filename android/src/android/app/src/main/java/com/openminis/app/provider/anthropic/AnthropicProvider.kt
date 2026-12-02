@@ -107,7 +107,7 @@ class AnthropicProvider(
         thinkingLevel: ThinkingLevel,
     ): LLMResponse = withContext(Dispatchers.IO) {
         // nanoMuse: check the destination before exposing a recognized key.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             ai.tama.providers.KeyDestinationGuard.requireAllowed(true, apiKey, basePath)
         }
         // nanoMuse: a selected model or account does not establish its request cost.
@@ -154,7 +154,7 @@ class AnthropicProvider(
         thinkingLevel: ThinkingLevel,
     ): Flow<LLMStreamChunk> = callbackFlow {
         // nanoMuse: check the destination before exposing a recognized key.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             ai.tama.providers.KeyDestinationGuard.requireAllowed(true, apiKey, basePath)
         }
         // nanoMuse: block unknown-cost streams before building the outbound request.

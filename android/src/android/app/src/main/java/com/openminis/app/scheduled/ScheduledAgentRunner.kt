@@ -391,7 +391,7 @@ object ScheduledAgentRunner {
                 as android.app.NotificationManager
             // nanoMuse: the legacy numeric id may collide across distinct routines. The
             // Test tag keeps replacement local to the same routine and leaves Normal alone.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 nm.notify("tama-routine:${task.id}", notificationId, notification)
             } else nm.notify(notificationId, notification)
         } catch (e: SecurityException) {

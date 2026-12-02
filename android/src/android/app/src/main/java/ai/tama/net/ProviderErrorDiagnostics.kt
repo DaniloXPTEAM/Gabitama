@@ -86,7 +86,7 @@ internal object ProviderErrorDiagnostics {
             includeOtherFailures = true,
             hasHttpStatus = hasHttpStatus,
         )?.let { ProviderReach.withRequestModel(it, requestModel, credentials = credentials) }
-        val reach = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        val reach = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             !oauth && host in setOf("api.groq.com", "integrate.api.nvidia.com") &&
             observedReach != null && observedReach.kind in setOf(ProviderReach.Kind.PROVIDER_ERROR,
                 ProviderReach.Kind.ACCESS_DENIED) && diagnosticCode in setOf(402, 403)) {

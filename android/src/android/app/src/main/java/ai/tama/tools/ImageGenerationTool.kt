@@ -20,7 +20,7 @@ import java.io.File
 /** Native text-to-image tool. It shares the CLI's consent, route and output handling. */
 object ImageGenerationTool {
     const val NAME = "generate_image"
-    private val parallel get() = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val parallel get() = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     fun definition() = AgentToolDefinition(
         name = NAME,

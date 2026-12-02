@@ -44,7 +44,7 @@ class PipWorldUpgradeInstrumentedTest {
 
     @Before fun isolate() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         assertEquals("true", InstrumentationRegistry.getArguments().getString("tama_upgrade_fixture"))
     }
 

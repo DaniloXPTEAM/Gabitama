@@ -290,7 +290,7 @@ internal fun ToolDetailSheet(
         block.toolStatus == ToolBlockStatus.STREAMING ||
         block.toolStatus == ToolBlockStatus.PENDING
     val toolAccent = toolAccentColor(block.toolName)
-    val imageInParallel = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+    val imageInParallel = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
         block.toolName == ai.tama.tools.ImageGenerationTool.NAME
     val imageContext = LocalContext.current
     val displayContent = if (imageInParallel) {

@@ -61,7 +61,7 @@ object OwnKeyPresets {
 
     /** The form's pre-fill for a `preset` value, or null when it names no vendor of the catalogue. */
     fun template(context: Context, preset: String?): VoiceProviderTemplate? {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && id(preset) == AGNES) {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && id(preset) == AGNES) {
             return agnesPreset()
         }
         val provider = ProviderCatalogue.byId(context, id(preset)) ?: return null

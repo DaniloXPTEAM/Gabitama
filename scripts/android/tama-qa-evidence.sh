@@ -93,7 +93,7 @@ hub_turn_receipt_passed() {
 
 stage_passed() {
     local candidate=$1 clean=$2 focus=$3 source=$4 app_sha probe_sha size name
-    local app=ai.tama.assistant.tamav2test
+    local app=com.novoagentehb.app.debug
     local clean_receipts="$clean/tama-integration-evidence" focus_receipts="$focus/tama-reference-evidence"
     [[ -n $clean && -n $focus && $clean != "$focus" && $source =~ ^[0-9a-f]{40}$ &&
        -s $candidate/candidate.txt && -s $candidate/cert.sha && -s $candidate/source.sha ]] || return 1

@@ -133,7 +133,7 @@ object VideoGen {
             }
         } catch (e: IOException) {
             // nanoMuse: an error can contain the model, endpoint or credentials.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 AppLogger.warning(TAG, "video probe failed") else AppLogger.warning(TAG, "probe $model: ${e.message}")
             null
         }
@@ -180,7 +180,7 @@ object VideoGen {
     // nanoMuse: video POSTs can be billed even when their response is lost. The
     // one-shot body and client also avoid automatic redirects and authentication replay.
     private val parallelTest: Boolean
-        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     private val singleSubmissionClient: OkHttpClient by lazy { http.singleUseImageClient() }
     private fun submissionClient(): OkHttpClient = if (parallelTest) singleSubmissionClient else http
 
@@ -344,14 +344,14 @@ object VideoGen {
             val text = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) {
                 // nanoMuse: providers can echo prompts or keys, even when the task failed.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     AppLogger.warning(TAG, "create HTTP ${resp.code}")
                 else AppLogger.warning(TAG, "create HTTP ${resp.code}: ${text.take(300)}")
                 throw VideoGenException("HTTP ${resp.code}" + apiMessage(text))
             }
             val json = runCatching { JSONObject(text) }.getOrElse { throw VideoGenException("Unreadable response") }
             json.optJSONObject("output")?.optString("task_id")?.takeIf { it.isNotBlank() }
-                ?: throw VideoGenException(if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                ?: throw VideoGenException(if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     "No task id" else json.optString("message").ifBlank { "No task id" })
         }
     }
@@ -401,7 +401,7 @@ object VideoGen {
     /** The user-facing reason from a failed task; the activation message gets a plainer wording. */
     internal fun failureMessage(output: JSONObject): String {
         // nanoMuse: the provider can echo arbitrary request data in this message.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") return "Video task failed"
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return "Video task failed"
         val code = output.optString("code")
         val message = output.optString("message")
         return when {
@@ -416,7 +416,7 @@ object VideoGen {
     /** DashScope puts the message at the top; the nanoMuse relay answers OpenAI-shaped (`error.message`, e.g. the clip allowance). */
     private fun apiMessage(text: String): String =
         // nanoMuse: no untrusted provider text enters video failures in the parallel app.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") "" else runCatching {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") "" else runCatching {
             val json = JSONObject(text)
             json.optString("message").ifBlank { json.optJSONObject("error")?.optString("message").orEmpty() }
         }.getOrNull()?.takeIf { it.isNotBlank() }?.let { ": $it" } ?: ""

@@ -10,7 +10,7 @@ class DiagnosticReportTest {
     private fun snapshot() = DiagnosticReport.Snapshot(
         version = DiagnosticReport.version("1.0.9-tama.1"),
         versionCode = 530,
-        variant = DiagnosticReport.variant("ai.tama.assistant.tamav2test", "tamaTest"),
+        variant = DiagnosticReport.variant("com.novoagentehb.app.debug", "tamaTest"),
         androidApi = 35,
         architecture = DiagnosticReport.architecture(listOf("arm64-v8a", "armeabi-v7a")),
         selectedProfile = DiagnosticReport.SelectedProfile.AUTO,
@@ -32,7 +32,7 @@ class DiagnosticReportTest {
         )
         assertTrue(report.startsWith("TAMA_DIAGNOSTIC v1\n"))
         assertTrue(report.contains("app_version=1.0.9-tama.1"))
-        assertTrue(report.contains("application_id=ai.tama.assistant.tamav2test"))
+        assertTrue(report.contains("application_id=com.novoagentehb.app.debug"))
         assertTrue(report.contains("profile_last=FULL"))
         assertTrue(report.contains("last_error_kind=RATE_LIMITED\nlast_error_http=429"))
     }
@@ -134,11 +134,11 @@ class DiagnosticReportTest {
 
     @Test fun `only known variants and processor names are shown`() {
         assertEquals(DiagnosticReport.Variant.NORMAL_DEBUG,
-            DiagnosticReport.variant("ai.tama.assistant", "debug"))
+            DiagnosticReport.variant("com.novoagentehb.app", "debug"))
         assertEquals(DiagnosticReport.Variant.NORMAL_RELEASE,
-            DiagnosticReport.variant("ai.tama.assistant", "release"))
+            DiagnosticReport.variant("com.novoagentehb.app", "release"))
         assertEquals(DiagnosticReport.Variant.OTHER,
-            DiagnosticReport.variant("ai.tama.assistant", "tamaTest"))
+            DiagnosticReport.variant("com.novoagentehb.app", "tamaTest"))
         assertEquals(DiagnosticReport.Architecture.OTHER, DiagnosticReport.architecture(emptyList()))
         assertEquals(DiagnosticReport.Architecture.X86_64,
             DiagnosticReport.architecture(listOf("unknown", "x86_64")))

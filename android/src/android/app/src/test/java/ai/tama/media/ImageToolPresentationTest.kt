@@ -49,7 +49,7 @@ class ImageToolPresentationTest {
     }
 
     @Test fun `one structured request shows its saved PNG even with no model text or steps`() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val dir = temp.newFolder("session-attachments")
         val file = dir.resolve(filename)
         val prompt = "Crie uma imagem de um gato colorido, em fundo branco."

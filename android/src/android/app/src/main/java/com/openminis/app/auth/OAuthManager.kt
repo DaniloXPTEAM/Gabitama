@@ -48,7 +48,7 @@ abstract class OAuthManager(
         fun sanitizeBody(body: String, maxLen: Int = 300): String {
             // nanoMuse: an OAuth server can echo unknown fields or arbitrary secrets.
             // Named-field redaction is not a safe logging boundary in the test build.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") return "[omitted]"
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return "[omitted]"
             val masked = Regex(
                 "\"(access_token|refresh_token|id_token|api_key|key|client_secret|device_code)\"\\s*:\\s*\"[^\"]*\"",
             ).replace(body) { m -> "\"${m.groupValues[1]}\":\"***\"" }
@@ -468,7 +468,7 @@ abstract class OAuthManager(
     // nanoMuse: an in-flight refresh must not replace or delete a later login.
     // The snapshot is ephemeral, has no generated toString, and is never logged.
     protected val nmParallelAuth: Boolean
-        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     protected class NmOAuthSnapshot internal constructor(
         internal val version: Long, internal val tokens: String?, internal val bearer: String?,

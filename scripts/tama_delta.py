@@ -55,7 +55,7 @@ def kotlin_files() -> list[Path]:
     return out
 
 
-APP_ID = "ai.tama.assistant"
+APP_ID = "com.novoagentehb.app"
 NAME = "TAMA AI"
 VERSION_NAME = "1.0.9-tama.1"
 # above nanoMuse's 52 so an install over the upstream package is a downgrade, never an

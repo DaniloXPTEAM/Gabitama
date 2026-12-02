@@ -18,7 +18,7 @@ object ShellExecutor {
     private const val TAG = "ShellExecutor"
     private const val DEFAULT_TIMEOUT_MS = 600_000L // 10 minutes
     // nanoMuse: shell commands and exceptions may contain prompts or credentials.
-    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     data class ShellResult(
         val output: String,

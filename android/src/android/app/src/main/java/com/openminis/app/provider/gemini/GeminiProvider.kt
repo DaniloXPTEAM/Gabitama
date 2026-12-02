@@ -81,7 +81,7 @@ class GeminiProvider internal constructor(
         thinkingLevel: ThinkingLevel,
     ): LLMResponse = withContext(Dispatchers.IO) {
         // nanoMuse: check the destination before exposing a recognized key.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             ai.tama.providers.KeyDestinationGuard.requireAllowed(true, apiKey, basePath)
         }
         // nanoMuse: no model or image capability by itself proves zero cost.
@@ -142,7 +142,7 @@ class GeminiProvider internal constructor(
         tools: List<AgentToolDefinition>,
         thinkingLevel: ThinkingLevel,
     ): Flow<LLMStreamChunk> = callbackFlow {
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val timing = if (parallel) GeminiStreamTiming() else null
         // nanoMuse: check the destination before exposing a recognized key.
         if (parallel) {
@@ -559,7 +559,7 @@ class GeminiProvider internal constructor(
                 Base64.decode(b64, Base64.DEFAULT)
             } catch (e: Throwable) {
                 // nanoMuse: decoding errors can repeat untrusted response data.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     android.util.Log.d("ModelUseImage", "Gemini image data could not be decoded")
                 else android.util.Log.d("ModelUseImage", "gemini inlineData base64 decode failed: ${e.message}")
                 continue
@@ -571,7 +571,7 @@ class GeminiProvider internal constructor(
                 else -> LLMMediaAttachment.MediaType.IMAGE  // iOS fallback
             }
             // nanoMuse: the MIME string is supplied by the remote provider.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                 android.util.Log.d("ModelUseImage", "gemini inlineData received: mime=$mime bytes=${bytes.size}")
             out.add(LLMMediaAttachment(type, mime, bytes))
         }
@@ -616,7 +616,7 @@ class GeminiProvider internal constructor(
 
     private fun extractUsage(json: JSONObject): LLMUsage? {
         val usage = json.optJSONObject("usageMetadata") ?: return null
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             fun count(name: String): Int? {
                 val n = usage.opt(name) as? Number ?: return null
                 val value = n.toLong()

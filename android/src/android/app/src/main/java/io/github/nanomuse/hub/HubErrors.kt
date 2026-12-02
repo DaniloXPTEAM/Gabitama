@@ -13,7 +13,7 @@ object HubErrors {
     fun describe(context: Context, e: Throwable): String {
         val error = e as? HubException ?: return context.getString(R.string.nm_hub_err_generic)
         // nanoMuse: only a witnessed admission refusal can say the target did not receive it.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && error.notAdmitted) {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && error.notAdmitted) {
             val explanation = when (error.code) {
                 "duplicate_call" -> R.string.nm_hub_err_id_reused
                 "bad_call_id" -> R.string.nm_hub_err_bad_call_id

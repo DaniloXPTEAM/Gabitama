@@ -543,7 +543,7 @@ class BrowserTabPool(private val context: Context) {
                 }
                 if (serialTabId != null) {
                     executeSerialized(serialTabId, input)
-                } else if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                } else if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     input.tabId != null && ai.tama.tools.BrowserFollowThrough.isTextRead(input.action)) {
                     // nanoMuse: a read for a closed tab cannot read the selected tab instead.
                     BrowserActionResult.error("The requested browser tab is unavailable. Open the requested page again before reading it.")
@@ -631,7 +631,7 @@ class BrowserTabPool(private val context: Context) {
         acquireTabId: Int? = null,
     ): BrowserActionResult {
         // nanoMuse: a specified but closed/evicted read tab must never be redirected to another page.
-        val exact = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        val exact = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             ai.tama.tools.BrowserFollowThrough.isTextRead(input.action)
         val tab = acquireTab(acquireTabId ?: input.tabId, exact = exact)
             ?: return BrowserActionResult.error("Failed to acquire browser tab")
@@ -654,7 +654,7 @@ class BrowserTabPool(private val context: Context) {
             // overwrites mid-flight when it spawns a fresh tab for a concurrent
             // navigate. Without this the agent had to guess tab_id for its
             // follow-up reads/scrolls and routinely picked the wrong tab.
-            val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+            val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
             val page = if (parallel) withDialogs.pageURL ?: tab.manager.currentURL.value.takeIf { result.success }
                 else tab.manager.currentURL.value
             stampTabId(withDialogs.copy(pageURL = page), tab.id)

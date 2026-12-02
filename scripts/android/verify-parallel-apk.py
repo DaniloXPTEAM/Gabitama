@@ -11,8 +11,8 @@ import subprocess
 from pathlib import Path
 from zipfile import ZipFile
 
-TEST_ID = "ai.tama.assistant.tamav2test"
-NORMAL_ID = "ai.tama.assistant"
+TEST_ID = "com.novoagentehb.app.debug"
+NORMAL_ID = "com.novoagentehb.app"
 TEST_LABEL = "Tama V2 Test"
 ALIASES = {"MainActivityIconAuto", "MainActivityIconLight", "MainActivityIconDark"}
 

@@ -10,7 +10,7 @@ import com.openminis.app.ui.chat.OffloadPermissionDialog
 
 @Composable
 internal fun AvatarUploadPermissionHost() {
-    if (BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return
+    if (BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return
     val session = ImageUploadApproval.AVATAR_SESSION
     DisposableEffect(session) {
         onDispose { OffloadPermissionManager.clearSessionGrants(session) }

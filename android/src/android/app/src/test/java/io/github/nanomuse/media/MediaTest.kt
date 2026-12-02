@@ -111,7 +111,7 @@ class MediaTest {
         val notActivated = JSONObject().put("code", "InvalidParameter").put("message", "The product is not activated, please activate it first")
         val throttled = JSONObject().put("code", "Throttling").put("message", "too many requests")
         val canceled = JSONObject().put("task_status", "CANCELED")
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             // The parallel build cannot display untrusted provider-controlled fields.
             for (output in listOf(notActivated, throttled, canceled, JSONObject()))
                 assertEquals("Video task failed", VideoGen.failureMessage(output))

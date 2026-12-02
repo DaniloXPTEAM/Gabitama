@@ -21,7 +21,7 @@ import ai.tama.router.Need
 
 /** Agent picture calls use a separately approved, exact image model and transport. */
 internal object AutoImageSelection {
-    private val parallel: Boolean get() = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val parallel: Boolean get() = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     data class Selection(
         val entryId: String,

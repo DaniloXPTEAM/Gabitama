@@ -21,7 +21,7 @@ class AutomaticModelUseGateTest {
         val handler = ModelUseOffloadHandler(context, repository)
         val request = NativeOffloadRequest(1, listOf("minis-model-use", "run", "--model", "image"), emptyMap(), "/", "session")
         AutoModelStore.setEnabled(context, true)
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val blocked = handler.handle(request)
             assertEquals(3, blocked.exitCode)
             assertEquals("automatic_direct_model_use_unavailable", JSONObject(blocked.output).getString("error"))

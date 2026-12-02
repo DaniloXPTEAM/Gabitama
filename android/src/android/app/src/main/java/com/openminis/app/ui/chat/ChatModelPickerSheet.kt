@@ -349,7 +349,7 @@ internal fun ModelPickerSheet(
      */
     var quickTestEntry by remember { mutableStateOf<ModelEntry?>(null) }
 
-    val tamaPicker = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val tamaPicker = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val chatOnly = tamaPicker && ownChatModeBusy != null
     val chatEntryIds = remember(config, chatOnly) {
         if (!chatOnly) emptySet() else {

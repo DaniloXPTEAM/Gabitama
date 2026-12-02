@@ -427,7 +427,7 @@ class ImageModelRequestsTest {
     }
 
     @Test fun `parallel OpenAI and DashScope recheck after post and before image download`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val openaiServer = MockWebServer()
         val dashServer = MockWebServer()
         openaiServer.start(); dashServer.start()
@@ -470,7 +470,7 @@ class ImageModelRequestsTest {
     }
 
     @Test fun `parallel image download does not follow a redirect or report it as an image`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        org.junit.Assume.assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val source = MockWebServer()
         val target = MockWebServer()
         source.start(); target.start()

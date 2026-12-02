@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CustomProviderKeyInstrumentedTest {
     @Test fun encryptedKeyAndProviderSurviveReopeningAndEditing() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val context = ApplicationProvider.getApplicationContext<Context>()
         val id = "synthetic-custom-${UUID.randomUUID()}"
         val preset = requireNotNull(OwnKeyPresets.template(context, "agnes"))

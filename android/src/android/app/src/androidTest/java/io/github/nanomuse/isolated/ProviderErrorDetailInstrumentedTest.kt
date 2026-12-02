@@ -88,7 +88,7 @@ class ProviderErrorDetailInstrumentedTest {
         compose.onNodeWithText("413").assertIsDisplayed()
         compose.onNodeWithText("fixture.example").assertIsDisplayed()
         compose.onNodeWithText("fixture-model").assertIsDisplayed()
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         if (parallel) {
             compose.onNodeWithText(text(R.string.nm_reach_private_omitted)).performScrollTo().assertIsDisplayed()
             assertTrue(compose.onAllNodes(hasText("Request too large:", substring = true)).fetchSemanticsNodes().isEmpty())
@@ -240,7 +240,7 @@ class ProviderErrorDetailInstrumentedTest {
         compose.onNodeWithTag("provider-error-card").performClick()
         waitForSheet(open = true)
         assertEquals(2, compose.onAllNodes(hasText(text(R.string.nm_reach_sheet_unavailable))).fetchSemanticsNodes().size)
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             compose.onNodeWithText(text(R.string.nm_reach_private_omitted)).performScrollTo().assertIsDisplayed()
             assertTrue(compose.onAllNodes(hasText("timeout", substring = true)).fetchSemanticsNodes().isEmpty())
         } else {

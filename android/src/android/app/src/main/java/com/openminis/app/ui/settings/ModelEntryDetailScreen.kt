@@ -67,7 +67,7 @@ fun ModelEntryDetailScreen(
     val context = LocalContext.current
     val autoIdentity = instance?.let { AutoModelStore.identity(entry, it) }
     // nanoMuse: a review is a snapshot, not permission to restore an old account's consent.
-    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val nmReview = remember(autoIdentity) {
         if (nmParallel) autoIdentity?.let { providerRepository.nmBeginAutoReview(it) } else null
     }

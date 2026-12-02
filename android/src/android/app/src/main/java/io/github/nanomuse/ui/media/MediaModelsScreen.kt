@@ -77,7 +77,7 @@ fun MediaModelsScreen(
 
     val scope = rememberCoroutineScope()
 
-    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     // Show the route the resolver can actually use. In Test, an unavailable
     // Agnes or saved selection must not be presented as a different provider.
     val imageInstances = remember(config) { ImageGen.eligibleInstances(context) }

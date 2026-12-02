@@ -106,7 +106,7 @@ class ScheduledRoutineInstrumentedTest {
             requireIsolatedEmulator()
             assertEquals("true", args.getString("tama_poco_fenced"))
             assertEquals(35, Build.VERSION.SDK_INT)
-            assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+            assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
             assertTrue(BuildConfig.TAMA_POCO_EVALUATION)
             assertTrue(BuildConfig.VERSION_NAME.endsWith("-poco-qa-local"))
         }

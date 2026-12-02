@@ -53,7 +53,7 @@ class OAuthCallbackServer(
     fun start() {
         // nanoMuse: binding is synchronous in the parallel app, so callers use the
         // real fallback port and cannot launch a browser for a listener that failed.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             nmStart()
             return
         }
@@ -83,7 +83,7 @@ class OAuthCallbackServer(
                         val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
                         val requestLine = reader.readLine() ?: continue
                         // nanoMuse: the query contains the OAuth code and state.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                             Log.d(TAG, "Callback request received") else Log.d(TAG, "Request: $requestLine")
 
                         // CORS preflight for providers (e.g. xAI) that
@@ -147,14 +147,14 @@ class OAuthCallbackServer(
                         socket.close()
                     } catch (e: Exception) {
                         // nanoMuse: URI parsing exceptions can carry the callback query.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                             Log.w(TAG, "Error handling connection") else Log.w(TAG, "Error handling connection", e)
                         try { socket.close() } catch (_: Exception) {}
                     }
                 }
             } catch (e: Exception) {
                 if (running) {
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         Log.e(TAG, "Server error") else Log.e(TAG, "Server error", e)
                 }
             }
@@ -310,7 +310,7 @@ class OAuthCallbackServer(
     fun stop() {
         // nanoMuse: remove only this owner; an old completion cannot stop a
         // newer server. Close the socket before invoking the cancellation hook.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val cancel = synchronized(nmOwners) { nmDetachLocked() }
             nmNotifyCancellation(cancel)
             return

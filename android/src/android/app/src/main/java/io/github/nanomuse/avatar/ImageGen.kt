@@ -60,7 +60,7 @@ object ImageGen {
     // nanoMuse: a choice changed away and back must not revive an in-flight image request.
     private var imageChoiceRevision = 0L
     @Synchronized internal fun imageChoiceRevision(): Long = imageChoiceRevision
-    private val parallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val parallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     private fun customOpenAi(instance: ProviderInstance): Boolean = parallel &&
         instance.credentialType == ProviderCredential.apiKey && instance.customBaseURL != null &&
@@ -106,7 +106,7 @@ object ImageGen {
     // nanoMuse: scoped to personal keys in Test. A free chat filter is not
     // evidence that a different endpoint (image creation) is free.
     internal fun freeImagesOnly(context: Context, instanceId: String? = null): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return false
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return false
         val repo = (context.applicationContext as? MinisApp)?.providerRepositoryOrNull ?: return false
         val id = instanceId ?: io.github.nanomuse.models.ModelSlots.ownChatInstance(context)?.id ?: return false
         return repo.instance(id)?.let(repo::tamaFreeChatOnly) == true
@@ -441,7 +441,7 @@ object ImageGen {
         // nanoMuse: image selection and per-image permission are not price evidence.
         requireImageCostScope(context, ep)
         ai.tama.pricing.ModelCostGuard.requireAllowed()
-        val costChecked = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") ({
+        val costChecked = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") ({
             requireImageCostScope(context, ep)
             beforeRequest?.invoke()
             Unit
@@ -495,7 +495,7 @@ object ImageGen {
         // nanoMuse: editing can have its own price even when chat is advertised free.
         requireImageCostScope(context, ep)
         ai.tama.pricing.ModelCostGuard.requireAllowed()
-        val costChecked = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") ({
+        val costChecked = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") ({
             requireImageCostScope(context, ep)
             beforeRequest?.invoke()
             Unit
@@ -615,7 +615,7 @@ object ImageGen {
         val model = if (threeX || ep.model.contains("edit")) ep.model else "qwen-image-edit-max"
         // nanoMuse: the implicit edit sibling can have a different price and approval.
         ai.tama.media.MediaModelChangeGuard.requireSame(
-            com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test", ep.model, model,
+            com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug", ep.model, model,
         )
         val parameters = if (threeX) JSONObject().put("size", "1024*1024").put("prompt_extend", false).put("watermark", false)
         else JSONObject().put("n", 1).put("watermark", false)
@@ -664,12 +664,12 @@ object ImageGen {
             ?.takeIf { it.isNotBlank() }
             ?: throw ImageGenException(json.optString("message").ifBlank { "Empty $what response" })
         // nanoMuse: revocation stops the follow-up download, not the already submitted image.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             beforeRequest?.invoke()
             ai.tama.pricing.ModelCostGuard.requireAllowed()
         }
         // nanoMuse: do not follow an unapproved redirect or retry the result URL in the parallel app.
-        val downloadClient = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        val downloadClient = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             http.singleUseImageClient() else http
         val bytes = downloadClient.newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) throw ImageGenException("Image download failed (${r.code})")

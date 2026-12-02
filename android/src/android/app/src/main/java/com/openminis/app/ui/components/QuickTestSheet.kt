@@ -157,7 +157,7 @@ fun QuickTestSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val testApp = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val testApp = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val imageTestSessionId = remember(entry.id) {
         if (testApp) AgnesQuickImageTest.SESSION_PREFIX + java.util.UUID.randomUUID() else null
     }
@@ -470,7 +470,7 @@ internal suspend fun performTest(
     // nanoMuse: provider errors can echo prompts or credentials. Keep only known
     // local messages in the parallel app; an image failure may still be billable.
     fun failure(msg: String): QuickTestState.Failure {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
             return QuickTestState.Failure(msg)
         val allowed = listOf(
             context.getString(R.string.quicktest_voice_unsupported),
@@ -486,7 +486,7 @@ internal suspend fun performTest(
     }
     // nanoMuse: a test is a real model request, not evidence of a free plan.
     fun requestFailure(error: Throwable, fallback: String): QuickTestState.Failure {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             error is kotlinx.coroutines.CancellationException) throw error
         return failure(if (ai.tama.pricing.ModelCostGuard.causedByBlock(error))
             context.getString(R.string.nm_model_cost_blocked) else error.message ?: fallback)
@@ -496,7 +496,7 @@ internal suspend fun performTest(
     if (kind != QuickTestKind.IMAGE_GEN && AgnesImages.imageOnlyInTest(entry.model.id)) {
         return@withContext QuickTestState.Failure(context.getString(R.string.nm_image_capability_missing))
     }
-    if (kind == QuickTestKind.IMAGE_GEN && BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+    if (kind == QuickTestKind.IMAGE_GEN && BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
         val saved = providerRepository.instance(entry.providerInstanceId)
         if (AgnesImages.imageOnlyInTest(entry.model.id) || saved?.let(AgnesImages::account) == true) {
             return@withContext when (val result = AgnesQuickImageTest.run(context, providerRepository, entry, imageTestSessionId)) {

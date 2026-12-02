@@ -40,7 +40,7 @@ fun RouteProfileChip(
         AssistChip(
             onClick = { open = true },
             label = {
-                val template = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                val template = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     R.string.nm_router_request_profile_chip else R.string.nm_router_profile_chip
                 Text(stringResource(template, label))
             },

@@ -31,7 +31,7 @@ class ProviderSpeechCostGuardTest {
             override fun onReadyForSpeech() { ready = true }
         }
         ProviderSpeechRecognitionEngine(context).start(Locale.US, listener)
-        if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             assertEquals(RecognitionError.UNKNOWN, error)
             assertEquals("Cost not verified", message)
             Mockito.verify(context, Mockito.never()).applicationContext

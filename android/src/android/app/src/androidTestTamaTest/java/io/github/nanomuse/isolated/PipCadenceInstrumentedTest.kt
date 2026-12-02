@@ -54,7 +54,7 @@ class PipCadenceInstrumentedTest {
     @Test fun samePixelsAndHolds() {
         requireIsolatedEmulator()
         check(android.os.Build.VERSION.SDK_INT == 35 && BuildConfig.TAMA_HABITAT_CARE_PREVIEW)
-        check(app.packageName == "ai.tama.assistant.tamav2test")
+        check(app.packageName == "com.novoagentehb.app.debug")
         val args = InstrumentationRegistry.getArguments()
         val renderer = args.getString("tama_pip_renderer")
         val presentOnly = args.getString("tama_pip_presentation_only") == "true"

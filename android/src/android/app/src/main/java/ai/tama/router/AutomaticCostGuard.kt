@@ -15,7 +15,7 @@ internal object AutomaticCostGuard {
         !parallelTest || allowUnverified
 
     fun permits(context: Context): Boolean {
-        val parallel = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         return permits(parallel, parallel && AutoModelStore.allowUnverifiedAutomaticCost(context))
     }
 }

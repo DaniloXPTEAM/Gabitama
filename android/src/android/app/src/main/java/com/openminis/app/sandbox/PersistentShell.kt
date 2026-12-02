@@ -68,7 +68,7 @@ class PersistentShell(
 
     private val isStarting = AtomicBoolean(false)
     // nanoMuse: process output, commands and exception text can contain private data.
-    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     /** Pending command callback — only one command at a time. */
     // nanoMuse: completion and cancellation must not clear a newer command's callback.

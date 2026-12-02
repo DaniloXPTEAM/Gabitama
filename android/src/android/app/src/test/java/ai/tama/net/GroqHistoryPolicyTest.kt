@@ -6,12 +6,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GroqHistoryPolicyTest {
-    private val parallel = "ai.tama.assistant.tamav2test"
+    private val parallel = "com.novoagentehb.app.debug"
 
     @Test fun ruleUsesOnlyTheParallelPackageAndTheExactGroqHost() {
         assertTrue(GroqHistoryPolicy.applies(parallel, "https://api.groq.com/openai/v1"))
         assertTrue(GroqHistoryPolicy.applies(parallel, "https://API.GROQ.COM:443/openai/v1/"))
-        assertFalse(GroqHistoryPolicy.applies("ai.tama.assistant", "https://api.groq.com/openai/v1"))
+        assertFalse(GroqHistoryPolicy.applies("com.novoagentehb.app", "https://api.groq.com/openai/v1"))
         assertFalse(GroqHistoryPolicy.applies(parallel, "https://openrouter.ai/api/v1"))
         assertFalse(GroqHistoryPolicy.applies(parallel, "https://api.groq.com.other.example/v1"))
         assertFalse(GroqHistoryPolicy.applies(parallel, "https://api.groq.com@other.example/v1"))

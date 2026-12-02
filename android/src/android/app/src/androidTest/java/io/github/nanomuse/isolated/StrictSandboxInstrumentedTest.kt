@@ -23,7 +23,7 @@ class StrictSandboxInstrumentedTest {
             "43 42 T /tmp/busybox",
             "900 1 S private-unrelated-process",
             "42 21 S /tmp/libproot.so",
-            "21 1 R ai.tama.assistant",
+            "21 1 R com.novoagentehb.app",
             "44 42 S arbitrary-private-name",
             "45 42 D /tmp/libproot-loader.so",
             "malformed row",
@@ -49,7 +49,7 @@ class StrictSandboxInstrumentedTest {
         assertEquals(unavailable, SandboxProcessSnapshot.summarize(ps + "x".repeat(4_097), 21, { null }) { null })
         assertEquals(unavailable, SandboxProcessSnapshot.summarize(ps + List(2_000) { "x" }, 21, { null }) { null })
 
-        val many = listOf("PID PPID S NAME", "21 1 R ai.tama.assistant") +
+        val many = listOf("PID PPID S NAME", "21 1 R com.novoagentehb.app") +
             (100..130).map { "$it 21 S /tmp/secret-$it" }
         val limited = SandboxProcessSnapshot.summarize(many, 21, { throw IllegalStateException("private") }) {
             throw IllegalStateException("private")

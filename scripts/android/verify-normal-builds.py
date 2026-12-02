@@ -76,7 +76,7 @@ def validate(debug: Identity, release: Identity) -> None:
         ("release", release, False),
     ):
         if (
-            value.package != "ai.tama.assistant"
+            value.package != "com.novoagentehb.app"
             or value.label != "TAMA AI"
             or not value.version_code.isdecimal()
             or not value.version_name

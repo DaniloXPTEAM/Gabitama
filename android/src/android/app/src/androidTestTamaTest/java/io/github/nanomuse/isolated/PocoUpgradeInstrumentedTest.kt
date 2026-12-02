@@ -52,7 +52,7 @@ class PocoUpgradeInstrumentedTest {
     private suspend fun ready(version: Long) {
         requireIsolatedEmulator()
         assertEquals("true", InstrumentationRegistry.getArguments().getString("tama_poco_fenced"))
-        assertEquals("ai.tama.assistant.tamav2test", context.packageName)
+        assertEquals("com.novoagentehb.app.debug", context.packageName)
         @Suppress("DEPRECATION")
         assertEquals(version, PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0)))
         assertFalse(ModelCostGuard.permits())

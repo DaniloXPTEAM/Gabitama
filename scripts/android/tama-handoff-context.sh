@@ -104,7 +104,7 @@ tama_handoff_guest_context() {
     # APK at the guest boundary if an operator calls a lower-level script directly.
     local identity
     identity=$(timeout 12 "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$TAMA_EVAL_APK" 2>/dev/null) || return 3
-    [[ $identity == "package: name='ai.tama.assistant.tamav2test' versionCode='532' versionName='1.0.9-tama.1-teste.9-poco-qa-local'"* ]] || return 3
+    [[ $identity == "package: name='com.novoagentehb.app.debug' versionCode='532' versionName='1.0.9-tama.1-teste.9-poco-qa-local'"* ]] || return 3
 }
 
 tama_handoff_confirm_avd() {

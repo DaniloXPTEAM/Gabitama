@@ -147,7 +147,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "ai.tama.assistant"
+        applicationId = "com.novoagentehb.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 530
@@ -194,7 +194,7 @@ android {
         // uses the debug signer, but it is a separate Android package.
         create("tamaTest") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".tamav2test"
+            applicationIdSuffix = ".debug" // GabiTama: mesma identidade da Gabi HB
             versionNameSuffix = when {
                 tamaLocalIntegrationQa -> "-teste.9-poco-qa-local"
                 tamaPocoIntegration -> "-teste.$tamaPocoEdition-poco-qa"

@@ -78,7 +78,7 @@ class AgnesImageApiTest {
     private fun next(s: MockWebServer) = requireNotNull(s.takeRequest(4, TimeUnit.SECONDS))
 
     @Test fun `dedicated IDs are not chat models in Test even in a legacy entry without metadata`() {
-        val testApp = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val testApp = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         for (id in listOf("agnes-image-2.1-flash", "agnes-image-2.0-flash")) {
             assertEquals(testApp, AgnesImages.imageOnlyInTest(id))
         }

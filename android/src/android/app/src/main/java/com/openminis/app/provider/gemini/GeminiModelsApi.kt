@@ -103,7 +103,7 @@ object GeminiModelsApi {
             }
             if (result.isEmpty()) return@withContext fallback
             // nanoMuse: only the exact Developer API or the configured custom base.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && !isOAuth && apiKey.isNotBlank())
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && !isOAuth && apiKey.isNotBlank())
                 ModelsDevApi.enrichModelsForBase(result, baseURL ?: ai.tama.pricing.DocumentedFreeChat.GEMINI_BASE)
             else ModelsDevApi.enrichModels(result)
         } catch (_: Exception) {

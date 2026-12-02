@@ -92,7 +92,7 @@ class MediaOffloadHandler internal constructor(
 
     /** Only the local Test composer uses this entry. It cannot be selected by argv or tool JSON. */
     internal suspend fun editChatReference(prompt: String, references: List<ByteArray>, sessionId: String, freeOnly: Boolean): NativeOffloadResult {
-        check(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        check(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         check(ai.tama.net.NativeOffloadSession.valid(true, sessionId))
         require(references.size in 1..ReferenceEditAttachment.MAX_COUNT)
         return image(prompt, emptyList(), null, null, sessionId, ImageOrigin.CHAT_REFERENCE,
@@ -107,7 +107,7 @@ class MediaOffloadHandler internal constructor(
         // nanoMuse: a CLI worker can outlive its shell; a native tool can start
         // after its own coroutine was cancelled. Check both lifetimes, even when
         // the attempt itself registers after Stop already scanned the tracker.
-        val attempt = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        val attempt = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val worker = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
             ImageAttemptTracker.begin(sessionId, worker, peer, cancelJobOnStop = origin == ImageOrigin.CLI)
         } else null
@@ -135,7 +135,7 @@ class MediaOffloadHandler internal constructor(
         if (requestedSize != null && !ImageDispatch.validSize(requestedSize)) {
             return NativeOffloadResult(2, "nanomuse-media image: size must be WIDTHxHEIGHT, each from 128 to 4096\n")
         }
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         // nanoMuse: revoking and re-enabling a setting does not revive an older attempt.
         val policyRevision = if (parallel) images.automaticPolicyRevision() else null
         val choiceRevision = if (parallel) images.imageChoiceRevision() else null
@@ -356,7 +356,7 @@ class MediaOffloadHandler internal constructor(
                 ) else automaticImageError("image_authorization_changed", com.openminis.app.R.string.nm_auto_image_changed)
             } catch (e: ImageReferenceUnavailable) {
                 // nanoMuse: a tool argument can contain private text, even when it is not a credential.
-                return NativeOffloadResult(2, if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                return NativeOffloadResult(2, if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     "nanomuse-media: cannot read the picture\n" else "nanomuse-media: cannot read picture '${e.path}'\n")
             } catch (_: OwnKeyImagePolicy.NoVerifiedFreeGenerator) {
                 if (possiblySubmitted.get()) return failed(
@@ -399,7 +399,7 @@ class MediaOffloadHandler internal constructor(
                 val secrets = listOfNotNull(sentEndpoint?.apiKey)
                 // nanoMuse: CLI output also becomes a tool result. Key redaction alone
                 // cannot remove an arbitrary prompt echoed by a provider.
-                val safe = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                val safe = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     context.getString(com.openminis.app.R.string.nm_image_detail_failed)
                 else io.github.nanomuse.net.ProviderReach.redactedText(e.message ?: "failed", secrets, 500)
                 AppLogger.warning(TAG, "image request failed")
@@ -520,7 +520,7 @@ class MediaOffloadHandler internal constructor(
     )
 
     private fun requireVideoRoute() = AutomaticVideoGuard.requireAllowed(
-        parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+        parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
         automatic = images::automatic,
     )
 
@@ -550,7 +550,7 @@ class MediaOffloadHandler internal constructor(
     ): NativeOffloadResult {
         val prompt = args.get("prompt")?.trim().orEmpty()
         if (prompt.isEmpty()) return NativeOffloadResult(2, "nanomuse-media video: --prompt is required\n")
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         // nanoMuse: an offload worker can register after its shell has stopped.
         val attempt = if (parallel) VideoAttemptTracker.begin(sessionId, peer) else null
         val costObservation = ai.tama.pricing.ModelCostGuard.observe()

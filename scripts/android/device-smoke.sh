@@ -29,7 +29,7 @@ if [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r\n')" != 1 ]; then
   echo '::error title=isolation::refusing to install outside an Android emulator'
   exit 1
 fi
-existing="$(adb shell pm path ai.tama.assistant 2>/dev/null | tr -d '\r' || true)"
+existing="$(adb shell pm path com.novoagentehb.app 2>/dev/null | tr -d '\r' || true)"
 if printf '%s\n' "$existing" | grep -q '^package:'; then
   echo '::error title=isolation::the app already exists; refusing to replace its data'
   exit 1
@@ -48,12 +48,12 @@ if ! adb install -t "$APK" > install.log 2>&1; then
 fi
 cat install.log
 if ! packages="$(adb shell pm list packages | tr -d '\r')" || \
-  ! printf '%s\n' "$packages" | grep -Fx 'package:ai.tama.assistant' > /dev/null; then
-  echo '::error title=install::ai.tama.assistant was not listed after installation'
+  ! printf '%s\n' "$packages" | grep -Fx 'package:com.novoagentehb.app' > /dev/null; then
+  echo '::error title=install::com.novoagentehb.app was not listed after installation'
   exit 1
 fi
 # Hash the installed base.apk itself, not just the input to adb install.
-installed="$(adb shell pm path ai.tama.assistant | tr -d '\r' | sed -n 's/^package://p')"
+installed="$(adb shell pm path com.novoagentehb.app | tr -d '\r' | sed -n 's/^package://p')"
 if [[ "$installed" != /data/app/*.apk ]] || [[ "$installed" == *$'\n'* ]]; then
   echo '::error title=apk-integrity::could not identify a single installed base APK'
   exit 1
@@ -93,9 +93,9 @@ if ! $verified; then
   exit 1
 fi
 echo "::notice title=installed-apk-sha256::$INSTALLED"
-adb shell dumpsys package ai.tama.assistant | grep -E 'primaryCpuAbi=|secondaryCpuAbi=' >> arm-runtime.txt || true
-echo '::notice title=installed::ai.tama.assistant matches the phone artifact'
-if ! adb shell am start -W -n ai.tama.assistant/com.openminis.app.MainActivity 2>&1 | tee am.log; then
+adb shell dumpsys package com.novoagentehb.app | grep -E 'primaryCpuAbi=|secondaryCpuAbi=' >> arm-runtime.txt || true
+echo '::notice title=installed::com.novoagentehb.app matches the phone artifact'
+if ! adb shell am start -W -n com.novoagentehb.app/com.openminis.app.MainActivity 2>&1 | tee am.log; then
   tr '\n' ' ' < am.log | cut -c1-900 | sed 's/^/::error title=am start::/'
   exit 1
 fi
@@ -104,7 +104,7 @@ if grep -Eq '^Error:|^Status: (error|timeout)' am.log; then
   exit 1
 fi
 sleep 20
-PID="$(adb shell pidof ai.tama.assistant | tr -d '\r' || true)"
+PID="$(adb shell pidof com.novoagentehb.app | tr -d '\r' || true)"
 if [ -z "$PID" ]; then
   echo '::error title=crash::the process is not running after launch'
   adb logcat -d -b crash | tail -40 | while IFS= read -r line; do
@@ -135,7 +135,7 @@ fi
 run_instrumentation() {
   local class="$1" log="$2" label="$3" minimum="$4" details="$5" summary count
   if ! adb shell am instrument -w -r \
-    -e tama_isolated true -e tama_system_anr_recovery true -e class "$class" ai.tama.assistant.test/androidx.test.runner.AndroidJUnitRunner > "$log" 2>&1; then
+    -e tama_isolated true -e tama_system_anr_recovery true -e class "$class" com.novoagentehb.app.test/androidx.test.runner.AndroidJUnitRunner > "$log" 2>&1; then
     echo "::error title=$label::instrumentation command failed"
     tail -40 "$log"
     return 1
@@ -162,7 +162,7 @@ run_instrumentation() {
 # Never turn that intervention, an unknown status or a missing readback into a green result.
 check_system_anr_state() {
   local phase="$1" path="${1}-system-anr-recovery.txt" value
-  if ! adb exec-out run-as ai.tama.assistant cat "cache/$path" > "$path" 2>/dev/null; then
+  if ! adb exec-out run-as com.novoagentehb.app cat "cache/$path" > "$path" 2>/dev/null; then
     rm -f "$path"
     echo "::error title=emulator health::$phase system-ANR status unavailable"
     return 1
@@ -196,7 +196,7 @@ check_system_anr_state journey || failed=1
 # retaining the file, so neither arbitrary output nor a stale previous run reaches the artifact.
 rm -f prompt-touch.log
 if ! $journey_ok; then
-  if adb exec-out run-as ai.tama.assistant cat cache/tama-prompt-touch.log 2>/dev/null \
+  if adb exec-out run-as com.novoagentehb.app cat cache/tama-prompt-touch.log 2>/dev/null \
     | head -c 2049 > "$snapshot_tmp" && \
     python3 "$SCRIPT_DIR/publish-test-summary.py" --check-prompt-touch "$snapshot_tmp"; then
     mv "$snapshot_tmp" prompt-touch.log
@@ -208,7 +208,7 @@ fi
 # The isolated fixture writes count-only lines only after comparing them to the real loopback
 # request. Preserve them even if a later journey assertion fails, but label that failure in the
 # published report and never treat the metrics as a substitute for a passing journey.
-if adb exec-out run-as ai.tama.assistant cat cache/tama-prompt-size.log > prompt-size.log 2>/dev/null \
+if adb exec-out run-as com.novoagentehb.app cat cache/tama-prompt-size.log > prompt-size.log 2>/dev/null \
   && grep -q '^v1 wire SYSTEM [0-9]' prompt-size.log; then
   echo '::notice title=prompt-size::Count-only fixture measurements captured'
 else
@@ -218,7 +218,7 @@ fi
 if $journey_ok; then
   # This is a disposable emulator installed by this script, never the person's device. Do not
   # clear data. The verification test checks both the persisted rows and a changed process ID.
-  if adb shell am force-stop ai.tama.assistant && [ -z "$(adb shell pidof ai.tama.assistant 2>/dev/null | tr -d '\r' || true)" ]; then
+  if adb shell am force-stop com.novoagentehb.app && [ -z "$(adb shell pidof com.novoagentehb.app 2>/dev/null | tr -d '\r' || true)" ]; then
     run_instrumentation io.github.nanomuse.isolated.AfterProcessStopInstrumentedTest restart-instrumentation.log \
       'process restart instrumentation' 1 'Chat, Pet and appearance after force-stop' || failed=1
     check_system_anr_state restart || failed=1
@@ -237,7 +237,7 @@ else
   failed=1
   # Read at most 4097 bytes into a temporary file, then retain it only after strict validation.
   # The validator accepts only the app-rooted process tree and categorical, allowlisted fields.
-  if adb exec-out run-as ai.tama.assistant cat cache/sandbox-process-snapshot.txt 2>/dev/null \
+  if adb exec-out run-as com.novoagentehb.app cat cache/sandbox-process-snapshot.txt 2>/dev/null \
     | head -c 4097 > "$snapshot_tmp" && \
     python3 "$SCRIPT_DIR/publish-test-summary.py" --check-sandbox-snapshot "$snapshot_tmp"; then
     mv "$snapshot_tmp" sandbox-process-snapshot.txt
@@ -273,7 +273,7 @@ for image in pet-alive.png pet-memorial.png journey-welcome.png journey-chat-lig
   journey-chat-dark-custom.png journey-restored.png journey-last-screen.png journey-process.txt \
   journey-system-anr.png restart-system-anr.png; do
   valid=false
-  if adb exec-out run-as ai.tama.assistant cat "cache/$image" > "$image" 2>/dev/null && [ -s "$image" ]; then
+  if adb exec-out run-as com.novoagentehb.app cat "cache/$image" > "$image" 2>/dev/null && [ -s "$image" ]; then
     if [[ "$image" == *.png ]]; then
       # Some adb versions return success while writing a remote `cat` error to stdout.
       [ "$(head -c 8 "$image" | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a ] && valid=true

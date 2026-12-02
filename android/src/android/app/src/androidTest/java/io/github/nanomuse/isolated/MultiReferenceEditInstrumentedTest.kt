@@ -104,7 +104,7 @@ class MultiReferenceEditInstrumentedTest {
 
     private fun exercise(case: Case) {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         val evidence = ReferenceEmulatorEvidence(context, case.evidenceFile)
         val app = context.applicationContext as MinisApp
         compose.waitUntil(45_000) { app.subsystemsReady() && app.providerRepositoryOrNull?.configLoaded?.value == true }

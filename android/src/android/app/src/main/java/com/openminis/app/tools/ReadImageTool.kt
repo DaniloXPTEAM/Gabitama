@@ -61,7 +61,7 @@ object ReadImageTool {
                 "/var/minis/" + java.net.URLDecoder.decode(rawPath.removePrefix("minis://"), "UTF-8")
             } else rawPath
 
-            val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+            val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
             val file = if (parallel) {
                 // nanoMuse: no global bind fallback for an unresolved Test session.
                 if (sessionId != null && context != null) testSessionFile(rawPath, sessionId, context) else null

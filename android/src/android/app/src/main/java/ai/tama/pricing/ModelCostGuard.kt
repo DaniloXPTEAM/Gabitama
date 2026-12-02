@@ -28,16 +28,16 @@ internal object ModelCostGuard {
         !parallelTest || allowUnverified
 
     fun permits(): Boolean = permits(
-        BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test", state.allowed,
+        BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug", state.allowed,
     )
 
     fun allowedForCurrentProcess(): Boolean =
-        BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && state.allowed
+        BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && state.allowed
 
     /** Called only after an explicit cost warning in the parallel app. */
     @Synchronized
     fun setAllowedForCurrentProcess(allowed: Boolean) {
-        if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && state.allowed != allowed) {
+        if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && state.allowed != allowed) {
             state = State(allowed)
         }
     }
@@ -49,7 +49,7 @@ internal object ModelCostGuard {
 
     fun observe(): Observation {
         val captured = state
-        val parallel = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         return Observation { !parallel || (captured.allowed && state === captured) }
     }
 
@@ -73,7 +73,7 @@ internal object ModelCostGuard {
     // its independent ticket if there was no process consent to bind.
     fun captureChatReplayConsent(): ChatReplayConsent? {
         val captured = state
-        if (BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" || !captured.allowed) return null
+        if (BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" || !captured.allowed) return null
         return ChatReplayConsent(Observation { state === captured })
     }
 

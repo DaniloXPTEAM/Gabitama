@@ -63,7 +63,7 @@ class MediaOffloadVideoTest {
         ProviderInstance("fixture-provider", "Video provider", ProviderType.openAI, ProviderCredential.apiKey),
         "fixture-key", "video-model",
     )
-    private val parallel: Boolean get() = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val parallel: Boolean get() = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     @Before fun setUp() {
         Mockito.`when`(context.filesDir).thenReturn(temp.root)

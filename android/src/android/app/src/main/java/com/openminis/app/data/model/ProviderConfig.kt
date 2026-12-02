@@ -281,7 +281,7 @@ data class ProviderInstance(
         get() = credentialType == ProviderCredential.apiKey &&
             !customBaseURL.isNullOrBlank() &&
             (providerType == ProviderType.openAI || providerType == ProviderType.anthropic) &&
-            !(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+            !(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 ai.tama.providers.ProviderEndpoints.isAgnesBase(effectiveBaseURL))
 
     /**

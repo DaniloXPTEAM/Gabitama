@@ -70,7 +70,7 @@ class PipCadenceHabitatInstrumentedTest {
 
     @Test fun measureIdleInsideHabitat() {
         requireIsolatedEmulator()
-        check(app.packageName == "ai.tama.assistant.tamav2test")
+        check(app.packageName == "com.novoagentehb.app.debug")
         check(Build.VERSION.SDK_INT == 35 && BuildConfig.TAMA_HABITAT_CARE_PREVIEW)
         check(ValueAnimator.areAnimatorsEnabled())
         val renderer = checkNotNull(InstrumentationRegistry.getArguments().getString("tama_pip_renderer"))

@@ -543,7 +543,7 @@ object OffloadPermissionManager {
         }
         // nanoMuse: stop the old managed peer while registrations are paused.
         // Requests already sent cannot be retracted or unbilled here.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             try {
                 ai.tama.media.VideoAttemptTracker.pauseSession(sessionId)
                 try {

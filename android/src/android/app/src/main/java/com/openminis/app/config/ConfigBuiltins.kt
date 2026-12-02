@@ -172,7 +172,7 @@ internal object ConfigBuiltins {
                         // Clear the binding — fall back to default group/entry on next load.
                         runBlocking {
                             // nanoMuse: join the parallel app's per-session write order.
-                            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                                 chatRepo.updateSessionBinding(sid, "", "")
                             else chatRepo.dao.updateSessionBinding(sid, "", "")
                         }
@@ -208,7 +208,7 @@ internal object ConfigBuiltins {
                     }
                     runBlocking {
                         // nanoMuse: a config selection participates in parallel binding ordering too.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                             chatRepo.updateSessionBinding(sid, bindingJson, modelId)
                         else chatRepo.dao.updateSessionBinding(sid, bindingJson, modelId)
                     }

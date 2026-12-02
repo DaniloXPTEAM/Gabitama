@@ -180,7 +180,7 @@ fun AvatarStudioScreen(onBack: () -> Unit, onOpenSoul: () -> Unit, onOpenMediaMo
     }
 
     // nanoMuse: the last scrollable row must stay above Android's navigation area.
-    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
         .then(if (parallel) Modifier.navigationBarsPadding() else Modifier)) {
         MuseTopBar(
@@ -444,7 +444,7 @@ fun AvatarStudioScreen(onBack: () -> Unit, onOpenSoul: () -> Unit, onOpenMediaMo
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     // nanoMuse: the test package does not start poses or clips implicitly.
-                                    stringResource(if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                                    stringResource(if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                                         R.string.nm_avatar_background_paused else R.string.nm_avatar_use_this_hint),
                                     fontSize = 12.sp,
                                     lineHeight = 16.sp,
@@ -528,7 +528,7 @@ fun AvatarStudioScreen(onBack: () -> Unit, onOpenSoul: () -> Unit, onOpenMediaMo
             item(key = "footer") {
                 Text(
                     // nanoMuse: do not promise automatic poses in the parallel package.
-                    stringResource(if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    stringResource(if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         R.string.nm_avatar_background_paused else R.string.nm_avatar_footer),
                     fontSize = 12.sp,
                     lineHeight = 17.sp,

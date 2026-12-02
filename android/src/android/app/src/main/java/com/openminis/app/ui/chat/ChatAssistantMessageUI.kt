@@ -755,7 +755,7 @@ internal fun ToolCallPill(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                    text = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                         block.toolName == ai.tama.tools.ImageGenerationTool.NAME) stringResource(R.string.nm_models_image_title)
                     else block.toolTitle.ifEmpty { block.toolName },
                     fontSize = 13.sp,

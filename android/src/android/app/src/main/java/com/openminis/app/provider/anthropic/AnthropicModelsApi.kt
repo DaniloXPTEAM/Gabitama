@@ -80,7 +80,7 @@ object AnthropicModelsApi {
                 // [T-provider-custom-user-agent] models-list UA override.
                 .applyUserAgentOverride(customUserAgent)
 
-            if (apiKey.isEmpty() && com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (apiKey.isEmpty() && com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 // nanoMuse: keyless local endpoints receive no empty auth header, like chat.
             } else if (isOAuth) {
                 // OAuth: Bearer token + required beta header (mirrors iOS fetchModels(oauthToken:))
@@ -96,14 +96,14 @@ object AnthropicModelsApi {
 
             val request = requestBuilder.build()
             // nanoMuse: URLs and headers may contain credentials, not just known key names.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                 android.util.Log.d("AnthropicModels", "Fetching models (level=$idx): ${request.url} isOAuth=$isOAuth headers=${request.headers}")
 
             val response: Response = try {
                 client.newCall(request).execute()
             } catch (e: Exception) {
                 // nanoMuse: a transport exception can echo an endpoint or credential.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     android.util.Log.e("AnthropicModels", "Model discovery failed")
                 else android.util.Log.e("AnthropicModels", "Fetch error (level=$idx): ${e.message}")
                 continue
@@ -115,7 +115,7 @@ object AnthropicModelsApi {
 
             if (!response.isSuccessful) {
                 // nanoMuse: the response can echo arbitrary private request data.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     android.util.Log.e("AnthropicModels", "Model discovery failed: HTTP ${response.code}")
                 else android.util.Log.e("AnthropicModels", "Fetch failed (level=$idx): ${response.code} ${body.take(200)}")
                 // 401/403 almost always means the credential rotated; drop any stale
@@ -130,7 +130,7 @@ object AnthropicModelsApi {
 
             if (idx > 0) {
                 // nanoMuse: a custom base can contain a credential.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                     android.util.Log.i("AnthropicModels", "Parent-path fallback succeeded at level=$idx base=$candidate")
             }
             android.util.Log.d("AnthropicModels", "Response ${response.code}, body length: ${body.length}")
@@ -171,7 +171,7 @@ object AnthropicModelsApi {
                 parsed.add(LLMModel(id, displayName, "Anthropic", supportsReasoning = reasoning))
             }
             // nanoMuse: model IDs from a remote endpoint are untrusted text.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                 android.util.Log.i("AnthropicModels", "Parsed ${parsed.size} models: ${parsed.map { it.id }.joinToString()}")
             if (parsed.isEmpty()) return fallback
             ModelsDevApi.enrichModels(parsed)

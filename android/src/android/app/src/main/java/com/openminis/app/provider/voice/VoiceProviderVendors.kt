@@ -952,7 +952,7 @@ class OpenRouterVoiceProvider(providerId: String, baseURL: String, apiKey: Strin
                         throw VoiceProviderException.Auth()
                     }
                     // nanoMuse: provider errors can echo input or credentials.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                         Log.e("VoiceProvider", "OpenRouter chat-audio failed: HTTP ${response.code}")
                     } else {
                         Log.e(

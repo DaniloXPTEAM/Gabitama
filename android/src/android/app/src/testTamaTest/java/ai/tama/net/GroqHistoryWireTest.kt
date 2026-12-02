@@ -24,7 +24,7 @@ class GroqHistoryWireTest {
     private fun provider(base: String) = OpenAIProvider(apiKey = "test-key", model = model, basePath = base)
 
     @Test fun groqDropsForeignAndSameRouteReasoningWithoutLosingToolsOrResults() {
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         val call = AgentContentPart.ToolUse("call-1", "read_file", JSONObject().put("path", "example.txt"),
             thoughtSignature = "foreign-signature")
         val assistant = LLMMessage(LLMMessage.Role.ASSISTANT, "", contentParts = listOf(call),

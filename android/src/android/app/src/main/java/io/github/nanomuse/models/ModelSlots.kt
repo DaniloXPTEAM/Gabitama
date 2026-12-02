@@ -193,7 +193,7 @@ object ModelSlots {
     fun chatEntriesOf(context: Context, inst: ProviderInstance): List<ModelEntry> {
         val providers = repo(context) ?: return emptyList()
         val cfg = providers.config.value
-        val test = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val test = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val all = cfg.modelEntries.filter {
             it.providerInstanceId == inst.id && !it.isHidden && if (test) providers.tamaIsChatModel(it, inst)
             else it.model.isTextOutput && !ImageGen.looksLikeImageModel(it.model.id) && !VideoGen.looksLikeVideoModel(it.model.id)
@@ -433,7 +433,7 @@ object ModelSlots {
         // nanoMuse: a free-only setup must not quietly select a paid seed or
         // an unimported image/video default. Wait for the form's in-flight
         // catalogue check and select chat only from its fresh exact-id evidence.
-        val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val freeOnly = nmParallel && repo.tamaFreeChatOnly(inst)
         val ownKey = if (nmParallel && repo.tamaOwnApiKey(inst) != null) repo.nmOAuthKeySnapshot(inst.id) else null
         val route = if (nmParallel) ai.tama.router.AutoModelStore.routeFingerprint(inst) else null

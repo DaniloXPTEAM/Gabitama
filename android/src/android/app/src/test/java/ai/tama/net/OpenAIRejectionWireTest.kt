@@ -154,7 +154,7 @@ class OpenAIRejectionWireTest {
     }
 
     @Test fun testCostVetoPrecedesThePost() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ModelCostGuard.setAllowedForCurrentProcess(false)
         server.enqueue(reply(404, "The guard should keep this fixture unread"))
         assertTrue(ModelCostGuard.causedByBlock(reject(provider("cost-fixture"))))
@@ -162,7 +162,7 @@ class OpenAIRejectionWireTest {
     }
 
     @Test fun laterOptInCannotReplayThePreviouslyAuthorizedRequest() = runBlocking {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val original = checkNotNull(ModelCostGuard.captureChatReplayConsent())
         val client = provider("revoked-replay-fixture")
         server.enqueue(reply(429, "Rate limit reached").setHeader("Retry-After", "3"))
@@ -198,12 +198,12 @@ class OpenAIRejectionWireTest {
         server.enqueue(reply(403, "Follow-up response"))
         // OkHttp otherwise treats Retry-After: 0 on 503 as a follow-up of the same POST.
         val error = if (consent == null) reject(client) else withContext(consent) { reject(client) }
-        if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val reached = causes(error).filterIsInstance<LLMError>().first { it.nmProviderReach?.httpStatus != null }
             assertEquals(503, reached.nmProviderReach?.httpStatus)
             assertEquals(1, server.requestCount)
         } else {
-            assertTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant")
+            assertTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app")
             assertEquals(2, server.requestCount) // unchanged legacy follow-up
         }
         takePost("one-shot-fixture")

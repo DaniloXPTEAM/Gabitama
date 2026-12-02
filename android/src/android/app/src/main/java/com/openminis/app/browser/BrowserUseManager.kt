@@ -182,7 +182,7 @@ class BrowserUseManager(
         val result: BrowserActionResult,
         val receipt: BrowserFollowThrough.Documents.Receipt? = null,
     )
-    private val nmParallel get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val nmParallel get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     private var navigationDeferred: CompletableDeferred<Navigation>? = null
     private val nmDocuments = BrowserFollowThrough.Documents() // Main dispatcher only.
 

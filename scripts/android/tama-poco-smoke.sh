@@ -44,7 +44,7 @@ else
 fi
 
 serial=emulator-5554
-pkg=ai.tama.assistant.tamav2test
+pkg=com.novoagentehb.app.debug
 test_pkg=$pkg.test
 apk=${TAMA_EVAL_APK:?}
 probe=${TAMA_EVAL_PROBE:?}

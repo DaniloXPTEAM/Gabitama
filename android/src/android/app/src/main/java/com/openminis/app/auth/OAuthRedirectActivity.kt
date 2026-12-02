@@ -25,7 +25,7 @@ class OAuthRedirectActivity : Activity() {
 
         val uri = intent?.data
         // nanoMuse: the redirect URL carries the authorization code and state.
-        val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         if (nmParallel) Log.i(TAG, "OAuth redirect received") else Log.i(TAG, "OAuth redirect received: $uri")
 
         if (uri != null) {

@@ -187,7 +187,7 @@ class BrowserChatInstrumentedTest {
     }
 
     private fun exercise(server: LocalOpenAiFixture, evidence: ReferenceEmulatorEvidence, visit: Visit) {
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         assertFalse(ModelCostGuard.permits())
         assertFalse(AutoModelStore.enabled(context))
         val app = context.applicationContext as MinisApp

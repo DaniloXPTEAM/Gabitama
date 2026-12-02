@@ -333,7 +333,7 @@ class AvatarStudioTest {
     }
 
     @Test fun `parallel candidates do not retry or display provider text`() = runBlocking {
-        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         AvatarStore.useDirForTests(tmp.newFolder())
         val calls = AtomicInteger()
         AvatarStudio.drawer = { _, _, _, _, _ ->
@@ -350,7 +350,7 @@ class AvatarStudioTest {
     }
 
     @Test fun `parallel candidate start refuses unknown cost before endpoint lookup`() {
-        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ai.tama.pricing.ModelCostGuard.setAllowedForCurrentProcess(false)
         assertFalse(AvatarStudio.generateCandidates(context, "a bird", AvatarStudio.Style.MUSE))
         assertEquals("Cost not verified", AvatarStudio.error.value)
@@ -358,7 +358,7 @@ class AvatarStudioTest {
     }
 
     @Test fun `parallel automatic mode blocks candidate start before endpoint lookup`() {
-        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ai.tama.pricing.ModelCostGuard.setAllowedForCurrentProcess(true)
         ai.tama.router.AutoModelStore.setEnabled(context, true)
         assertFalse(AvatarStudio.generateCandidates(context, "a bird", AvatarStudio.Style.MUSE))
@@ -367,7 +367,7 @@ class AvatarStudioTest {
     }
 
     @Test fun `parallel queued candidates do not start after automatic mode is enabled`() = runBlocking {
-        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         AvatarStore.useDirForTests(tmp.newFolder())
         val calls = AtomicInteger()
         val release = CompletableDeferred<Unit>()

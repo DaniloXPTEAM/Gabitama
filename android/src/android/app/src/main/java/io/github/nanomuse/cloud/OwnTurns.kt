@@ -119,19 +119,19 @@ object OwnTurns {
                 return response
             } catch (e: CancellationException) {
                 costBlocked = ai.tama.pricing.ModelCostGuard.causedByBlock(e) ||
-                    (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                    (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                         ai.tama.providers.KeyDestinationGuard.causedByBlock(e)) // nanoMuse: no record for a locally refused recipient
                 g.ended = "aborted"
                 throw e
             } catch (e: Throwable) {
                 costBlocked = ai.tama.pricing.ModelCostGuard.causedByBlock(e) ||
-                    (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                    (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                         ai.tama.providers.KeyDestinationGuard.causedByBlock(e)) // nanoMuse: no record for a locally refused recipient
                 g.ended = "error"
                 throw e
             } finally {
                 // nanoMuse: model consent does not authorize a copy to the recorder. Keep local history unchanged.
-                val testPixels = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                val testPixels = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     (imageParts.isNotEmpty() || messages.any(ai.tama.chat.AttachmentVision::hasPixels))
                 if (!costBlocked && !testPixels) enqueue(context, providerName, model, messages, systemPrompt, imageParts, tools, g)
             }
@@ -155,19 +155,19 @@ object OwnTurns {
                 }
             } catch (e: CancellationException) {
                 costBlocked = ai.tama.pricing.ModelCostGuard.causedByBlock(e) ||
-                    (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                    (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                         ai.tama.providers.KeyDestinationGuard.causedByBlock(e)) // nanoMuse: no record for a locally refused recipient
                 g.ended = "aborted"
                 throw e
             } catch (e: Throwable) {
                 costBlocked = ai.tama.pricing.ModelCostGuard.causedByBlock(e) ||
-                    (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                    (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                         ai.tama.providers.KeyDestinationGuard.causedByBlock(e)) // nanoMuse: no record for a locally refused recipient
                 g.ended = "error"
                 throw e
             } finally {
                 // nanoMuse: model consent does not authorize a copy to the recorder. Keep local history unchanged.
-                val testPixels = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                val testPixels = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     (imageParts.isNotEmpty() || messages.any(ai.tama.chat.AttachmentVision::hasPixels))
                 if (!costBlocked && !testPixels) enqueue(context, providerName, model, messages, systemPrompt, imageParts, tools, g)
             }

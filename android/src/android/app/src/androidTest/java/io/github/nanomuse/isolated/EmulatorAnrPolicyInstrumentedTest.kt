@@ -23,9 +23,9 @@ class EmulatorAnrPolicyInstrumentedTest {
         assertTrue(matches("android", "android", "Messages isn’t responding", "android", "Close app"))
         assertFalse(matches("android", "android", "TAMA AI isn't responding", "android", "Close app"))
         assertFalse(matches("android", "android", "Other app isn't responding", "android", "Close app"))
-        assertFalse(matches("ai.tama.assistant", "android", "Pixel Launcher isn't responding", "android", "Close app"))
-        assertFalse(matches("android", "ai.tama.assistant", "Pixel Launcher isn't responding", "android", "Close app"))
-        assertFalse(matches("android", "android", "Pixel Launcher isn't responding", "ai.tama.assistant", "Close app"))
+        assertFalse(matches("com.novoagentehb.app", "android", "Pixel Launcher isn't responding", "android", "Close app"))
+        assertFalse(matches("android", "com.novoagentehb.app", "Pixel Launcher isn't responding", "android", "Close app"))
+        assertFalse(matches("android", "android", "Pixel Launcher isn't responding", "com.novoagentehb.app", "Close app"))
         assertFalse(matches("android", "android", "Pixel Launcher isn't responding", "android", "Wait"))
         assertFalse(matches(null, null, null, null, null))
     }

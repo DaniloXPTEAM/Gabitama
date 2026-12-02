@@ -39,7 +39,7 @@ class ModelUseOffloadHandler(
     // nanoMuse: exception text, custom paths and model ids may contain credentials
     // or echoed prompts. Keep normal-package behavior unchanged.
     private val nmParallel: Boolean
-        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     private fun nmFailureDetail(error: Throwable, fallback: String): String {
         if (nmParallel && error is kotlinx.coroutines.CancellationException) throw error

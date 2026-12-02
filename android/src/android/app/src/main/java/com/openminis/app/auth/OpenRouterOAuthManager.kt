@@ -53,7 +53,7 @@ object OpenRouterOAuthManager {
         Log.i(TAG, "=== OpenRouter OAuth login started (instance: $instanceId) ===")
 
         // nanoMuse: remember which account and login opened this browser.
-        val ticket = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        val ticket = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             ai.tama.router.OAuthLoginAttempts.begin(instanceId) else null
         if (ticket == null) {
             callbackServer?.stop()
@@ -103,7 +103,7 @@ object OpenRouterOAuthManager {
                     .apply { if (expectedState != null) appendQueryParameter("state", expectedState) } // nanoMuse
                     .build()
                 // nanoMuse: do not log the PKCE challenge in the parallel build.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                     Log.d(TAG, "Auth URL: $authUrl")
 
                 // Open in Chrome Custom Tab (in-app browser, like iOS SFSafariViewController)
@@ -168,7 +168,7 @@ object OpenRouterOAuthManager {
         val challenge = standardBase64ToUrlSafe(hash)
 
         // nanoMuse: verifier and challenge must never be copied to the test build's logs.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
             Log.d(TAG, "PKCE verifier (${verifier.length} chars): ${verifier.take(20)}...")
             Log.d(TAG, "PKCE challenge (${challenge.length} chars): $challenge")
         }
@@ -199,7 +199,7 @@ object OpenRouterOAuthManager {
         body.put("code_challenge_method", "S256")
 
         // nanoMuse: both the request body and the callback code contain credentials.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
             Log.d(TAG, "Exchange request body: ${body.toString()}")
             Log.d(TAG, "Code: $code")
             Log.d(TAG, "Verifier (${verifier.length} chars): ${verifier.take(20)}...${verifier.takeLast(10)}")
@@ -222,7 +222,7 @@ object OpenRouterOAuthManager {
 
         if (!response.isSuccessful) {
             // nanoMuse: the response can echo arbitrary secrets.
-            throw Exception(if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            throw Exception(if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 "OpenRouter key exchange failed (${response.code})" else "OpenRouter key exchange failed (${response.code}): $responseBody")
         }
 

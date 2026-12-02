@@ -718,7 +718,7 @@ class ProviderRepository(private val context: Context) {
     // add a provider for a signed-out or replaced account. Flush both stores
     // before acknowledging success; they remain separate, not crash-atomic.
     internal fun addAuthenticatedInstanceChecked(instance: ProviderInstance, expected: OAuthKeySnapshot): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" ||
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" ||
             instance.credentialType != ProviderCredential.oauth || expected.providerId != instance.id ||
             expected.key.isNullOrBlank()) return false
         return try {
@@ -760,7 +760,7 @@ class ProviderRepository(private val context: Context) {
         //     UI isn't blank during the first refresh round-trip.
         // nanoMuse: do not pre-populate unknown or paid models when the new
         // parallel provider was created with the free-only import selected.
-        val nmFreeOnly = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        val nmFreeOnly = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             instance.tamaImportFreeOnly
         val shouldSeed = !nmFreeOnly && (instance.credentialType == ProviderCredential.oauth ||
             !isThirdPartyOpenAICompat(instance))
@@ -877,7 +877,7 @@ class ProviderRepository(private val context: Context) {
         for (instance in config.instances) {
             // nanoMuse: template seeds have no price evidence. Preserve old
             // entries, but do not silently add new ones in free-only mode.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 instance.tamaImportFreeOnly) continue
             val tpl = VoiceProviderTemplate.template(instance.customBaseURL) ?: continue
             val templateById = tpl.mockModels.associateBy { it.id }
@@ -937,7 +937,7 @@ class ProviderRepository(private val context: Context) {
         val custom = instance.customBaseURL?.lowercase() ?: return false
         val officialHosts = listOf("api.openai.com", "chatgpt.com")
         // nanoMuse: api.openai.com.example is not OpenAI and must not get GPT seeds.
-        return if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        return if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             !ai.tama.providers.ProviderEndpoints.isOfficialOpenAIBase(custom)
         else officialHosts.none { custom.contains(it) }
     }
@@ -955,7 +955,7 @@ class ProviderRepository(private val context: Context) {
         if (idx >= 0) {
             val prior = config.instances[idx]
             // nanoMuse: only the dedicated setter changes the import mode.
-            val updated = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            val updated = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 instance.copy(tamaImportFreeOnly = prior.tamaImportFreeOnly) else instance
             // [T-android-image-endpoint-mode] If the base URL or v1-suffix
             // changed, the previously probed image endpoint may not exist on the
@@ -973,7 +973,7 @@ class ProviderRepository(private val context: Context) {
             // review has ever opened. A pending login must not survive the first
             // endpoint/format change merely because its route was not yet stored.
             val newRoute = ai.tama.router.AutoModelStore.routeFingerprint(updated)
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 val priorRoute = ai.tama.router.AutoModelStore.routeFingerprint(prior)
                 if (priorRoute != newRoute) {
                     nmRefreshGate.invalidate(updated.id) // nanoMuse: also reject an old list after A → B → A
@@ -1017,7 +1017,7 @@ class ProviderRepository(private val context: Context) {
 
     // nanoMuse: caller holds configLock; a bulk action also holds the credential lock.
     private fun writeTamaImportFreeOnly(instanceId: String, enabled: Boolean): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return false
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return false
         ensureConfigLoaded()
         val config = workingCopy()
         val index = config.instances.indexOfFirst { it.id == instanceId }
@@ -1070,7 +1070,7 @@ class ProviderRepository(private val context: Context) {
         saveConfig(config)
         // nanoMuse: deleting an OAuth provider must not leave a usable old bundle
         // behind if the same instance id is later restored. Normal build unchanged.
-        val oauth = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        val oauth = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             removedInstance?.let(::oauthManagerFor) else null
         if (oauth != null) oauth.nmLogoutWithMirror(this) else deleteApiKey(instanceId)
         // [T-android-thinking-rules-phase2] The instance is gone — drop its custom
@@ -1332,7 +1332,7 @@ class ProviderRepository(private val context: Context) {
         val config = workingCopy()
         // nanoMuse: no ordinary or relay refresh may insert unverified entries
         // when this parallel provider is in free-only import mode.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val current = config.instances.firstOrNull { it.id == instanceId }
             if (current == null || current.tamaImportFreeOnly) return@synchronized
         }
@@ -1508,7 +1508,7 @@ class ProviderRepository(private val context: Context) {
             if (!nmIdentityIsCurrent(identity)) return@synchronized emptySet()
             // Match the automatic chat selector: fresh import evidence may describe
             // chat/tools, but does not approve a route or grant cost permission.
-            val discovered = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+            val discovered = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 io.github.nanomuse.cloud.NanoMuseCloud.instance(context)?.id != identity.providerId)
                 _config.value.modelEntries.firstOrNull { it.id == identity.entryId }?.let { entry ->
                     instance(identity.providerId)?.let { provider -> tamaModelMetadata(entry, provider)?.chatCapabilities }
@@ -2634,7 +2634,7 @@ class ProviderRepository(private val context: Context) {
     }
 
     private fun tamaApproveFreeChatModels(instanceId: String, expectedKey: OAuthKeySnapshot): Int {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return 0
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return 0
         val secrets = encryptedPrefs // initialize before acquiring either lock
         return synchronized(configLock) {
             ensureConfigLoaded()
@@ -2953,12 +2953,12 @@ class ProviderRepository(private val context: Context) {
         // nanoMuse: reserve the ticket before navigation. A later request from
         // the Use-it-for screen must not be superseded by a merely scheduled
         // background coroutine that starts afterwards.
-        val refresh = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        val refresh = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             nmBeginRefresh(instance.id) else null
         return loadScope.launch {
             try {
                 if (refresh != null) nmRunRefresh(refresh)
-                else if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                else if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                     refreshStandardModels(instance, null)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -2969,7 +2969,7 @@ class ProviderRepository(private val context: Context) {
     }
 
     suspend fun refreshModels(instance: ProviderInstance) {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val refresh = nmBeginRefresh(instance.id) ?: return
             nmRunRefresh(refresh)
         } else {
@@ -3000,7 +3000,7 @@ class ProviderRepository(private val context: Context) {
         // `usableApiKey`, so a keyless local server could be chatted with but
         // not refreshed. That inconsistency was the bug.
         // nanoMuse: keep the key and account version paired across an OAuth refresh.
-        val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         // nanoMuse: the route and key were captured together before scheduling.
         var nmKeySnapshot = nmRefresh?.key
         val nmInitialVersion = nmKeySnapshot?.version
@@ -3037,7 +3037,7 @@ class ProviderRepository(private val context: Context) {
         }
 
         // nanoMuse: a custom base URL may itself contain a credential.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             android.util.Log.i("ProviderRepo", "refreshModels: checking configured provider")
         else android.util.Log.i("ProviderRepo", "refreshModels: id=${instance.id} type=${instance.providerType} credential=${instance.credentialType} hasKey=${apiKey != null} keyLen=${apiKey?.length ?: 0} baseURL=${instance.effectiveBaseURL}")
 
@@ -3167,7 +3167,7 @@ class ProviderRepository(private val context: Context) {
             } catch (e: Exception) {
                 if (nmParallel && e is kotlinx.coroutines.CancellationException) throw e // nanoMuse
                 // nanoMuse: provider/network exceptions can echo private text.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     android.util.Log.e("ProviderRepo", "refreshModels fetch failed")
                 else android.util.Log.e("ProviderRepo", "refreshModels fetch error: ${e.message}", e)
                 emptyList()
@@ -3209,7 +3209,7 @@ class ProviderRepository(private val context: Context) {
         val hasCustom = _config.value.modelEntries.any {
             it.providerInstanceId == instance.id && it.isCustom
         }
-        if (hasCustom && !(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        if (hasCustom && !(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 _config.value.instances.firstOrNull { it.id == instance.id }?.tamaImportFreeOnly == true)) { // nanoMuse: filtered imports are additive
             android.util.Log.i("ProviderRepo", "[ModelList] autoRefresh SKIP ${instance.label} — has custom models")
             return
@@ -3317,7 +3317,7 @@ class ProviderRepository(private val context: Context) {
         }
         // nanoMuse: pair revocation and the preference update with settings reviews
         // and guarded refreshes. SharedPreferences.apply updates memory synchronously.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             require(!oauthRefresh) { "OAuth refresh requires a credential snapshot" }
             ai.tama.router.AutoModelStore.credentialTransaction {
                 // An explicit same-value edit still supersedes a pending login.
@@ -3331,7 +3331,7 @@ class ProviderRepository(private val context: Context) {
     // otherwise OpenAI/xAI try their refresh flow instead of using this token.
     // addAuthenticatedInstanceChecked flushes the two preference files.
     internal fun savePendingManualBearer(instance: ProviderInstance, token: String): OAuthKeySnapshot? {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" ||
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" ||
             instance.credentialType != ProviderCredential.oauth || token.isBlank()) return null
         return try {
             val manager = oauthManagerFor(instance)
@@ -3351,7 +3351,7 @@ class ProviderRepository(private val context: Context) {
         val secrets = try { encryptedPrefs } catch (_: Exception) { return false }
         // A plaintext recovery store may disappear from view on next launch.
         // Never acknowledge a checked key save there in the isolated app.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             secrets !is androidx.security.crypto.EncryptedSharedPreferences) return false
         return try {
             ai.tama.router.AutoModelStore.credentialTransaction {
@@ -3466,7 +3466,7 @@ class ProviderRepository(private val context: Context) {
 
     // nanoMuse: do not treat the Cloud sign-in, OAuth, or an empty gateway credential as a personal key.
     internal fun tamaOwnApiKey(instance: ProviderInstance): String? {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" ||
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" ||
             instance.credentialType != ProviderCredential.apiKey) return null
         val key = loadApiKey(instance.id)
         return key.takeIf { tamaOwnKeyMaterial(instance, it) }
@@ -3474,7 +3474,7 @@ class ProviderRepository(private val context: Context) {
 
     // nanoMuse: classify an already-built client even if its stored key has since changed.
     internal fun tamaOwnKeyMaterial(instance: ProviderInstance, key: String?): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" ||
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" ||
             instance.credentialType != ProviderCredential.apiKey || key.isNullOrBlank()) return false
         val cloud = io.github.nanomuse.cloud.NanoMuseCloud.instance(context)
         return ai.tama.providers.OwnKeyScope.active(true, true, key, managedRelay = cloud?.id == instance.id ||
@@ -3482,7 +3482,7 @@ class ProviderRepository(private val context: Context) {
     }
 
     fun deleteApiKey(instanceId: String) {
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" // nanoMuse
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" // nanoMuse
         val secrets = encryptedPrefs // nanoMuse: initialize outside the credential lock.
         fun remove() {
             // nanoMuse: an explicit removal also supersedes a pending login when
@@ -3716,7 +3716,7 @@ class ProviderRepository(private val context: Context) {
         val instance = instance(secret.instanceId) ?: return false
         // nanoMuse: keep-existing must be a single in-process decision, or a
         // concurrent login can land between the old check and the restore write.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             return nmRestoreBackupProviderSecret(instance.copy(), secret)
         }
         var wrote = false
@@ -3835,7 +3835,7 @@ class ProviderRepository(private val context: Context) {
         ensureConfigLoaded()
         return synchronized(configLock) {
             // nanoMuse: a pre-restore response must not replace restored entries.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 nmRefreshGate.invalidateAll()
                 nmCatalogueGate.invalidateAll()
                 nmFreeEvidence.value = emptyMap()

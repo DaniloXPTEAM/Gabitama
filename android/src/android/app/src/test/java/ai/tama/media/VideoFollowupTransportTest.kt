@@ -17,7 +17,7 @@ import org.junit.Test
 
 /** Loopback fixtures only: no provider account, model call or remote network is used. */
 class VideoFollowupTransportTest {
-    private val parallel: Boolean get() = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val parallel: Boolean get() = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     @Before fun permitFixtureRequests() {
         ai.tama.pricing.ModelCostGuard.setAllowedForCurrentProcess(true)

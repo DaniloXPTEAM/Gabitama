@@ -22,7 +22,7 @@ object SessionConcurrencyManager {
     suspend fun acquireSlot(sessionId: String): ChatSlotPool.Lease {
         // nanoMuse: deletion also cancels a turn that is waiting for a slot.
         // Selected chat setups reserve earlier; callers that do not remain unprotected until here.
-        val owner = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        val owner = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val job = currentCoroutineContext()[kotlinx.coroutines.Job]
                 ?: throw kotlinx.coroutines.CancellationException("Chat job unavailable")
             if (!ai.tama.chat.ChatSessionJobs.bind(sessionId, job))

@@ -176,7 +176,7 @@ object AvatarFlow {
             // nanoMuse: selecting a picture does not authorize a separate video batch in
             // the parallel package. The normal app keeps its existing background behavior.
             if (ai.tama.media.AutomaticAvatarGuard.permitsImplicitBatches(
-                    com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+                    com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
                 ) && AvatarMotion.enabled(context)) AvatarMotion.animateAll(context)
         }
         return slots.map { (it as? AvatarStudio.Slot.Ready)?.file?.absolutePath ?: "" }

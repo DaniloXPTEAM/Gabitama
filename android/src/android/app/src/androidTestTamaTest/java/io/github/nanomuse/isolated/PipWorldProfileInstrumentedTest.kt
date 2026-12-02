@@ -52,7 +52,7 @@ class PipWorldProfileInstrumentedTest {
 
     @Test fun decomposeHabitatRendererAndCompareDecoders() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", app.packageName)
+        assertEquals("com.novoagentehb.app.debug", app.packageName)
         assertTrue(Build.VERSION.SDK_INT >= 28)
         val hasRecorder = InstrumentationRegistry.getArguments().getString("tama_profile_recorded") == "true"
         fun checkRecorder() {

@@ -105,7 +105,7 @@ private class PipFixture {
 
     fun prepare() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         PetStore.forgetForTests()
         SessionActivityTracker.init(context)
         SessionActivityTracker.setCompletionListener(null)
@@ -487,7 +487,7 @@ class PipDemoInstrumentedTest {
         val cueFile = File(target.cacheDir, "tama-pip-cues.txt")
         val metricFile = File(target.cacheDir, "tama-pip-metrics.txt")
         cueFile.writeText("")
-        val dump = "dumpsys gfxinfo ai.tama.assistant.tamav2test"
+        val dump = "dumpsys gfxinfo com.novoagentehb.app.debug"
         fun shell(command: String) = ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
         fun checkRecorder(expected: Boolean) {
             val pid = shell("pidof screenrecord").bufferedReader().use { it.readText() }.trim()

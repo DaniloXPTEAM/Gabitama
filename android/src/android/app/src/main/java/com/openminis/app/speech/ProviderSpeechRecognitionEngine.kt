@@ -199,10 +199,10 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
             } catch (e: Exception) {
                 recording.set(false)
                 // nanoMuse: avoid relaying unexpected platform exception text in the parallel app.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     e is kotlinx.coroutines.CancellationException) throw e
                 listener.onError(RecognitionError.AUDIO_ERROR,
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         appContext.getString(com.openminis.app.R.string.nm_error_private_generic)
                     else "AudioRecord init failed: ${e.message}")
                 return@launch
@@ -228,7 +228,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                 }
             } catch (e: Exception) {
                 // nanoMuse: keep arbitrary exception text out of parallel logs and UI.
-                val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                 recording.set(false)
                 if (parallel && e is kotlinx.coroutines.CancellationException) throw e
                 if (parallel) Log.e(TAG, "audio capture failed") else Log.e(TAG, "capture failed: ${e.message}", e)
@@ -268,7 +268,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                     val provider = VoiceProviderFactory.make(instance, repo.loadApiKey(instance.id))
                     if (provider == null) {
                         // nanoMuse: a custom label can contain private text.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                             Log.w(TAG, "voice input candidate unavailable")
                         else Log.w(TAG, "candidate ${instance.label} cannot serve voice input — skipping")
                         continue
@@ -303,7 +303,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                                 appContext.getString(com.openminis.app.R.string.nm_model_cost_blocked))
                             return@launch
                         }
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                             Log.e(TAG, "Provider transcription failed, trying next candidate")
                         else Log.e(TAG, "transcribe failed on ${entry.model.displayName}: ${e.message} — trying next candidate")
                         lastError = e
@@ -317,7 +317,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                         else -> RecognitionError.UNKNOWN
                     }
                     // nanoMuse: the parallel error cannot expose a provider-echoed prompt or credential.
-                    val detail = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    val detail = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         appContext.getString(com.openminis.app.R.string.nm_error_private_generic)
                     else e?.message ?: "All voice-input candidates failed."
                     listener.onError(kind, detail)
@@ -496,7 +496,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
             val provider = VoiceProviderFactory.make(instance, repo.loadApiKey(instance.id))
             if (provider == null) {
                 // nanoMuse: a custom label can contain private text.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     Log.w(TAG, "voice input candidate unavailable")
                 else Log.w(TAG, "candidate ${instance.label} cannot serve voice input — skipping")
                 continue
@@ -528,7 +528,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                         appContext.getString(com.openminis.app.R.string.nm_model_cost_blocked))
                     return
                 }
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     Log.e(TAG, "Provider transcription failed, trying next candidate")
                 else Log.e(TAG, "transcribe failed on ${entry.model.displayName}: ${e.message} — trying next candidate")
                 lastError = e
@@ -542,7 +542,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                 else -> RecognitionError.UNKNOWN
             }
             // nanoMuse: the parallel error cannot expose provider-controlled text.
-            val detail = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            val detail = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 appContext.getString(com.openminis.app.R.string.nm_error_private_generic)
             else e?.message ?: "All voice-input candidates failed."
             listener.onError(kind, detail)

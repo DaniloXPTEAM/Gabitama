@@ -1205,7 +1205,7 @@ class ChatViewModel(
 
     // nanoMuse: an older setup must not hide a newer turn's Stop control.
     private fun nmMayFinishSetup(owner: Job?): Boolean = ai.tama.chat.ChatSetupLaunch.mayUpdateOwner(
-        enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+        enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
         owner = owner, current = streamJob,
     )
 
@@ -1216,7 +1216,7 @@ class ChatViewModel(
         block: suspend CoroutineScope.() -> Unit,
     ): Job = ai.tama.chat.ChatSetupLaunch.launchStream(
         scope = if (routine == null) scope else CoroutineScope(scope.coroutineContext + routine.provenance(context, scope.coroutineContext)),
-        enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+        enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
         onOwner = { streamJob = it; routine?.ownStream(it) },
         onFinished = ::nmFinishChatStream,
         block = block,
@@ -1234,7 +1234,7 @@ class ChatViewModel(
     }
 
     private fun nmFinishNormalStream(owner: Job?) {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" && streamJob === owner)
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" && streamJob === owner)
             _isStreaming.value = false
     }
 
@@ -1272,7 +1272,7 @@ class ChatViewModel(
         return ProviderFactory.create(snapshot, key, model, context).also {
             nmProviderRoutes[it] = fingerprint
             if (own != null) nmOwnClients[it] = own
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 nmProviderAttribution[it] = com.openminis.app.data.model.ModelAttributionSnapshot(
                     model.id, model.displayName, snapshot.providerType.name, snapshot.id,
                 )
@@ -1403,7 +1403,7 @@ class ChatViewModel(
 
     // nanoMuse: keep colloquial Portuguese and the observed typo local to the Test app.
     private fun nmExplicitImageRequest(text: String): Boolean = ai.tama.router.ImageRequestIntent.explicit(
-        text, parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+        text, parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
     )
 
     // nanoMuse: a Stop can interrupt auxiliary I/O before the tool result is saved.
@@ -1423,7 +1423,7 @@ class ChatViewModel(
         val user = nmLatestUserRequest()
         val text = user?.content.orEmpty()
         val hasImage = user?.let { AttachmentVision.paths(it).isNotEmpty() } == true
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         if (parallel && AutoModelStore.enabled(context)) {
             AttachmentVision.automaticDescription(text, hasImage, configuredProfile)?.let { return it }
         }
@@ -1584,7 +1584,7 @@ class ChatViewModel(
             // Vision Group keeps it.
             supportsImageInput = model?.hasImageInput == true,
             // nanoMuse: in Test, don't advertise a vision path that cannot accept the attachment.
-            visionGroupConfigured = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            visionGroupConfigured = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 model?.hasImageInput != true && VisionGroupResolver.attachmentAccess(providerRepository, context,
                     freeOnly = visionFreeOnly) == VisionGroupResolver.Access.READY
             else VisionGroupResolver.isConfigured(providerRepository, context),
@@ -2114,7 +2114,7 @@ class ChatViewModel(
             confirmedReplySteps = if (ownKey) 0 else null)
         // nanoMuse: context is the last reported positive value in chat order;
         // preserve the upstream query in the normal application.
-        val usages = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        val usages = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             chatRepository.sessionTokenUsagesInChatOrder(sid) else chatRepository.sessionTokenUsages(sid)
         var input = 0L
         var output = 0L
@@ -2922,7 +2922,7 @@ class ChatViewModel(
                 throw e
             } catch (e: Exception) {
                 // nanoMuse: a provider exception can echo chat text or credentials.
-                val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                 if (parallel) Log.w(TAG, "Compaction failed") else Log.w(TAG, "Compact failed", e)
                 withContext(Dispatchers.Main) {
                     appendSystemInfo(
@@ -3772,7 +3772,7 @@ class ChatViewModel(
             // on offer. Keep the existing advisory-and-proceed behaviour rather
             // than blocking the user out of their own chat.
             ContextPolicy.CheckResult.EXHAUSTED -> {
-                val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                 appendSystemInfo(
                     text = if (tamaV2Test) context.getString(R.string.nm_context_near_limit, tokens, window)
                         else "Context is near the model's limit ($tokens / $window tokens). Start a new chat or /compact to continue reliably.",
@@ -3862,7 +3862,7 @@ class ChatViewModel(
                 "window=${budget.window} hardLimit=${budget.hardLimit}")
             appendSystemInfo(
                 context.getString(R.string.nm_context_compacting, tokens, budget.window),
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") "tama_context_notice" else "compact",
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") "tama_context_notice" else "compact",
             )
             val installed = awaitCompaction()
             prepareAfterSummary()
@@ -5169,7 +5169,7 @@ class ChatViewModel(
 
     /** Restore a previously successful automatic route without losing the preferred group. */
     private fun restoreAutomaticOutsideGroup(groupId: String, entryId: String): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" ||
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" ||
             !AutoModelStore.enabled(context)) return false
         val config = providerRepository.config.value
         val group = config.modelGroups.find { it.id == groupId } ?: return false
@@ -5206,7 +5206,7 @@ class ChatViewModel(
                 "group" -> {
                     val groupId = obj.optString("groupId").takeIf { it.isNotEmpty() } ?: return false
                     val lastEntryId = obj.optString("lastEntryId").takeIf { it.isNotEmpty() }
-                    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                     val outside = parallel && obj.optBoolean("autoFallback", false) && lastEntryId != null &&
                         restoreAutomaticOutsideGroup(groupId, lastEntryId)
                     val resolved = outside || resolveProviderFromGroup(groupId, lastEntryId)
@@ -5245,7 +5245,7 @@ class ChatViewModel(
                     _selectedGroupId.value = null
                     _selectedGroupName.value = ""
                     _activeEntryId.value = entry.id
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                         nmPreferredAutoEntryId = entry.id
                     }
                     currentProvider = nmCreateProvider(instance, apiKey, entry.model)
@@ -5450,7 +5450,7 @@ class ChatViewModel(
         val sid = realSessionId.takeIf { it.isNotEmpty() } ?: return
         val modelId = currentModel?.id ?: return
         // nanoMuse: register the parallel write now, rather than when a launched coroutine runs.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             chatRepository.nmEnqueueSessionBinding(sid, bindingJson, modelId).invokeOnCompletion { error ->
                 if (error != null && error !is CancellationException) Log.w(TAG, "Model selection could not be saved")
             }
@@ -5505,7 +5505,7 @@ class ChatViewModel(
                 config.modelEntries.find { it.id == entryId }?.model?.id == primaryProvider.model.id
             }
         val result = mutableListOf<FallbackCandidate>()
-        val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val ownKeyFallback = parallelTest && nmOwnKeyFallbackTurn(primaryProvider)
         val legacyOrder = (1 until members.size).map { offset ->
             val idx = if (currentIdx >= 0) (currentIdx + offset) % members.size else offset
@@ -5620,10 +5620,10 @@ class ChatViewModel(
                 // reported as "Not logged in".
                 !providerRepository.hasAnyCredential(instance) -> "Not logged in"
                 // nanoMuse: explain why the parallel fallback skipped a configured member.
-                com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     !AutoModelStore.approved(context, AutoModelStore.identity(entry, instance)) ->
                     context.getString(R.string.nm_auto_reason_consent)
-                com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     !ai.tama.router.AutomaticCostGuard.permits(context) ->
                     context.getString(R.string.nm_auto_reason_unverified_cost)
                 else -> continue
@@ -5914,12 +5914,12 @@ class ChatViewModel(
         // nanoMuse: reserve setup before dispatch, so Stop/deletion can retire it before a slot exists.
         ai.tama.chat.ChatSetupLaunch.launch(
             viewModelScope, activeSessionId,
-            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             onOwner = { streamJob = it }, onNeverStarted = ::nmIdleWhenOwnerEnds,
         ) {
             var streamLaunched = false
             try {
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") coroutineContext.ensureActive()
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") coroutineContext.ensureActive()
                 val sid = realSessionId.takeIf { it.isNotEmpty() } ?: sessionId
 
                 // Locate the DB assistant row holding the target tool_use, and
@@ -6136,7 +6136,7 @@ class ChatViewModel(
         // nanoMuse: deletion and Stop own the retry setup, not only its later stream.
         val retryJob = ai.tama.chat.ChatSetupLaunch.launch(
             viewModelScope, activeSessionId,
-            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             onOwner = { owner ->
                 routine?.ownSetup(owner)
                 streamJob = owner
@@ -6146,7 +6146,7 @@ class ChatViewModel(
             // retires its own stream flag when it finishes.
             var streamLaunched = false
             try {
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") coroutineContext.ensureActive()
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") coroutineContext.ensureActive()
                 val sid = realSessionId.takeIf { it.isNotEmpty() } ?: sessionId
                 val dbMessages = chatRepository.loadMessages(sid)
                 val cutoffSortOrder = if (routine != null) {
@@ -6389,7 +6389,7 @@ class ChatViewModel(
     ): Boolean {
         var provider = initialProvider
         // Refresh OAuth token if needed
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             if (!AutoModelStore.enabled(context))
                 provider = nmRefreshSelectedOAuth(provider) ?: run { nmOAuthChangedMessage(); return false }
         } else if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
@@ -6421,7 +6421,7 @@ class ChatViewModel(
         val launchedProvider = provider
         // nanoMuse: in the parallel app the stream remains a child of the
         // registered setup; cleanup cannot leave an independent rerun behind.
-        val streamScope = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        val streamScope = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             kotlinx.coroutines.CoroutineScope(kotlin.coroutines.coroutineContext) else viewModelScope
         nmLaunchStream(streamScope) {
             AppLogger.info(TAG_STREAM, "$label streamJob ENTER sid=$activeSessionId")
@@ -6882,7 +6882,7 @@ class ChatViewModel(
             }
         }
         prepared.imageParts.forEachIndexed { idx, part ->
-            val path = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            val path = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     part.linuxPath else prepared.imageUploadPaths.getOrNull(idx) // nanoMuse: retain this image's own path.
             if (path != null) combinedParts.add(AgentContentPart.Text("[attached image: $path]"))
             combinedParts.add(AgentContentPart.ImageData(part.data, part.mimeType, linuxPath = path, noVisionPlaceholder = visionPlaceholderFor(path)))
@@ -7024,7 +7024,7 @@ class ChatViewModel(
                     person = it.petGeneration != null, batchSize = queued.size,
                     hasAttachments = it.attachments.isNotEmpty(), hasPastedContent = queuedPaste != null,
                     editing = _editingMessageId.value != null, sharedContent = _hasInjectedShareContent.value,
-                    parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+                    parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
                 ),
             )
         }
@@ -7079,7 +7079,7 @@ class ChatViewModel(
                 }
             }
             prepared.imageParts.forEachIndexed { idx, part ->
-                val path = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                val path = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     part.linuxPath else prepared.imageUploadPaths.getOrNull(idx) // nanoMuse: retain this image's own path.
                 if (path != null) combinedParts.add(AgentContentPart.Text("[attached image: $path]"))
                 combinedParts.add(AgentContentPart.ImageData(part.data, part.mimeType, linuxPath = path, noVisionPlaceholder = visionPlaceholderFor(path)))
@@ -7133,7 +7133,7 @@ class ChatViewModel(
                             person = it.petGeneration != null, batchSize = queued.size,
                             hasAttachments = it.attachments.isNotEmpty(), hasPastedContent = drainPaste != null,
                             editing = _editingMessageId.value != null, sharedContent = _hasInjectedShareContent.value,
-                            parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+                            parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
                         ),
                     )
                 }
@@ -7200,7 +7200,7 @@ class ChatViewModel(
 
     // nanoMuse: a remote prompt must not consume a person's unsent media, paste or edit.
     private fun nmHeadlessHasLocalComposerState(): Boolean =
-        com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             (_attachments.value.isNotEmpty() || _pastedTexts.value.isNotEmpty() ||
                 _editingMessageId.value != null || _hasInjectedShareContent.value)
 
@@ -7248,7 +7248,7 @@ class ChatViewModel(
     internal fun nmSendAutomatedMessage(text: String) = nmSendMessage(text, null) // nanoMuse: routines and RPCs are not typed on this phone.
 
     private fun nmLocalImageCommand(text: String, petGeneration: Long?): Boolean =
-        petGeneration != null && com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        petGeneration != null && com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             ai.tama.router.ShortcutParser.isImageCommand(text)
 
     private fun nmShowImageCommandHint(text: String) {
@@ -7268,7 +7268,7 @@ class ChatViewModel(
         if (_isStreaming.value) { nmEnqueuePrompt(text, petGeneration); return }
         // nanoMuse: only an explicit answer to our own latest retry question can
         // start a fresh image attempt. Existing cost and permission checks still apply.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             val retry = nmImageRetryOffer.consume(
                 activeSessionId, _messages.value.lastOrNull { it.queuedPromptId == null }?.id, text,
                 eligible = petGeneration != null && !_isCompacting.value && _attachments.value.isEmpty() &&
@@ -7300,7 +7300,7 @@ class ChatViewModel(
                 person = petGeneration != null, hasAttachments = _attachments.value.isNotEmpty(),
                 hasPastedContent = _pastedTexts.value.isNotEmpty(), editing = _editingMessageId.value != null,
                 sharedContent = _hasInjectedShareContent.value, busy = _isStreaming.value || _isCompacting.value,
-                parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+                parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             ),
             image = { image -> nmStartImageShortcut(text, requireNotNull(petGeneration), image) },
             chat = {
@@ -7313,12 +7313,12 @@ class ChatViewModel(
     // nanoMuse: classify the person's submitted caption, not how the photo reached the composer.
     private fun nmReferenceEdit(text: String, attachments: List<InputAttachment>, person: Long?): Shortcut.ReferenceEdit? =
         ReferenceEditIntent.select(text, attachments.any { it.isImage }, person != null,
-            com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+            com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             afterLocalEdit = nmLastUserReferenceEdit())
 
     // A question does not enter either the editor or the inference queue, even while busy.
     private fun nmImageQuestion(text: String, draft: List<InputAttachment>, person: Long?): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" || person == null) return false
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" || person == null) return false
         val topic = ImageConversationQuestion.select(text, draft.any { it.isImage && it.referenceFrom == null }) ?: return false
         if (!_isStreaming.value) {
             nmClearImageDiagnostic()
@@ -7367,7 +7367,7 @@ class ChatViewModel(
     /** The gallery's explicit choice can name a legacy local image without trusting its Markdown. */
     internal fun nmChooseChatReference(session: String, messageId: String, model: Any): Boolean {
         val draft = _attachments.value
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" || session != activeSessionId ||
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" || session != activeSessionId ||
             draft.size >= ReferenceEditAttachment.MAX_COUNT || draft.any { !it.isImage } || _editingMessageId.value != null || _pastedTexts.value.isNotEmpty() ||
             _hasInjectedShareContent.value || _isCompacting.value) return false
         val row = _messages.value.lastOrNull { it.id == messageId && !it.isQueued && !it.isStreaming } ?: return false
@@ -7473,7 +7473,7 @@ class ChatViewModel(
 
     // nanoMuse: no change for stock Cloud, keyless gateways or the normal app.
     private fun nmOwnKeyImageRequest(): Boolean {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return false
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return false
         currentProvider?.let { return nmOwnKeyFallbackTurn(it) }
         if (providerRepository.config.value.instances.none { providerRepository.tamaOwnApiKey(it) != null }) return false
         val ownImageProvider = io.github.nanomuse.avatar.ImageGen.endpoint(context)?.instance ?: return false
@@ -7500,7 +7500,7 @@ class ChatViewModel(
                     if (ownKeyChat) R.string.nm_image_detail_failed else R.string.nm_image_request_failed,
                 ),
                 settingsLabel = context.getString(R.string.nm_drawer_settings),
-                safeFailureMessages = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                safeFailureMessages = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     ai.tama.tools.ImageGenerationTool.failureMessages(context) else null,
                 aspectLabel = { ratio -> context.getString(R.string.nm_image_actual_aspect, ratio) },
                 retryHint = { message, seconds -> ai.tama.media.CustomImageRoute.withRetryHint(context, message, seconds) },
@@ -7557,7 +7557,7 @@ class ChatViewModel(
         // nanoMuse: reserve the setup before dispatch, even before its image attempt exists.
         ai.tama.chat.ChatSetupLaunch.launch(
             viewModelScope, activeSessionId,
-            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             onOwner = { owner ->
                 nmImageShortcutJob = owner
                 nmImageShortcutPlaceholderId = placeholderId
@@ -7582,11 +7582,11 @@ class ChatViewModel(
             val references = mutableListOf<ReferenceEditAttachment.Saved>()
             var retainingOriginals = false
             try {
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") coroutineContext.ensureActive()
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") coroutineContext.ensureActive()
                 // Do not race a pending reload or draft promotion.
                 sessionLoaded.first { it }
                 // nanoMuse: own the real id before a newly allocated row is visible.
-                val promotionOwner = ownJob.takeIf { com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" }
+                val promotionOwner = ownJob.takeIf { com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" }
                 val sid = ensureSession(promotionOwner)
                 if (promotionOwner != null) coroutineContext.ensureActive()
                 if (image is Shortcut.ReferenceEdit) {
@@ -7671,7 +7671,7 @@ class ChatViewModel(
                         // nanoMuse: only offer a retry when this local question is
                         // the next unanswered turn; never replay in the background.
                         val retry = (image as? Shortcut.Image)?.takeIf {
-                            com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                            com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                                 !reply.success && _promptQueue.value.isEmpty() && activeSessionId == sid
                         }
                         val shown = if (retry != null) reply.text + "\n\n" + context.getString(R.string.nm_image_retry_question) else reply.text
@@ -7732,11 +7732,11 @@ class ChatViewModel(
                 person = next.petGeneration != null, hasAttachments = next.attachments.isNotEmpty(),
                 hasPastedContent = _pastedTexts.value.isNotEmpty(), editing = _editingMessageId.value != null,
                 sharedContent = _hasInjectedShareContent.value,
-                parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+                parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             ),
         ) != null
         // nanoMuse: a queued answer to our own retry question also works without a chat model.
-        val retryImage = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        val retryImage = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
             nmImageRetryOffer.matches(activeSessionId, _messages.value.lastOrNull { it.queuedPromptId == null }?.id,
                 next.text, eligible = next.petGeneration != null && next.attachments.isEmpty() &&
                     _pastedTexts.value.isEmpty() && _editingMessageId.value == null && !_hasInjectedShareContent.value,
@@ -7970,7 +7970,7 @@ class ChatViewModel(
         if (reach != null) {
             // nanoMuse: provider text can echo prompts, not just the captured key. Keep
             // only a fixed recognized marker in the parallel build's persisted error.
-            val stored = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            val stored = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 ai.tama.net.ProviderErrorPrivacy.forStorage(reach) else reach
             return io.github.nanomuse.net.ProviderReach.canonical(stored)
         }
@@ -7983,7 +7983,7 @@ class ChatViewModel(
                 viewModelScope.launch { runCatching { io.github.nanomuse.cloud.NanoMuseCloud.refresh(context) } }
             }
             // nanoMuse: the relay can echo private input in both message and an unknown code.
-            val stored = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            val stored = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 ai.tama.net.ProviderErrorPrivacy.forStorage(refusal) else refusal
             return io.github.nanomuse.cloud.RelayRefusal.canonical(stored)
         }
@@ -8106,7 +8106,7 @@ class ChatViewModel(
         val files = flow.choose(context, index) ?: return
         _messages.value = _messages.value.filterNot { it.id == nmAvatarCardId }
         // nanoMuse: the parallel build does not silently start separate pose or clip batches.
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val clipsNote = when {
             parallel -> " " + context.getString(R.string.nm_avatar_background_paused)
             io.github.nanomuse.avatar.AvatarMotion.enabled(context) -> " " + context.getString(R.string.nm_avatar_clips_coming)
@@ -8284,7 +8284,7 @@ class ChatViewModel(
         // a send that then bails on the context-check paths below.
         val trimmed = text.trim()
         val parallelHeadless = headless != null &&
-            com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+            com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         // While streaming, enqueue instead of silently dropping (iOS: send vs enqueuePrompt).
         if (_isStreaming.value) {
             // A persistent remote caller needs an immediate receipt. If the
@@ -8380,7 +8380,7 @@ class ChatViewModel(
         if (initialProvider == null) {
             val automatic = AutoModelStore.enabled(context)
             _error.value = context.getString(when {
-                automatic && com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                automatic && com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     providerRepository.config.value.instances.any { providerRepository.tamaOwnApiKey(it) != null } -> R.string.nm_auto_no_routes
                 automatic -> R.string.nm_auto_none
                 else -> R.string.nm_chat_no_model
@@ -8432,7 +8432,7 @@ class ChatViewModel(
         // nanoMuse: publish and reserve the setup before its dispatcher can run or deletion can race it.
         val headlessJob = ai.tama.chat.ChatSetupLaunch.launch(
             viewModelScope, activeSessionId,
-            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+            enabled = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             onOwner = { streamJob = it; routinePrompt?.ownSetup(it) },
             onNeverStarted = { owner -> viewModelScope.launch {
                 if (streamJob === owner) {
@@ -8448,9 +8448,9 @@ class ChatViewModel(
             var streamLaunched = false
             var userRowShown = false // nanoMuse: set once the person's line is on screen; a Stop before that gives the composer its text back (#340)
             try {
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") coroutineContext.ensureActive()
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") coroutineContext.ensureActive()
             // nanoMuse: reserve the generated real id before the draft row becomes visible.
-            val promotionOwner = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            val promotionOwner = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 requireNotNull(coroutineContext[Job]) else null
             val activeSessionId = ensureSession(promotionOwner)
             if (promotionOwner != null) coroutineContext.ensureActive()
@@ -8459,7 +8459,7 @@ class ChatViewModel(
             // nanoMuse: refuse a stale manual OAuth client before truncating an edit,
             // consuming attachments or writing the person's message. Automatic mode
             // refreshes the actual candidate later, after it has been selected.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && !AutoModelStore.enabled(context)) {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && !AutoModelStore.enabled(context)) {
                 val refreshed = nmRefreshSelectedOAuth(provider)
                 coroutineContext.ensureActive() // nanoMuse: a completed refresh is not a cancellation barrier.
                 if (refreshed == null) {
@@ -8563,7 +8563,7 @@ class ChatViewModel(
             val userContentParts = mutableListOf<AgentContentPart>()
             if (modelBody.isNotEmpty()) userContentParts.add(AgentContentPart.Text(modelBody))
             imageParts.forEachIndexed { idx, part ->
-                val path = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                val path = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     part.linuxPath else prepared.imageUploadPaths.getOrNull(idx) // nanoMuse: retain this image's own path.
                 if (path != null) userContentParts.add(AgentContentPart.Text("[attached image: $path]"))
                 userContentParts.add(AgentContentPart.ImageData(part.data, part.mimeType, linuxPath = path, noVisionPlaceholder = visionPlaceholderFor(path)))
@@ -8580,7 +8580,7 @@ class ChatViewModel(
 
             // nanoMuse: the parallel build refreshed before writing the user row.
             // Normal-build refresh remains here, matching upstream behavior.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" &&
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" &&
                 (provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
                 try {
                     val activeEntryId = _activeEntryId.value
@@ -8683,7 +8683,7 @@ class ChatViewModel(
                             nmAfterTurn(routinePrompt, terminalText) // nanoMuse: never parse partial or unrelated UI text.
                         } else if (headless != null) {
                             val strictFailure = headlessLoopFailed &&
-                                com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                                com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                             if (strictFailure || _canResume.value || !_messages.value.lastOrNull { it.role == "assistant" }?.error.isNullOrBlank()) headless.fail()
                             else headless.complete(chatRepository.dao.loadMessages(activeSessionId), headlessTerminal) // nanoMuse: strict receipts require this witness.
                         }
@@ -8739,7 +8739,7 @@ class ChatViewModel(
                 // nanoMuse: Stop before the user row is on screen means the message was not sent; the
                 // composer gets its text and attachments back instead of losing them (#340)
                 if (!streamLaunched && !userRowShown && nmMayFinishSetup(coroutineContext[Job])) { // nanoMuse: an old setup cannot restore over a newer turn.
-                    val normalPackage = com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test"
+                    val normalPackage = com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug"
                     if ((headless == null || normalPackage) && _inputText.value.isEmpty()) _inputText.value = text
                     if (!parallelHeadless && _attachments.value.isEmpty()) _attachments.value = currentAttachments
                     if (!normalPackage && editingId != null && _editingMessageId.value == null &&
@@ -8777,7 +8777,7 @@ class ChatViewModel(
     private suspend fun setInlineError(error: Throwable) {
         val actual = unwrapFlowException(error)
         val llmError = actual as? LLMError
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val detail = when (actual) {
             is LLMError.ProviderError -> actual.detail
             is LLMError.TransientError -> actual.detail
@@ -8815,7 +8815,7 @@ class ChatViewModel(
     // nanoMuse: a queued draft is not a new turn, but a submitted user message is.
     private fun nmErrorAssistantIndex(messages: List<ChatMessage>): Int {
         val assistant = messages.indexOfLast { it.role == "assistant" }
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return assistant
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return assistant
         val user = messages.indexOfLast { it.role == "user" && !it.isQueued }
         return if (assistant > user) assistant else -1
     }
@@ -8824,7 +8824,7 @@ class ChatViewModel(
     // turn can still have an older, already sealed bubble after its user row.
     private fun nmCanCleanStoppedAssistant(messages: List<ChatMessage>, index: Int): Boolean {
         if (index < 0) return false
-        if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return true
+        if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return true
         return index == nmErrorAssistantIndex(messages) && messages[index].isStreaming
     }
 
@@ -8842,7 +8842,7 @@ class ChatViewModel(
         localKind: ai.tama.diagnostics.DiagnosticReport.FailureKind? = null,
     ) {
         // nanoMuse: a stopped stream must not stamp an error after another turn starts.
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             kotlin.coroutines.coroutineContext.ensureActive()
         }
         // nanoMuse: retain only the error enum and bounded HTTP number, never its text or route.
@@ -8881,7 +8881,7 @@ class ChatViewModel(
             val sid = realSessionId.ifEmpty { sessionId }
             val rowId = msg.sourceDbIds.lastOrNull()
             if (sid.isNotEmpty()) {
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                     // Complete the targeted write before publishing idle; Retry clears the same row.
                     if (rowId != null) withContext(Dispatchers.IO) { nmPersistAssistantError(sid, rowId, safeError) }
                 } else {
@@ -8897,7 +8897,7 @@ class ChatViewModel(
     // nanoMuse: a turn without a saved row keeps its error in the UI only.
     private suspend fun nmPersistAssistantError(sid: String, rowId: String?, error: String) {
         try {
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                 chatRepository.updateLastAssistantError(sid, error)
             } else if (rowId != null) {
                 chatRepository.updateAssistantErrorInfo(sid, rowId, error)
@@ -8932,7 +8932,7 @@ class ChatViewModel(
         val sid = realSessionId.ifEmpty { sessionId }
         if (sid.isNotEmpty()) {
             val rows = msg.sourceDbIds
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 // nanoMuse: only this bubble's persisted rows can hold its error.
                 if (rows.isNotEmpty()) withContext(Dispatchers.IO) { nmClearPersistedLastAssistantError(sid, rows) }
             } else {
@@ -8953,12 +8953,12 @@ class ChatViewModel(
         kotlin.coroutines.coroutineContext.ensureActive() // nanoMuse: a completed suspend call is not a cancellation barrier.
         try {
             if (rowIds == null) {
-                if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                     chatRepository.updateLastAssistantError(sid, null)
                 }
             } else for (id in rowIds) {
                 kotlin.coroutines.coroutineContext.ensureActive()
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                     chatRepository.updateAssistantErrorInfo(sid, id, null)
                 } else chatRepository.updateMessageErrorInfo(id, null)
             }
@@ -9034,7 +9034,7 @@ class ChatViewModel(
         // [T-error-persist-android] Clear before the retry's DB cut. A saved
         // assistant row with completed tools can survive the cut (agentHistory
         // ends in tool results); merging it on reload must not resurrect a banner.
-        val parallelRetry = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallelRetry = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val retryErrorRows = lastMsg.sourceDbIds // nanoMuse: capture before the reserved write can suspend.
         if (!parallelRetry) clearPersistedLastAssistantError() // nanoMuse: parallel writes belong to the reserved setup.
 
@@ -9117,7 +9117,7 @@ class ChatViewModel(
             }
 
             // Refresh OAuth token if needed
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 // nanoMuse: the explicit one-turn relay is not the selected OAuth client;
                 // automatic mode refreshes its actual candidate later.
                 if (oneTurnProvider == null && !AutoModelStore.enabled(context))
@@ -9313,7 +9313,7 @@ class ChatViewModel(
 
     /** Provider exceptions may echo private prompts. Keep normal-app logs unchanged. */
     private fun logTurnFailure(streamMessage: String?, logcatMessage: String, error: Exception) {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
             AppLogger.error(TAG_STREAM, "Agent turn failed (${error.javaClass.simpleName})")
             Log.e(TAG, "Agent turn failed (${error.javaClass.simpleName})")
         } else {
@@ -9325,7 +9325,7 @@ class ChatViewModel(
     // nanoMuse: OAuth/provider exceptions can echo a URL, credential or prompt.
     private fun nmLogPrivateFailure(message: String, error: Throwable) {
         Log.w(TAG, ai.tama.net.ProviderLogPrivacy.failureMessage(
-            com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test", message, error.message,
+            com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug", message, error.message,
         ))
     }
 
@@ -9370,7 +9370,7 @@ class ChatViewModel(
         val result = minOf(maxOutputCeiling, clamped)
         if (result < maxOutputCeiling) {
             // nanoMuse: a custom model id is untrusted text, not a safe diagnostic field.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                 android.util.Log.i(TAG, "dynamicMaxTokens: $result (remaining=$remaining, ceiling=$maxOutputCeiling, window=$contextWindow, input=$inputTokens, model=${model.id})")
         }
         return result
@@ -9962,7 +9962,7 @@ class ChatViewModel(
 
         // Fallback state — mirrors iOS streamWithGroupFallback
         var currentProvider = provider
-        val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         // In the isolated build, selecting a fallback is provisional until that route answers.
         val nmFallbackCommit = if (tamaV2Test) ai.tama.router.FallbackCommit() else null
         val nmOwnKeyTurn = tamaV2Test && nmOwnKeyFallbackTurn(provider)
@@ -13319,7 +13319,7 @@ class ChatViewModel(
      * model to call read_image — closing the loop with executeReadImageTool.
      */
     private fun visionPlaceholderFor(path: String?): String? {
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") return null // nanoMuse: project at dispatch.
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return null // nanoMuse: project at dispatch.
         if (currentModelHasNativeVision) return null
         if (!com.openminis.app.tools.VisionGroupResolver.isConfigured(providerRepository, context)) return null
         return com.openminis.app.tools.VisionGroupResolver.noVisionImagePlaceholder(path)
@@ -13348,7 +13348,7 @@ class ChatViewModel(
         visionFreeOnly: () -> Boolean,
         owningSession: String,
     ): ToolExecutionResult {
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         // nanoMuse: do not even open a local attachment for an ineligible auxiliary call.
         if (parallel && !nativeVision) {
             val access = VisionGroupResolver.attachmentAccess(providerRepository, context,
@@ -13403,7 +13403,7 @@ class ChatViewModel(
             // first) is fully implemented and is what the user actually reads.
             onAttempt = { a ->
                 // nanoMuse: a custom model label is not a safe log field.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                     android.util.Log.i(
                         "VisionGroup",
                         "[Vision] attempt ${a.index}/${a.total} via ${a.modelName}",
@@ -13544,7 +13544,7 @@ class ChatViewModel(
             // every shell runs in a directory that survives VM recreation.
             val dispatchSessionId = activeSessionId
             // nanoMuse: shell commands may contain private content or credentials.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                 android.util.Log.w("ShellExecDiag",
                     "executeShell dispatch=$dispatchSessionId rawSessionId=$sessionId realSessionId=$realSessionId isDraft=$isDraft cmd=${command.take(120).replace('\n', ' ')}")
 
@@ -13682,7 +13682,7 @@ class ChatViewModel(
             return nmBrowserHandOver(input, argsJson)
         }
 
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         return try {
             val result = browserTabPool.execute(input)
             if (parallel) { // nanoMuse: do not send artifacts or open UI for a replaced chat.
@@ -13777,7 +13777,7 @@ class ChatViewModel(
                 browserReadText = result.readableText.takeIf { parallel },
             )
         } catch (e: Exception) {
-            val test = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+            val test = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
             if (test && e is CancellationException) throw e // nanoMuse: Stop is not a browser failure.
             ToolExecutionResult(if (test) "The browser action failed." else "Error: ${e.message}", false)
         }
@@ -14212,10 +14212,10 @@ class ChatViewModel(
             realSessionId.ifEmpty { sessionId }, "assistant", partsJson, tokenJson,
             reasoningContent = reasoningContent,
             // nanoMuse: Test captured the actual sending model before collecting the stream.
-            modelSnapshot = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            modelSnapshot = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 sentModel else currentModelSnapshot(),
         )
-        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") withContext(Dispatchers.Main) {
+        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") withContext(Dispatchers.Main) {
             nmBindAssistantRow(entity.sessionId, assistantId, entity.id) // nanoMuse
         }
         return entity.id
@@ -14632,7 +14632,7 @@ class ChatViewModel(
                     context.contentResolver.openInputStream(attachment.uri)?.use { it.readBytes() }
                 } catch (e: Exception) {
                     // nanoMuse: attachment names and file errors are private.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         Log.w(TAG, "image read failed")
                     else Log.w(TAG, "image read failed for ${attachment.fileName}: ${e.message}")
                     null
@@ -14646,7 +14646,7 @@ class ChatViewModel(
                     )
                 } catch (e: Exception) {
                     // nanoMuse: do not emit the filename or an exception stack in parallel.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         Log.e(TAG, "Failed to persist image attachment")
                     else Log.e(TAG, "Failed to persist image attachment ${attachment.fileName}", e)
                     continue
@@ -14673,7 +14673,7 @@ class ChatViewModel(
                 val dest = java.io.File(uploadsHostDir, safeName)
                 val uploadOk = try { dest.writeBytes(rawBytes); true } catch (e: Exception) {
                     // nanoMuse: filenames and file errors can contain private data.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                         Log.w(TAG, "attachment upload write failed")
                     else Log.w(TAG, "uploads write failed for ${attachment.fileName}: ${e.message}")
                     false
@@ -14717,7 +14717,7 @@ class ChatViewModel(
                 } != null
             } catch (e: Exception) {
                 // nanoMuse: filenames and file errors can contain private data.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     Log.w(TAG, "non-image upload write failed")
                 else Log.w(TAG, "non-image upload write failed for ${attachment.fileName}: ${e.message}")
                 runCatching { dest.delete() }
@@ -14736,7 +14736,7 @@ class ChatViewModel(
                 }
             } catch (e: Exception) {
                 // nanoMuse: do not emit the filename or an exception stack in parallel.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     Log.e(TAG, "Failed to persist non-image attachment")
                 else Log.e(TAG, "Failed to persist non-image attachment ${attachment.fileName}", e)
                 null
@@ -15008,7 +15008,7 @@ class ChatViewModel(
         // Logging only; no logic change.
         // nanoMuse: a title can be the person's first message, so omit it and
         // the session id from these diagnostics in the parallel package.
-        val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         AppLogger.info(
             "TitleGen",
             ai.tama.net.ChatLogPrivacy.message(tamaV2Test, "title generation entered") {
@@ -15387,7 +15387,7 @@ class ChatViewModel(
      */
     private suspend fun applyFallbackTitleFromFirstMessage(reason: String) {
         // nanoMuse: fallback reasons can include provider text and session ids.
-        val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val tamaV2Test = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val sidForCheck = realSessionId.ifEmpty { sessionId }
         val existing = chatRepository.getSession(sidForCheck)?.title?.trim()
         if (!existing.isNullOrEmpty() && existing != "New Chat") {
@@ -15473,7 +15473,7 @@ class ChatViewModel(
         // is only reached from the suspend agent loop on a background thread.
         if (instance.credentialType == com.openminis.app.data.model.ProviderCredential.oauth) {
             try {
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                     val refreshed = kotlinx.coroutines.runBlocking { nmGuardedOAuthRefresh(instance) }
                     val live = providerRepository.config.value
                     val liveEntry = live.modelEntries.find { it.id == entry.id }
@@ -15492,7 +15492,7 @@ class ChatViewModel(
                 }
             } catch (e: Exception) {
                 nmLogPrivateFailure("TitleGen OAuth refresh failed", e)
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") return null
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return null
             }
         }
         return nmCreateProvider(instance, apiKey, entry.model)
@@ -15649,7 +15649,7 @@ class ChatViewModel(
         val stoppedImageShortcut = stoppedJob != null && stoppedJob === nmImageShortcutJob
         val stoppedImageCall = stoppedJob != null && stoppedJob === nmActiveImageShortcutCall
         val stoppedImagePlaceholder = if (stoppedImageShortcut) nmImageShortcutPlaceholderId else null
-        val parallelStop = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallelStop = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val stoppedSessions = if (isDraft && realSessionId.isNotEmpty() && activeSessionId != sessionId)
             listOf(activeSessionId, sessionId) else listOf(activeSessionId)
         var stoppedVideoMayHaveSubmitted = false
@@ -15767,7 +15767,7 @@ class ChatViewModel(
      */
     private fun resumeQueueAfterCancel() {
         // nanoMuse: deletion can withdraw the delayed drain before it reaches a slot.
-        val parallelQueue = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallelQueue = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         ai.tama.chat.ChatSetupLaunch.launch(
             viewModelScope, activeSessionId, enabled = parallelQueue,
             onOwner = {}, onNeverStarted = {},
@@ -15816,7 +15816,7 @@ class ChatViewModel(
                 claimedSetup = true
             }
             // Refresh OAuth token if needed (mirrors sendMessage L2477-2501).
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                 if (!AutoModelStore.enabled(context))
                     provider = nmRefreshSelectedOAuth(provider) ?: run { nmOAuthChangedMessage(); return@launch }
             } else if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
@@ -16098,7 +16098,7 @@ class ChatViewModel(
         // [T-error-persist-android] Clear the interrupted turn's saved banner
         // before resuming, so a successful continuation doesn't resurrect it
         // on reload when Room rows are merged.
-        val parallelResume = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallelResume = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         if (!parallelResume) clearPersistedLastAssistantError() // nanoMuse: parallel write is owned by the setup below.
         AppLogger.info(TAG, "▶️ resume: continuing partial assistant message (no new header emitted)")
         // [T-android-tool-autoscroll] Start-of-turn snap. The thinking
@@ -16440,7 +16440,7 @@ class ChatViewModel(
 
             try {
                 val array = org.json.JSONArray(entity.partsJson)
-                localReferenceEdit = entity.role == "user" && com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                localReferenceEdit = entity.role == "user" && com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                     ReferenceEditAttachment.blocksChatReplay(array)
                 var textBlockCounter = 0
                 for (i in 0 until array.length()) {
@@ -16558,7 +16558,7 @@ class ChatViewModel(
                 // (so the user can delete or scroll past it) but no longer
                 // pulls megabytes through the layout pass.
                 // nanoMuse: parsing errors can include fragments of the private stored message.
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                     Log.w(TAG, "toChatMessages: stored message could not be parsed")
                 } else Log.w(
                     TAG,
@@ -16574,7 +16574,7 @@ class ChatViewModel(
             // *only* an image attachment (no caption) still has visible content and must
             // not be skipped — restoredImageUris carries it.
             if (entity.role == "user" && text.isBlank() && restoredImageUris.isEmpty()) {
-                if (persistedImageCount == 0 || com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return@mapNotNull null
+                if (persistedImageCount == 0 || com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return@mapNotNull null
                 text = context.getString(R.string.filepreview_image_load_error)
             }
             // Skip assistant messages that became empty after stripping system-reminders
@@ -16659,7 +16659,7 @@ class ChatViewModel(
 
         try {
             val array = org.json.JSONArray(partsJson)
-            val localReferenceEdit = role == "user" && com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+            val localReferenceEdit = role == "user" && com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 ReferenceEditAttachment.blocksChatReplay(array)
             for (i in 0 until array.length()) {
                 val obj = array.getJSONObject(i)
@@ -16862,7 +16862,7 @@ class ChatViewModel(
         "browser_use" -> "Browse Web"
         "read_image" -> "Read Image"
         ai.tama.tools.ImageGenerationTool.NAME ->
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 context.getString(R.string.nm_models_image_title) else "Generate Image"
         "memory_write" -> "Write Memory"
         "memory_get" -> "Read Memory"

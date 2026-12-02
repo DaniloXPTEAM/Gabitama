@@ -242,7 +242,7 @@ PY
 }
 
 base=io.github.nanomuse.isolated
-target=ai.tama.assistant.tamav2test
+target=com.novoagentehb.app.debug
 
 # Local full focus only. No external relay or temporary ADB tunnel for these cases.
 focus_no_ports() {
@@ -565,9 +565,9 @@ case "$suite" in
         done
         ;;
     normal)
-        install_pair debug ai.tama.assistant
-        run_test ai.tama.assistant "$base.ReferenceRegressionInstrumentedTest#normalChatSendsAndRendersOnLoopback" normal-chat
-        copy_evidence ai.tama.assistant normal-chat.png
+        install_pair debug com.novoagentehb.app
+        run_test com.novoagentehb.app "$base.ReferenceRegressionInstrumentedTest#normalChatSendsAndRendersOnLoopback" normal-chat
+        copy_evidence com.novoagentehb.app normal-chat.png
         ;;
 esac
 if [[ $local_qa == true ]]; then

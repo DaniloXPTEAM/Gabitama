@@ -131,7 +131,7 @@ fun ProviderDetailScreen(
 
     var isEnabled by remember { mutableStateOf(instance.isEnabled) }
     // nanoMuse: show the selected API-key provider's default, not an empty placeholder.
-    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     var customBaseURL by remember(instanceId) {
         mutableStateOf(instance.customBaseURL ?: if (nmParallel && instance.credentialType == com.openminis.app.data.model.ProviderCredential.apiKey)
             ai.tama.providers.ProviderEndpoints.editableDefault(instance.providerType) else "")
@@ -1102,7 +1102,7 @@ private fun OAuthCredentialBlock(
                 // nanoMuse: the parallel sign-out must not delete a newer login
                 // between clearing its token bundle and its API-key mirror.
                 val manager = com.openminis.app.auth.OAuthManager.forInstance(context, instance)
-                if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && manager != null) {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && manager != null) {
                     manager.nmLogoutWithMirror(providerRepository)
                 } else {
                     manager?.logout()
@@ -1156,13 +1156,13 @@ private fun OAuthCredentialBlock(
                             // nanoMuse: a sign-out/new login may have followed completion;
                             // never display the returned older token as a fallback.
                             val liveKey = providerRepository.loadApiKey(instance.id)
-                            displayedKey = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                            displayedKey = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                                 liveKey.orEmpty() else liveKey ?: token
                             AppLogger.info(TAG, "OAuth signed in for ${instance.id}")
                         }
                     } catch (e: Exception) {
                         // nanoMuse: preserve cancellation and omit untrusted exception text.
-                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                        if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                             if (e is kotlinx.coroutines.CancellationException) throw e
                             AppLogger.warning(TAG, "OAuth sign-in failed")
                         } else AppLogger.warning(TAG, "OAuth sign-in failed for ${instance.id}: ${e.message}")

@@ -808,6 +808,6 @@ private fun stepsOnlyTurn(m: ChatMessage): Boolean =
 
 // nanoMuse: consume only typed metadata from a completed native image call, not response text.
 private fun generatedImageMarkdown(block: AssistantBlock): String? =
-    if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && block.kind == "tool_use" &&
+    if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && block.kind == "tool_use" &&
         block.toolName == ai.tama.tools.ImageGenerationTool.NAME && block.toolStatus == ToolBlockStatus.SUCCESS)
         ai.tama.media.ImageToolPresentation.generatedMarkdown(block.imageFilePath) else null

@@ -27,7 +27,7 @@ class ProviderOAuthKeyInstrumentedTest {
     private lateinit var manager: OpenAIOAuthManager
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         context = ApplicationProvider.getApplicationContext()
         providerId = "synthetic-oauth-key-${UUID.randomUUID()}"
         repository = ProviderRepository(context)

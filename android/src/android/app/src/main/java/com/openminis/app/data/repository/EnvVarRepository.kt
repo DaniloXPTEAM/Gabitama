@@ -39,7 +39,7 @@ class EnvVarRepository(private val context: Context) {
     )
 
     // nanoMuse: environment variable names and errors can also reveal private details.
-    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     private val _entries = MutableStateFlow<List<EnvVarEntry>>(emptyList())
     val entries: StateFlow<List<EnvVarEntry>> = _entries.asStateFlow()
 

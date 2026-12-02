@@ -266,7 +266,7 @@ class PipEggInstrumentedTest {
 
     @Before fun isolate() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         art = EggArt(instrumentation.context.assets)
         assertEquals(6_300L, art.egg.delays.sum())
         assertEquals(4_500L, art.hatch.delays.sum())

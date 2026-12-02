@@ -92,7 +92,7 @@ class ReferenceEditScreenInstrumentedTest {
     companion object {
         @BeforeClass @JvmStatic fun isolate() {
             requireIsolatedEmulator()
-            assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+            assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         }
     }
 

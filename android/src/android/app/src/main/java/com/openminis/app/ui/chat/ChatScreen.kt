@@ -578,7 +578,7 @@ fun ChatScreen(
     // Callers needing the full history (compact / fork / regenerate / send)
     // continue to read viewModel.messages directly inside the VM.
     val messages by viewModel.uiMessages.collectAsState()
-    val nmTestChat = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" // nanoMuse
+    val nmTestChat = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" // nanoMuse
     val hasOlderMessages by viewModel.hasOlderMessages.collectAsState()
     val isStreaming by viewModel.isStreaming.collectAsState()
     // nanoMuse: a local diagnostic preview is not a chat message or a model request.
@@ -2460,7 +2460,7 @@ fun ChatScreen(
                 .takeIf { it >= 0 }
                 ?: refs.indexOfFirst { it.source == tappedUrl }.takeIf { it >= 0 }
                 ?: run {
-                    if (refs.isNotEmpty() && BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return@run 0
+                    if (refs.isNotEmpty() && BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return@run 0
                     // nanoMuse: native image receipts are not in the model's text gallery.
                     // Open the tapped attachment itself, even if other replies have images.
                     urlClickHandler(tappedUrl)
@@ -2471,7 +2471,7 @@ fun ChatScreen(
                 // doesn't have to re-walk PRootKernel for every page swipe.
                 // Falls back to the raw URL string when resolution misses —
                 // AsyncImage will route it through MinisImageFetcher anyway.
-                val owned = if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+                val owned = if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                     ai.tama.media.ConversationImages.outputFile(context.filesDir, nmDisplayedSessionId, ref.source) else null
                 val resolved = owned ?: resolveMdMediaFile(context, ref.source, nmDisplayedSessionId)
                 com.openminis.app.ui.components.ImageGalleryItem(
@@ -2485,7 +2485,7 @@ fun ChatScreen(
     }
 
     val useChatImageAsReference: ((com.openminis.app.ui.components.ImageGalleryItem) -> Boolean)? =
-        if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") { item ->
+        if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") { item ->
             val messageId = item.referenceMessageId
             val selected = messageId != null && viewModel.nmChooseChatReference(nmDisplayedSessionId, messageId, item.model)
             if (!selected) android.widget.Toast.makeText(context, R.string.nm_reference_edit_choose_chat_photo, android.widget.Toast.LENGTH_SHORT).show()
@@ -4424,7 +4424,7 @@ fun ChatScreen(
                                 // state, same rule as Retry on the user bubble).
                                 // safeMutate tears down the selection toolbar
                                 // before the truncation reshuffles the list.
-                                onRerunFromHere = if (!isStreaming && !(com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                                onRerunFromHere = if (!isStreaming && !(com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                                         item.block.toolName == ai.tama.tools.ImageGenerationTool.NAME)) ({
                                     coroutineScope.launch {
                                         tracedScrollToItem("RERUN-FROM-TOOL", 0, 0)
@@ -4433,7 +4433,7 @@ fun ChatScreen(
                                 }) else null,
                                 // Image tool JSON may contain the person's prompt or provider text. Its
                                 // detail sheet offers a safe summary instead of copying raw arguments.
-                                onCopyDetails = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                                onCopyDetails = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                                     item.block.toolName == ai.tama.tools.ImageGenerationTool.NAME) null else ({
                                     val text = formatToolDetailsForClipboard(item.block)
                                     val cb = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -4572,7 +4572,7 @@ fun ChatScreen(
                                 ) {
                                     // Old stored/unclassified failures may contain echoed prompts or
                                     // credentials. Only exact local messages reach the parallel banner.
-                                    val bannerError = if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") {
+                                    val bannerError = if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") {
                                         ai.tama.net.ProviderErrorPrivacy.localOrGeneric(item.error, listOf(
                                             context.getString(R.string.nm_stream_unconfirmed),
                                             context.getString(R.string.nm_auto_none),
@@ -5794,7 +5794,7 @@ fun ChatScreen(
                                     attachment = attachment,
                                     // nanoMuse: reference positions match the ordered consent and upload.
                                     referenceIndex = (index + 1).takeIf {
-                                        BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                                        BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                                             attachments.size > 1 && attachments.all { it.isImage }
                                     },
                                     onRemove = { viewModel.removeAttachment(attachment.id) },
@@ -6449,7 +6449,7 @@ fun ChatScreen(
                     }
 
                     // nanoMuse: explain that the photo-edit draft is a new turn, not a history rewrite.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                         editingId != null && !isStreaming && attachments.singleOrNull()?.isImage == true &&
                         remember(inputText) { ai.tama.router.ReferenceEditIntent.select(inputText, hasImage = true,
                             person = true, parallelTest = true) != null }) {
@@ -7288,7 +7288,7 @@ fun ChatScreen(
 
     // Session Token Usage bottom sheet
     if (showTokenUsageSheet) {
-        val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val info = if (parallelTest) {
             val config by providerRepository.config.collectAsState()
             val activeEntryId by viewModel.activeEntryId.collectAsState()

@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /** Only loopback HTTP and synthetic codes; no browser, Android intents, or provider services. */
 class OAuthCallbackServerTest {
-    private fun parallelOnly() = assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+    private fun parallelOnly() = assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
     private fun freePort(): Int = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
 
     private fun request(port: Int, line: String, headers: String = ""): String = Socket("127.0.0.1", port).use { socket ->

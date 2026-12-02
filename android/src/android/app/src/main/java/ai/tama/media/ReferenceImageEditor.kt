@@ -54,7 +54,7 @@ internal class ReferenceImageEditor(
         onSelection: (LocalEligibility) -> Unit = {},
         onEvidence: (ImageAttempt) -> Unit = {},
     ): Result = withContext(Dispatchers.IO) {
-        if (BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return@withContext failed()
+        if (BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return@withContext failed()
         val prompt = edit.prompt
         val managedFreeAtStart = CliImageScope.freeDuringTurn(sessionId)
         val revision = images.automaticPolicyRevision()

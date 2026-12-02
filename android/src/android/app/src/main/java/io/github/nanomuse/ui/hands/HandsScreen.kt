@@ -67,7 +67,7 @@ fun HandsScreen(onBack: () -> Unit, onOpenProviders: () -> Unit, onOpenHandsMode
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
     // nanoMuse: a model was chosen in a different screen without changing provider config.
-    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     val modelChange = if (parallel) ModelSlots.lastChanged.collectAsState().value else null
     val readiness = remember(tick, config, modelChange) { Hands.readiness(context) }
     val visionEntries = remember(config) { Hands.visionEntries(context) }

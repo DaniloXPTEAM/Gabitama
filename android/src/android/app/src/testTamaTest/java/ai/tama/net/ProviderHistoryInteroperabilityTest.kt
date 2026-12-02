@@ -73,7 +73,7 @@ class ProviderHistoryInteroperabilityTest {
     }
 
     @Test fun sameHistoryIsRoutedThroughOpenRouterGroqGeminiAndCloudWithoutPrivateCrossRouteFields() {
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         val original = history()
         fun routed(provider: String, model: String, hash: String) =
             ModelRouteHistory.forProvider(original, provider, model, hash)

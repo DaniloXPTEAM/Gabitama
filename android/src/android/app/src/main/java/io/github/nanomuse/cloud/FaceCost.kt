@@ -36,7 +36,7 @@ object FaceCost {
     fun newFace(context: Context): Job {
         // nanoMuse: the parallel app does not silently start poses or clips after a choice.
         if (!ai.tama.media.AutomaticAvatarGuard.permitsImplicitBatches(
-                com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test",
+                com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug",
             )) return candidates()
         return Job(
             images = AvatarStudio.CANDIDATES + AgentMood.entries.count { it != AgentMood.IDLE },

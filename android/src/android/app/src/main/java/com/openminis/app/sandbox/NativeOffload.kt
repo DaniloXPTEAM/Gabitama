@@ -61,7 +61,7 @@ object NativeOffloadServer {
     private const val MAGIC_RSP = 0x52464F4E  // 'N' 'O' 'F' 'R'
     private const val VERSION = 1
     // nanoMuse: socket arguments and exceptions can contain private input or credentials.
-    private val nmParallel: Boolean get() = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val nmParallel: Boolean get() = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     /** [T-android-offload-tmp-leak] Filename prefix of a handler reply file. */
     private const val REPLY_PREFIX = ".native-offload-"

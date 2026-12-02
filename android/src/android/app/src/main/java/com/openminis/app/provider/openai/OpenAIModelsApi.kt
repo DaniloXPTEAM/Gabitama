@@ -141,7 +141,7 @@ object OpenAIModelsApi {
         val request = Request.Builder()
             .url(url)
             .apply { // nanoMuse: keyless local endpoints receive no empty auth header, like chat
-                if (apiKey.isNotEmpty() || com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test")
+                if (apiKey.isNotEmpty() || com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug")
                     header("Authorization", "Bearer $apiKey")
             }
             // [T-provider-custom-user-agent] models-list UA override.
@@ -184,7 +184,7 @@ object OpenAIModelsApi {
                 // suffixes; the rest of the codebase (models.dev, capability fragments,
                 // ModelEntryDetailScreen toggles) uses the bare form. Normalize at the parse
                 // boundary so persisted overrides round-trip correctly through the toggles.
-                val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+                val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
                 fun modalities(name: String) = (arch?.optJSONArray(name) ?: obj.optJSONArray(name).takeIf { parallel })
                     ?.toStringList().normalizeModalities()
                 val inputModalities = modalities("input_modalities")
@@ -217,7 +217,7 @@ object OpenAIModelsApi {
             }
             if (parsed.isEmpty()) return@withContext fallback
             // nanoMuse: no capability inheritance from a different gateway.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" && apiKey.isNotBlank())
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && apiKey.isNotBlank())
                 ModelsDevApi.enrichModelsForBase(parsed, baseURL ?: "https://api.openai.com/v1")
             else ModelsDevApi.enrichModels(parsed)
         } catch (_: Exception) {
@@ -242,7 +242,7 @@ object OpenAIModelsApi {
         val lower = baseURL.lowercase()
         // nanoMuse: a host containing an official name is not necessarily the
         // official host; never substitute GPT fallbacks for such a custom route.
-        return if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        return if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
             ai.tama.providers.ProviderEndpoints.isOfficialOpenAIBase(baseURL)
         else lower.contains("api.openai.com") || lower.contains("chatgpt.com")
     }

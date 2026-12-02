@@ -82,7 +82,7 @@ fun UseItForScreen(instanceId: String, onDone: () -> Unit) {
     // observed, not read once: the card can open before the saved config has landed
     val config = repo?.config?.collectAsState()
     val inst = config?.value?.instances?.firstOrNull { it.id == instanceId }
-    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" // nanoMuse
+    val nmParallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" // nanoMuse
     val limits = repo?.tamaZeroSpendLimits?.collectAsState()?.value
     val freeOnly = remember(inst, limits) { nmParallel && inst?.let { repo?.tamaFreeChatOnly(it) } == true }
     // nanoMuse: a free-chat catalogue is not evidence for image, video or screen use.

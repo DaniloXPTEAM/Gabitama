@@ -46,7 +46,7 @@ object OpenRouterModelsApi {
 
         val request = catalogueRequest(apiKey) // nanoMuse: same host for both catalogue paths
 
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val startedAt = System.currentTimeMillis()
         val (models, priceData) = (if (parallel) catalogueClient else client).newCall(request).execute().use { response ->
             val body = response.body?.string() ?: return@withContext emptyList()

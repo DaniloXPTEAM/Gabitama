@@ -40,7 +40,7 @@ class ProviderBackupCredentialRaceInstrumentedTest {
     private fun storedToken(): String? = manager.exportStoredTokensJson()?.let { JSONObject(it).optString("access_token") }
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         context = ApplicationProvider.getApplicationContext()
         repo = ProviderRepository(context)
         repo.ensureConfigLoaded()

@@ -209,7 +209,7 @@ class PipWorldHabitatInstrumentedTest {
 
     @Test fun recordTheRealHabitatCycleWithAnInjectedClock() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         assertTrue(ValueAnimator.areAnimatorsEnabled())
         art = EggArt(instrumentation.context.assets)
         PetStore.forgetForTests()

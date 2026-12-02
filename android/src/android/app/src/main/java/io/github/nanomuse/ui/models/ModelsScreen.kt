@@ -92,7 +92,7 @@ fun ModelsScreen(
     var tick by remember { mutableIntStateOf(0) }
     // nanoMuse: automatic selection is opt-in; cost risk needs a separate confirmation.
     var autoModels by remember { mutableStateOf(ai.tama.router.AutoModelStore.enabled(context)) }
-    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val parallelTest = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
     var allowUnverifiedCost by remember { mutableStateOf(parallelTest && ai.tama.router.AutoModelStore.allowUnverifiedAutomaticCost(context)) }
     var confirmUnverifiedCost by remember { mutableStateOf(false) }
     // nanoMuse: the broader model-cost permission lives only for this app process.

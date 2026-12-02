@@ -38,7 +38,7 @@ class AgnesQuickTestInstrumentedTest {
 
     @Test fun quickTestDoesNotSpendOnOpenAndAuthorizesTheExactImageModelOnce() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+        assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val evidence = ReferenceEmulatorEvidence(context, "quick-image-steps.log")

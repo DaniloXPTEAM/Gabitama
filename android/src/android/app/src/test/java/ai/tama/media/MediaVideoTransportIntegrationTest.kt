@@ -60,7 +60,7 @@ class MediaVideoTransportIntegrationTest {
     }
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ModelCostGuard.setAllowedForCurrentProcess(true)
         server = MockWebServer().apply { start() }
         endpoint = VideoGen.Endpoint(

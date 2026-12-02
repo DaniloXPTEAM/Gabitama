@@ -40,7 +40,7 @@ internal object AgnesImages {
     }
 
     // The documented trial is not evidence about the saved key, plan or request.
-    fun account(instance: ProviderInstance): Boolean = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+    fun account(instance: ProviderInstance): Boolean = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
         instance.credentialType == ProviderCredential.apiKey && !instance.azureMode &&
         instance.providerType in setOf(ProviderType.openAI, ProviderType.openAIResponses) &&
         ProviderEndpoints.isAgnesBase(instance.effectiveBaseURL)
@@ -55,7 +55,7 @@ internal object AgnesImages {
 
     // An old custom entry may have no modalities, or end up pinned in a chat.
     // These two exact image IDs still cannot serve a chat request in the Test app.
-    fun imageOnlyInTest(id: String?): Boolean = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+    fun imageOnlyInTest(id: String?): Boolean = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
         id != null && model(id) != null
 
     // Old builds let Add custom model duplicate the bundled row. Resolve the

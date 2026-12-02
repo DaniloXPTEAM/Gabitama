@@ -61,7 +61,7 @@ class ReferenceEditJourneyInstrumentedTest {
     companion object {
         @BeforeClass @JvmStatic fun checkIsolation() {
             requireIsolatedEmulator()
-            assertEquals("ai.tama.assistant.tamav2test", BuildConfig.APPLICATION_ID)
+            assertEquals("com.novoagentehb.app.debug", BuildConfig.APPLICATION_ID)
         }
     }
 

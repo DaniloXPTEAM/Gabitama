@@ -323,7 +323,7 @@ object HubActions {
         // nanoMuse: a relay may reuse an id after a disconnect while the old worker is still
         // running. Refuse a collision before "thinking", the service, or another model run;
         // the persistent journal may already have emitted its provisional "accepted" event.
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         if (parallel && live?.dispatchPrevented == true) throw Refused("cancelled", "This task was stopped before dispatch")
         val owner = live ?: call
         if (parallel && !running.tryStart(call.id, senderId, conversation, sessionId, owner)) {
@@ -424,7 +424,7 @@ object HubActions {
      */
     private fun stop(context: Context, call: IncomingCall): Boolean {
         val persistentTurn = call.args.optString("turn_id").takeIf { call.args.has("turn_id") }
-        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+        val parallel = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         val sender = call.from.optString("id")
         val cancel: (String) -> Boolean = { sessionId ->
             runBlocking { runCatching { HeadlessChatRunner.cancel(context, sessionId, persistentTurn) }.getOrDefault(false) }

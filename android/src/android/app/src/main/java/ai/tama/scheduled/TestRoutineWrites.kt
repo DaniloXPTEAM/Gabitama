@@ -5,7 +5,7 @@ import com.openminis.app.BuildConfig
 import com.openminis.app.scheduled.ScheduledTask
 
 internal object TestRoutineWrites {
-    val enabled = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    val enabled = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     // The UI, receiver and runner use separate managers over one JSON list.
     // In Test, hold the same process-local lock from snapshot to prefs/alarms.

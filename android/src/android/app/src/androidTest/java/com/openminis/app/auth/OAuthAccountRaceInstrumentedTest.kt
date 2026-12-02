@@ -24,7 +24,7 @@ class OAuthAccountRaceInstrumentedTest {
     private lateinit var manager: Probe
 
     @Before fun setUp() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val context = ApplicationProvider.getApplicationContext<Context>()
         manager = Probe(context, "synthetic-oauth-${UUID.randomUUID()}")
     }

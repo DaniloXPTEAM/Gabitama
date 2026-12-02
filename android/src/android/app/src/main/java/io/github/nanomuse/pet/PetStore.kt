@@ -76,7 +76,7 @@ object PetStore {
     private const val KEY_CURIOSITY = "tama.pet.curiosity_v1"
     private const val KEY_DIARY = "tama.pet.diary_v1"
     private const val KEY_WORLD = "tama.pet.world"
-    private const val TEST_APP = "ai.tama.assistant.tamav2test"
+    private const val TEST_APP = "com.novoagentehb.app.debug"
     private const val TAG = "PetStore"
 
     private val _state = MutableStateFlow(PetState(PetLadder.progressFor(0), PetNeeds(), 0))

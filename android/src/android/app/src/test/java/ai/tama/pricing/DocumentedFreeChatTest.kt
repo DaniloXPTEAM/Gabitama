@@ -71,7 +71,7 @@ class DocumentedFreeChatTest {
     }
 
     @Test fun `ticket applies only to matching Gemini text route and current account`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         ModelCostGuard.setAllowedForCurrentProcess(false)
         var current = true
         val ticket = DocumentedChatDispatch(id, "fixture-key") { current }

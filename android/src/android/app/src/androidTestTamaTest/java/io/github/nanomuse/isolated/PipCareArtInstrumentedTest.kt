@@ -103,7 +103,7 @@ class PipCareArtInstrumentedTest {
 
     @Before fun seed() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         assertTrue(BuildConfig.TAMA_HABITAT_CARE_PREVIEW || BuildConfig.TAMA_POCO_EVALUATION)
         runner.uiAutomation.serviceInfo = runner.uiAutomation.serviceInfo.apply {
             flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS

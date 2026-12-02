@@ -71,7 +71,7 @@ internal fun GeminiLiveDialog(
     ensureMic: suspend () -> Boolean,
     dismiss: () -> Unit,
 ) {
-    if (BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test") return
+    if (BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") return
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()

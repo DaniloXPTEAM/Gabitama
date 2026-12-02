@@ -54,7 +54,7 @@ class PetScreenInstrumentedTest {
     private val target = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var name: String
     private lateinit var context: Context
-    private val habitat get() = BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val habitat get() = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     @Before fun setUp() {
         name = "pet_ui_ci_${UUID.randomUUID().toString().replace('-', '_')}"

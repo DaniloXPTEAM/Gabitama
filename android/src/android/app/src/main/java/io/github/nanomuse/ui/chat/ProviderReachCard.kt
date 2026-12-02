@@ -119,7 +119,7 @@ fun ProviderReachCard(
     val plan = reach.isChatGptPlan
 
     val (icon, tint, title, body) = if (
-        com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+        com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
         ai.tama.net.OpenRouterSpendLimit.keyLimitIsZero(reach)
     ) {
         // nanoMuse: this is a key spending limit, not proof of an empty account balance.
@@ -220,7 +220,7 @@ fun ProviderReachCard(
                     Text(body, fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                     // nanoMuse: the parallel build keeps the provider's original text
                     // in Details, not on the ordinary error card.
-                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "ai.tama.assistant.tamav2test" &&
+                    if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug" &&
                         reach.detail.isNotBlank() && reach.kind != ProviderReach.Kind.UNREACHABLE) {
                         Text(
                             stringResource(R.string.nm_reach_vendor_said, reach.detail),

@@ -1708,7 +1708,7 @@ private fun RenderBlock(block: MdBlock) {
         } else {
             val clipboardManager = LocalClipboardManager.current
             // nanoMuse: read long code on a phone without changing what Copy returns.
-            val tamaCode = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+            val tamaCode = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
             var wrap by remember { mutableStateOf(false) }
             var copied by remember { mutableStateOf(false) }
             if (copied) {
@@ -1932,7 +1932,7 @@ private fun RenderBlock(block: MdBlock) {
             val file = remember(block.url, sessionId) { resolveMdMediaFile(context, block.url, sessionId) }
             // nanoMuse: a model can print an attachment link with no file behind it.
             // Do not create a clickable picture card for a missing local attachment.
-            if (com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test" &&
+            if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" &&
                 block.url.startsWith("minis://attachments/") && file == null) {
                 Text(stringResource(R.string.filepreview_image_load_error), style = MaterialTheme.typography.bodySmall)
                 return

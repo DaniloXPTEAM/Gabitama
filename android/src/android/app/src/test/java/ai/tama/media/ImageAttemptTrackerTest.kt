@@ -55,7 +55,7 @@ class ImageAttemptTrackerTest {
     }
 
     @Test fun `clearing a chat stops its registered image attempt in parallel`() {
-        assumeTrue(BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test")
+        assumeTrue(BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
         val session = UUID.randomUUID().toString()
         val job = Job()
         val attempt = ImageAttemptTracker.begin(session, job)

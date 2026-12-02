@@ -25,7 +25,7 @@ internal class DocumentedChatDispatch(
 
     companion object Key : CoroutineContext.Key<DocumentedChatDispatch> {
         fun ticket(context: CoroutineContext): DocumentedChatDispatch? =
-            if (BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test") context[Key] else null
+            if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") context[Key] else null
 
         fun checkGemini(
             context: CoroutineContext, base: String, key: String, id: String, supportedBody: Boolean,

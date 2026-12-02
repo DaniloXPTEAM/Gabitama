@@ -76,7 +76,7 @@ class PipWorldInstrumentedTest {
 
     @Before fun prepare() {
         requireIsolatedEmulator()
-        assertEquals("ai.tama.assistant.tamav2test", target.packageName)
+        assertEquals("com.novoagentehb.app.debug", target.packageName)
         PetStore.forgetForTests()
     }
 

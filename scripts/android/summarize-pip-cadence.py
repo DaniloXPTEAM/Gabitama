@@ -123,7 +123,7 @@ app AS (
   JOIN phases phase ON phase.pid = p.pid AND f.ts >= phase.ts AND f.ts < phase.end_ts
   WHERE f.surface_frame_token > 0
     AND extract_arg(f.arg_set_id, 'Layer name') GLOB
-        '*ai.tama.assistant.tamav2test/androidx.activity.ComponentActivity*'
+        '*com.novoagentehb.app.debug/androidx.activity.ComponentActivity*'
     AND COALESCE(extract_arg(f.arg_set_id, 'Is Buffer?'), 'Unspecified') <> 'No'
   GROUP BY phase.mode, f.surface_frame_token HAVING COUNT(*) = 1
 ),

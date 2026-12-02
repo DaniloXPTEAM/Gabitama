@@ -31,7 +31,7 @@ object ExecutionCoordinator {
 
     private const val TAG = "ExecutionCoordinator"
     // nanoMuse: shell commands and paths can contain private input or credentials.
-    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "ai.tama.assistant.tamav2test"
+    private val nmParallel: Boolean get() = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
 
     data class CommandResult(
         val output: String,
