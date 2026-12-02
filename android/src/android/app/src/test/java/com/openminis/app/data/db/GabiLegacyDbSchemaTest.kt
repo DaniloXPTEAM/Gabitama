@@ -8,12 +8,13 @@ import java.io.File
 
 /**
  * Checks the Gabi import mapping against the exported Gabi Room schema v2
- * (androidTest assets). Pure JVM: no device needed.
+ * (fixture in src/test/resources). Pure JVM: no device needed.
  */
 class GabiLegacyDbSchemaTest {
 
     private fun gabiSchema(): JSONObject {
-        val f = File("src/androidTest/assets/com.novoagentehb.app.data.local.AppDatabase/2.json")
+        // Fixture copied from the Gabi exported schema (novo_agente_hb.db, version 2).
+        val f = File("src/test/resources/gabi-schema/novo_agente_hb_v2.json")
         assertTrue("schema file missing: ${f.absolutePath}", f.isFile)
         return JSONObject(f.readText()).getJSONObject("database")
     }
