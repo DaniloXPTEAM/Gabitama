@@ -164,15 +164,15 @@ class JavisAccessibilityService : AccessibilityService() {
      * CONFIRMADO AO VIVO em 26/08/2026 via `uiautomator dump` real (dispositivo do
      * usuário conectado por ADB) qual era a causa raiz de verdade — o fallback
      * genérico de texto que existia aqui antes (removido nesta correção) buscava
-     * "Luciane" na árvore INTEIRA da tela, e batia num node
+     * "Contato" na árvore INTEIRA da tela, e batia num node
      * `com.whatsapp:id/msg_from_tv` — o rótulo de "quem mandou a última mensagem"
-     * dentro da PRÉVIA de um GRUPO qualquer onde a Luciane comentou por último (ex.:
-     * um grupo mostrando "Luciane: oi pessoal" como preview). O código tocava o PAI
+     * dentro da PRÉVIA de um GRUPO qualquer onde a Contato comentou por último (ex.:
+     * um grupo mostrando "Contato: oi pessoal" como preview). O código tocava o PAI
      * desse node e abria esse grupo errado — ou, dependendo da lista no momento, uma
      * Atualização de Status dela (que abre o visualizador de foto/perfil, não um
      * chat) — confirmado reproduzindo exatamente esse toque e vendo
-     * `com.whatsapp.Conversation` abrir um grupo aleatório ("GGDARK CONTAS"), não a
-     * conversa da Luciane. Testado também que a via seguinte (achar via
+     * `com.whatsapp.Conversation` abrir um grupo aleatório ("outro grupo"), não a
+     * conversa da Contato. Testado também que a via seguinte (achar via
      * `conversations_row_contact_name`, tanto na lista principal quanto nos
      * resultados de busca) SEMPRE abre a conversa certa. Removido o fallback
      * genérico por completo — arriscado demais (casa com qualquer menção do nome em
@@ -193,7 +193,7 @@ class JavisAccessibilityService : AccessibilityService() {
         return chatRow.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
-    /** Só letras/números/espaço, minúsculo — pra comparar "Luciane" com "Luciane ❤️" como iguais. */
+    /** Só letras/números/espaço, minúsculo — pra comparar "Contato" com "Contato ❤️" como iguais. */
     private fun normalizeForMatch(s: String): String =
         s.lowercase().filter { it.isLetterOrDigit() || it.isWhitespace() }.trim()
 
@@ -222,7 +222,7 @@ class JavisAccessibilityService : AccessibilityService() {
      * conferir — o mesmo problema do campo de mensagem (ver `setTextAndVerify`): se o
      * campo de busca também ignorar a ação silenciosamente, a busca nunca roda de
      * verdade, a lista fica vazia, e "não achei o contato" sai mesmo quando o contato
-     * existe — foi exatamente o que aconteceu com um contato salvo como "Luciane ❤️"
+     * existe — foi exatamente o que aconteceu com um contato salvo como "Contato ❤️"
      * (reportado em 24/08/2026, com print confirmando que o contato existe). Também
      * confirmado ao vivo em 26/08/2026 que a view ID mudou de `search_src_text` pra
      * `search_input` na versão atual do WhatsApp.
