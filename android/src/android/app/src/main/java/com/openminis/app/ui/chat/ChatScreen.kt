@@ -6436,7 +6436,8 @@ fun ChatScreen(
                     } else if (!nmPill) nmTextField(Modifier.fillMaxWidth())
 
                     // nanoMuse: keep microphone consent and credentials inside the separate Live dialog.
-                    val nmCanStartLive = !isStreaming && !recIsRecording && !nmChoosingName &&
+                    val nmLiveNaming by viewModel.nmNamingCard.collectAsState()
+                    val nmCanStartLive = !isStreaming && !recIsRecording && !(nmLiveNaming != null && nmLiveNaming?.chosen == null) &&
                         !com.openminis.app.ui.chat.voice.VoiceModePrefs.isVoiceActive
                     if (nmTestChat && showGeminiLive) {
                         ai.tama.voice.GeminiLiveDialog(
