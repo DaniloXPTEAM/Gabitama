@@ -12,7 +12,7 @@ Branch: `arena/186c3b10-gabitama` · Último commit validado no CI: `819f9e3` (s
 | Banco: Gabi no `minis.db` do Tama | Feito | `AppDatabase` v13, 8 entidades e 8 DAOs da Gabi; CI 1 em `8f0a667` |
 | Migração 12→13 só cria tabelas | Feito | `MIGRATION_12_13`; downgrade 13→12 no-op |
 | Importação de `novo_agente_hb.db` | Feito no código, **não validado com dados reais** | `GabiLegacyDb.importFrom`, executado na abertura do banco, idempotente por tabela |
-| Avatar, animações e voz `gabi_24l` | **Não validado no aparelho** | assets copiados (1137 avatar, 574 anim); CI não executa a interface |
+| Avatar, animações e voz `gabi_24l` | **Não validado no aparelho** | assets em `assets/avatar` (1137) e `assets/anim` (574), caminhos que o código da Gabi lê (commit `478388f`); CI não executa a interface |
 | Pet | Fora do escopo (decisão do usuário) | — |
 | Backup | Sistema do Tama V2 (decisão do usuário) | — |
 
