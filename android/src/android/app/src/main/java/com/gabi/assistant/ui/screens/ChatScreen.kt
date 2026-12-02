@@ -47,6 +47,7 @@ fun ChatScreen(
     }
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         bottomBar = { JavisBottomBar(navController) },
         containerColor = DarkBg
     ) { padding ->

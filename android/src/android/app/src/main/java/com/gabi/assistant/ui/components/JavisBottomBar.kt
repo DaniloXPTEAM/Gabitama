@@ -51,7 +51,7 @@ fun JavisBottomBar(navController: NavController) {
             bottomNavItems.forEach { item ->
                 val selected = current == item.screen.route
                 val tint by animateColorAsState(if (selected) CyanAccent else TextSecondary, label = "nav_tint")
-                Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { if (!selected) navController.navigate(item.screen.route) { popUpTo(Screen.Home.route) { saveState = true }; launchSingleTop = true; restoreState = true } }.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { if (!selected) if (item.screen.route != Screen.Home.route || !navController.popBackStack(Screen.Home.route, false)) navController.navigate(item.screen.route) { popUpTo(Screen.Home.route); launchSingleTop = true } }.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (item.isGabiAvatar) {
                         Box(
                             modifier = Modifier.size(30.dp).clip(CircleShape)

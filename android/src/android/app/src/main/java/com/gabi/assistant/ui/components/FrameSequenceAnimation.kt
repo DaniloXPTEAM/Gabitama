@@ -47,10 +47,13 @@ fun FrameSequenceAnimation(
     LaunchedEffect(folder, frameCount) {
         val loaded = withContext(Dispatchers.IO) {
             try {
-                (1..frameCount).map { i ->
-                    val name = "anim/$folder/f%03d.png".format(i)
-                    context.assets.open(name).use { BitmapFactory.decodeStream(it) }.asImageBitmap()
-                }
+                context.assets.list("anim/$folder").orEmpty()
+                    .filter { it.endsWith(".png") || it.endsWith(".webp") }
+                    .sorted()
+                    .take(frameCount)
+                    .map { file ->
+                        context.assets.open("anim/$folder/$file").use { BitmapFactory.decodeStream(it) }.asImageBitmap()
+                    }
             } catch (e: Exception) {
                 null
             }
@@ -85,7 +88,7 @@ fun rememberAnimFrameCount(folder: String): Int? {
     return remember(folder) {
         try {
             val files = context.assets.list("anim/$folder")
-            if (files.isNullOrEmpty()) null else files.size
+            files?.count { it.endsWith(".png") || it.endsWith(".webp") }?.takeIf { it > 0 }
         } catch (e: Exception) {
             null
         }

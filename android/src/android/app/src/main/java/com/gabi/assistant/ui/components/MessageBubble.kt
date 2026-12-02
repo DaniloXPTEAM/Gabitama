@@ -46,11 +46,10 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    Icons.Default.SmartToy,
-                    contentDescription = "Gabi",
-                    tint = CyanAccent,
-                    modifier = Modifier.size(18.dp)
+                GabiAssetImage(
+                    fileName = "gabi-idle.png",
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(30.dp)
                 )
             }
             Spacer(Modifier.width(8.dp))

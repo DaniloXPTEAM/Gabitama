@@ -55,7 +55,7 @@ import java.util.Calendar
 // tamanho em px, então aproxima com um vertical (mesmo efeito visual num
 // celular alto: claro em cima, escuro embaixo).
 private val skyGradient = Brush.verticalGradient(
-    colors = listOf(Color(0xFF1C3A4A), Color(0xFF0D2230), Color(0xFF071019))
+    colors = listOf(Color(0xFF2A1F1B), Color(0xFF1B1618), Color(0xFF120F11))
 )
 
 @Composable

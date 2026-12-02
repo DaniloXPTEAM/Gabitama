@@ -409,7 +409,28 @@ class GeminiLiveClient @Inject constructor(
         echoCanceler = null
     }
 
+    private var mediaVolumeBefore: Int? = null
+
+    private fun raiseMediaVolume() {
+        runCatching {
+            val am = context.getSystemService(android.media.AudioManager::class.java) ?: return
+            val stream = android.media.AudioManager.STREAM_MUSIC
+            if (mediaVolumeBefore == null) mediaVolumeBefore = am.getStreamVolume(stream)
+            am.setStreamVolume(stream, am.getStreamMaxVolume(stream), 0)
+        }
+    }
+
+    private fun restoreMediaVolume() {
+        val previous = mediaVolumeBefore ?: return
+        mediaVolumeBefore = null
+        runCatching {
+            context.getSystemService(android.media.AudioManager::class.java)
+                ?.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, previous, 0)
+        }
+    }
+
     private fun startPlayback() {
+        raiseMediaVolume()
         val minBuffer = AudioTrack.getMinBufferSize(
             GeminiLiveProtocol.OUTPUT_SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
         )
@@ -445,6 +466,7 @@ class GeminiLiveClient @Inject constructor(
     }
 
     private fun stopPlayback() {
+        restoreMediaVolume()
         playbackJob?.cancel()
         playbackJob = null
         synchronized(playbackLock) { playbackBuffer.clear() }
