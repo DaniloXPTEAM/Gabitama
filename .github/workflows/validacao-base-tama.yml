@@ -1,10 +1,11 @@
 name: "Validação: base Tama V2 compila (sem artefatos)"
 
-# Verifica a base do app (árvore do Tama V2 neste branch) com os mesmos passos
+# Compila o GabiTama (main) com os mesmos passos
 # do próprio Tama. Não gera APK exportado, release nem artefato.
 on:
   push:
-    branches: [arena/186c3b10-gabitama]
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
