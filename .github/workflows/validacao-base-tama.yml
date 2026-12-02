@@ -41,12 +41,17 @@ jobs:
 
       - name: Memória de reserva (máquina menor de repositório privado)
         run: |
+          df -h /
+          # ferramentas pre-instaladas que este app nao usa
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/lib/node_modules /usr/local/share/powershell
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
           sudo swapoff -a || true
-          sudo fallocate -l 12G /mnt/reserva.swap
-          sudo chmod 600 /mnt/reserva.swap
-          sudo mkswap /mnt/reserva.swap
-          sudo swapon /mnt/reserva.swap
-          free -g; df -h / /mnt
+          sudo rm -f /swapfile /mnt/swapfile
+          sudo fallocate -l 6G /reserva.swap
+          sudo chmod 600 /reserva.swap
+          sudo mkswap /reserva.swap
+          sudo swapon /reserva.swap
+          free -g; df -h /
 
       - name: Compilar dependências nativas (script do Tama)
         env:
