@@ -651,6 +651,23 @@ class VoiceEngineCoordinator @Inject constructor(
         }
     }
 
+    /** Volume de mídia de antes da conversa, para devolver ao encerrar. */
+    private var mediaVolumeBeforeLive: Int? = null
+
+    private fun raiseMediaVolume() {
+        val am = audioManager ?: return
+        runCatching {
+            if (mediaVolumeBeforeLive == null) mediaVolumeBeforeLive = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
+        }
+    }
+
+    private fun restoreMediaVolume() {
+        val previous = mediaVolumeBeforeLive ?: return
+        mediaVolumeBeforeLive = null
+        runCatching { audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, previous, 0) }
+    }
+
     fun startGeminiLiveSession() {
         if (liveReducerState.keepAlive) return
         // The microphone gate is part of the microphone path; the test seam (microphoneEnabled = false) skips both.
@@ -663,6 +680,7 @@ class VoiceEngineCoordinator @Inject constructor(
             _events.tryEmit(VoiceTranscriptEvent.VoiceError(msg))
             return
         }
+        raiseMediaVolume()
         turnAggregator.reset()
         liveAudioDiagnostics.reset()
         liveAudioDiagnostics.onMicPermission(
@@ -735,6 +753,7 @@ class VoiceEngineCoordinator @Inject constructor(
     }
 
     fun stopGeminiLiveSession() {
+        restoreMediaVolume()
         liveConnectJob?.cancel()
         liveConnectJob = null
         liveWatchdogJob?.cancel()

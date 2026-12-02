@@ -257,8 +257,19 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(232.dp)
-                            .clickable { navController.navigate(Screen.Habitat.route) },
+                            .height(400.dp)
+                            // Tocar na Gabi começa (ou encerra) a conversa por voz, sem passar por texto.
+                            .clickable {
+                                val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                                    PackageManager.PERMISSION_GRANTED
+                                when (com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.onLiveTap(granted)) {
+                                    com.novoagentehb.app.ui.live.LiveMicPermissionPolicy.Action.START_LIVE -> viewModel.onLiveTap(true)
+                                    else -> {
+                                        pendingLiveAfterPermission = true
+                                        audioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    }
+                                }
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         GabiAssetImage(
@@ -266,7 +277,7 @@ fun HomeScreen(
                             contentScale = ContentScale.Fit,
                             alpha = 0.72f,
                             modifier = Modifier
-                                .size(220.dp)
+                                .size(360.dp)
                                 .align(Alignment.Center)
                         )
 
@@ -277,7 +288,7 @@ fun HomeScreen(
                             preferCircularStageMedallion = true,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(204.dp)
+                                .height(372.dp)
                                 .align(Alignment.TopCenter)
                         )
 

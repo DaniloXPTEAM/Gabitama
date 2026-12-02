@@ -54,7 +54,7 @@ internal object AndroidPcmAudioFactory : PcmAudioFactory {
     override fun createCapture(sampleRate: Int, bufferBytes: Int): PcmCapture =
         AndroidPcmCapture(
             AudioRecord(
-                MediaRecorder.AudioSource.VOICE_COMMUNICATION, sampleRate, AudioFormat.CHANNEL_IN_MONO,
+                MediaRecorder.AudioSource.VOICE_RECOGNITION, sampleRate, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT, bufferBytes
             )
         )
@@ -63,7 +63,8 @@ internal object AndroidPcmAudioFactory : PcmAudioFactory {
         AndroidPcmPlayback(
             AudioTrack.Builder()
                 .setAudioAttributes(
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    // Mídia, como na Gabi Live: alto-falante principal. Como ligação, o som saía baixo no de ouvido.
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                 )
                 .setAudioFormat(
