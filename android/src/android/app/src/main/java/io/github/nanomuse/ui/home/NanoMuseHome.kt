@@ -366,7 +366,9 @@ fun NanoMuseHome(
             containerColor = if (tab == HomeTab.CHAT) chatBackground else ChatColors.background,
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                MuseBottomBar(selected = tab, hazeState = hazeState, onSelect = { picked ->
+                // nanoMuse: open the existing route without changing the current home tab.
+                val habitat: (() -> Unit)? = null // GabiTama: sem mascote animal
+                MuseBottomBar(selected = tab, hazeState = hazeState, onOpenHabitat = habitat, onSelect = { picked ->
                     if (picked == HomeTab.CHAT && tab == HomeTab.CHAT && !isMainChat) {
                         showMain()
                     } else {
@@ -570,7 +572,7 @@ private fun TabHeader(
         statusLine = statusLine,
         onAvatarClick = onAvatarClick,
         onNameClick = onNameClick,
-        onPetClick = { navController.safeNavigate(io.github.nanomuse.pet.ROUTE_PET) },
+        onPetClick = null, // GabiTama: sem mascote animal
         leading = {
             MuseRoundButton(
                 icon = Icons.Filled.Menu,

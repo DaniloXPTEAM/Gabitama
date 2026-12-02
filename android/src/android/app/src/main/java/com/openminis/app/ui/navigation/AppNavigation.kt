@@ -680,6 +680,9 @@ fun AppNavigation(
                 slot = slot,
                 onBack = { navController.safePopBackStack() },
                 onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
+                onReviewImageModel = { instanceId, entryId ->
+                    navController.safeNavigate(Routes.modelEntryDetail(instanceId, entryId))
+                },
             )
         }
         composable(
@@ -698,6 +701,9 @@ fun AppNavigation(
                 onBack = { navController.safePopBackStack() },
                 onOpenModelGroups = { navController.safeNavigate(Routes.MODEL_GROUPS) },
                 onOpenProviders = { navController.safeNavigate(Routes.PROVIDER_LIST) },
+                onReviewImageModel = { instanceId, entryId -> // nanoMuse: review the same saved image as the slot picker.
+                    navController.safeNavigate(Routes.modelEntryDetail(instanceId, entryId))
+                },
             )
         }
         // nanoMuse: nanoMuse Cloud — sign in with a phone/e-mail code for a starter allowance,
@@ -764,9 +770,8 @@ fun AppNavigation(
         // "Edit name".
         // TAMA AI: the Pet's progress page — the face at its stage, the level and the ring.
         composable(io.github.nanomuse.pet.ROUTE_PET) {
-            io.github.nanomuse.pet.PetScreen(
-                onBack = { navController.safePopBackStack() },
-            )
+            // GabiTama: sem mascote animal. Qualquer caminho antigo volta para a tela anterior.
+            androidx.compose.runtime.LaunchedEffect(Unit) { navController.safePopBackStack() }
         }
 
         composable(io.github.nanomuse.ui.profile.ROUTE_AGENT_PROFILE) {

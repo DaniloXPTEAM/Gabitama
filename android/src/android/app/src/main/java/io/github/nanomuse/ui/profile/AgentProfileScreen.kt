@@ -178,10 +178,6 @@ fun AgentProfileScreen(
                                 text = { Text(stringResource(R.string.nm_profile_avatar_studio), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                                 onClick = { penMenu = false; onOpenAvatarStudio() },
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.tama_pet_title)) },
-                                onClick = { penMenu = false; onOpenPet() },
-                            )
                         }
                     }
                 }
