@@ -4,12 +4,12 @@
 
     <!-- nanoMuse: override every launcher alias as well as the application. Do not
          override app_name: other in-app strings should stay identical to debug. -->
-    <application android:label="GabiTama Final" tools:replace="android:label">
+    <application android:label="Gabi HB" tools:replace="android:label">
         <activity-alias android:name=".MainActivityIconAuto"
-            android:label="GabiTama Final" tools:replace="android:label" />
+            android:label="Gabi HB" tools:replace="android:label" />
         <activity-alias android:name=".MainActivityIconLight"
-            android:label="GabiTama Final" tools:replace="android:label" />
+            android:label="Gabi HB" tools:replace="android:label" />
         <activity-alias android:name=".MainActivityIconDark"
-            android:label="GabiTama Final" tools:replace="android:label" />
+            android:label="Gabi HB" tools:replace="android:label" />
     </application>
 </manifest>
