@@ -43,6 +43,8 @@ object GabiLegacyDb {
     /** Migration 12 -> 13 body: creates the tables only. No data is touched. */
     fun createTables(db: SupportSQLiteDatabase) {
         CREATE_SQL.forEach { db.execSQL(it) }
+        // BrowserHistoryEntity declara este índice; sem ele o Room recusa a atualização 12→13.
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_browser_history_visitedAt` ON `browser_history` (`visitedAt`)")
     }
 
     /**
