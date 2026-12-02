@@ -48,7 +48,7 @@ class GabiDatabaseMigrationTest {
         val migrated = migrationHelper.runMigrationsAndValidate(
             databaseName,
             13,
-            true,
+            false, // gabi_import_log é intencional e não é entidade do Room; as tabelas são conferidas abaixo
             AppDatabase.MIGRATION_12_13,
         )
         migrated.use { db ->
