@@ -60,6 +60,10 @@ import kotlinx.coroutines.launch
 
 @dagger.hilt.android.HiltAndroidApp
 class MinisApp : Application(), ImageLoaderFactory {
+    // Gabi: injetado cedo para guardar as notificacoes desde a abertura do app.
+    @javax.inject.Inject
+    lateinit var gabiNotificationWorker: com.gabi.assistant.notifications.NotificationPersistenceWorker
+
     /**
      * T-android-safemode-lateinit-crash: true once the heavy subsystem
      * block in [onCreate] has fully run (DB + every repository assigned).
@@ -238,7 +242,9 @@ class MinisApp : Application(), ImageLoaderFactory {
     }
 
     override fun onCreate() {
+        com.gabi.assistant.GabiKeys.init(this)
         super.onCreate()
+        runCatching { com.gabi.assistant.JavisApplication.createNotificationChannels(this) }
         // nanoMuse: session protection is device-local and ready before navigation.
         io.github.nanomuse.guard.SessionAccess.initialize(this)
         // nanoMuse: initialize access policy before the first Activity or incoming share.

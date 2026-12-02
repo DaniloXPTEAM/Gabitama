@@ -597,9 +597,12 @@ fun AppNavigation(
         // single pane, so those pushes look and behave exactly as before.
         composable(Routes.SESSION_LIST) {
             // Gabi is the entry screen: her home (with the Tama button) is the first thing the app shows.
-            com.novoagentehb.app.app.navigation.NovoAgenteNavGraph(
-                onOpenTama = { navController.safeNavigate(Routes.TAMA_HOME) },
-            )
+            // A tela de abertura e a Gabi 2; aqui fica o computador e as ferramentas do Tama V2.
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                navController.navigate(Routes.TAMA_HOME) {
+                    popUpTo(Routes.SESSION_LIST) { inclusive = true }
+                }
+            }
         }
 
         composable(Routes.TAMA_HOME) {
