@@ -626,7 +626,7 @@ private fun TabHeader(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(com.openminis.app.R.string.gabi_open_menu)) },
-                        onClick = { menu = false; navController.safeNavigate(Routes.GABI) },
+                        onClick = { menu = false; navController.safeNavigate(Routes.SESSION_LIST) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.nm_drawer_settings)) },

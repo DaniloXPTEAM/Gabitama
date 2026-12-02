@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GraphicEq
@@ -90,6 +91,7 @@ import com.novoagentehb.app.gabi.rememberReduceMotionEnabled
 fun HomeScreen(
     navController: NavController,
     autoStartListening: MutableState<Boolean>? = null,
+    onOpenTama: (() -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -221,6 +223,13 @@ fun HomeScreen(
                                 borderColor = GabiTokens.GoldAccent.copy(alpha = 0.35f),
                                 onClick = { navController.navigate(Screen.Habitat.route) }
                             )
+                            if (onOpenTama != null) {
+                                GabiCircleActionButton(
+                                    icon = Icons.Default.Apps,
+                                    contentDescription = "Abrir Tama V2",
+                                    onClick = onOpenTama
+                                )
+                            }
                             GabiCircleActionButton(
                                 icon = Icons.Default.Settings,
                                 contentDescription = "Ajustes",

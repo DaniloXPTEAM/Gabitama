@@ -67,7 +67,8 @@ sealed class Screen(val route: String) {
 fun NovoAgenteNavGraph(
     navController: NavHostController = rememberNavController(),
     autoStartListening: MutableState<Boolean>? = null,
-    pendingRoute: MutableState<String?>? = null
+    pendingRoute: MutableState<String?>? = null,
+    onOpenTama: (() -> Unit)? = null
 ) {
     val permissionsViewModel: PermissionsViewModel = hiltViewModel()
     val onboarded by permissionsViewModel.onboardingCompleted.collectAsState(initial = null)
@@ -96,7 +97,7 @@ fun NovoAgenteNavGraph(
     ) {
         composable(Screen.Home.route) {
             Box(Modifier.fillMaxSize().testTag("screen_home")) {
-                HomeScreen(navController = navController, autoStartListening = autoStartListening)
+                HomeScreen(navController = navController, autoStartListening = autoStartListening, onOpenTama = onOpenTama)
             }
         }
         composable(Screen.Chat.route) {
