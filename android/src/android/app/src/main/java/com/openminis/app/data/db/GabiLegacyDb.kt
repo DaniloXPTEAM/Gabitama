@@ -16,7 +16,7 @@ object GabiLegacyDb {
     const val LOG_TABLE = "gabi_import_log"
 
     /** Gabi table name -> column list (same order in source and target). */
-    private val COLUMNS: LinkedHashMap<String, String> = linkedMapOf(
+    internal val COLUMNS: LinkedHashMap<String, String> = linkedMapOf(
         "chat_messages" to "id, sessionId, role, content, taskId, providerUsed, modelUsed, createdAt",
         "memory_items" to "id, category, memoryKey, value, provenance, confidence, useCount, lastUsedAt, createdAt",
         "goals" to "id, title, description, category, status, linkedTaskIds, progressPercent, createdAt, updatedAt",
@@ -28,7 +28,7 @@ object GabiLegacyDb {
     )
 
     /** Same CREATE statements as Gabi schema v2 (IF NOT EXISTS). */
-    private val CREATE_SQL: List<String> = listOf(
+    internal val CREATE_SQL: List<String> = listOf(
         "CREATE TABLE IF NOT EXISTS `chat_messages` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` TEXT NOT NULL, `role` TEXT NOT NULL, `content` TEXT NOT NULL, `taskId` TEXT, `providerUsed` TEXT, `modelUsed` TEXT, `createdAt` INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS `memory_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `category` TEXT NOT NULL, `memoryKey` TEXT NOT NULL, `value` TEXT NOT NULL, `provenance` TEXT NOT NULL, `confidence` REAL NOT NULL, `useCount` INTEGER NOT NULL, `lastUsedAt` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS `goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `category` TEXT NOT NULL, `status` TEXT NOT NULL, `linkedTaskIds` TEXT NOT NULL, `progressPercent` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL)",
