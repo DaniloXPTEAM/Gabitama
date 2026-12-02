@@ -21,8 +21,9 @@ com a Gabi por cima (Etapas 2 e 3). Pacote Android em `android/src/android`.
   contidas no `main`). `main` anterior: `f1fb03e`.
 
 ## O que ainda não está comprovado
-- Compilação desta união: ver a aba Actions. O ramo do TAMA V2 usado nunca tinha sido
-  compilado para Android.
+- A união **compilou** em 02/12 (`2f34f5b`, APK debug montado e teste de mapeamento do banco
+  aprovado), após corrigir `nmChoosingName` fora de escopo no `ChatScreen.kt` (vinha do TAMA V2).
+  A automação não publica APK.
 - Nada testado em aparelho. Importação de `novo_agente_hb.db` não validada com dados reais.
 - Telas do Tama ainda não revisadas visualmente (pode haver imagem ou texto que não seja da Gabi).
 - Testes instrumentados do mascote não são executados e podem falhar com os acessos desligados.
