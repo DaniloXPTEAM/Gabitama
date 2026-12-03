@@ -168,6 +168,7 @@ internal object HeadlessChatRunner {
         persistentTurn: String? = null, // nanoMuse: persistent Hub results and stops name this turn.
         beforeDispatch: (() -> Unit)? = null, // nanoMuse: a synchronous veto for an unattended routine.
         alarmWake: RoutineWakes.Wake? = null, // nanoMuse: only new Test alarm prompts get an owned wake.
+        profile: ai.tama.router.Profile? = null, // Gabi: tarefa delegada vai com todas as ferramentas.
     ): PromptResult = withContext(Dispatchers.Main) {
         val testApp = com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
         require(alarmWake == null || (testApp && wait && persistentTurn == null && beforeDispatch != null && thinkingLevel == null))
@@ -176,6 +177,7 @@ internal object HeadlessChatRunner {
         val strictPersistent = (persistentTurn != null || alarmWake != null) && testApp
         if (strictPersistent && attachments.isNotEmpty()) return@withContext PromptResult("Blocked", null, false)
         val vm = viewModel(context, sessionId)
+        if (profile != null) vm.nmSetProfileOverride(profile)
         // Apply per-call thinking override BEFORE sendMessage so streamMessage
         // picks up the new level. Caller passes null to keep the VM's existing
         // setting (default OFF for a fresh VM, last user-set value otherwise).

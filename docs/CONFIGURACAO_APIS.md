@@ -76,6 +76,7 @@ Decisões prontas, sem perguntar a um modelo:
   precisa; "gera uma imagem de..." vai direto ao gerador (`ShortcutParser`); "tenta de novo"
   repete (`ImageRetryOffer`); falhas e limites trocam de provedor (`ModelRouter`, `ModelHealth`).
   Só funciona com a escolha automática ligada, que agora é o padrão.
-- **Gabi (conversa escrita):** hoje é como na Gabi 2: a IA escolhe a ferramenta e o
-  `CommandParser` (decisões prontas, sem IA) entra quando ela não responde.
+- **Quem manda é a Gabi** (decisão de 03/12): ela recebe o pedido e aciona o mini cérebro ou o
+  computador. O que é demorado vai por `use_computer` (`com/gabi/assistant/computer`), com
+  todas as ferramentas, em segundo plano. O que é simples ela faz com as ferramentas dela.
 - **Voz:** Gemini Live; não há reserva de voz.

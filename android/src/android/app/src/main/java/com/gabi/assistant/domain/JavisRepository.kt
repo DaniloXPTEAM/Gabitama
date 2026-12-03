@@ -437,6 +437,11 @@ class JavisRepository @Inject constructor(
 
     /** Skills que devolvem uma resposta direta (pulam o Groq). null = deixa pro Groq. */
     private suspend fun resolveSkillReply(parsed: ParsedCommand, sessionId: String): String? = when (parsed.type) {
+        // Delegado ao computador dela: responde na hora e avisa nesta conversa quando terminar.
+        CommandType.USE_COMPUTER -> com.gabi.assistant.computer.GabiComputer.start(context, parsed.target) { done ->
+            sayAsAssistant(done, sessionId)
+        }
+
         CommandType.WEATHER -> weatherAgent.getWeatherResponse(parsed.target)
 
         CommandType.SET_REMINDER -> {

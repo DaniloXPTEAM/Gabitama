@@ -1,6 +1,6 @@
 # Gabi V4 — plano de ação para terminar (atualizado em 02/12/2026, 21h55)
 
-Quatro etapas definidas pelo dono, nem mais nem menos. Não se começa do zero. A personagem é
+Etapas definidas pelo dono (eram quatro; ele acrescentou a da tela do computador em 03/12). Não se começa do zero. A personagem é
 só a Gabi, uma criança. Nada é marcado como pronto sem teste no aparelho.
 Detalhes de APIs: [CONFIGURACAO_APIS.md](CONFIGURACAO_APIS.md).
 
@@ -44,6 +44,9 @@ Nesta ordem:
    botão "Usar este".
 
 ## Etapa 3 — conciliação e correções
+- Gabi é a agente mestra: a ferramenta "usar meu computador" (`com/gabi/assistant/computer`)
+  manda a tarefa ao agente do computador, que trabalha enquanto a conversa continua
+  (escrita em 03/12, falta compilar e testar). O mini cérebro serve a ela, não o contrário.
 - Abertura: vídeo de apresentação (o dono vai gerar no Flow; por enquanto, o do Quarto) e uma
   janela "o que a Gabi faz" com OK.
 - Uma só memória (a antiga, 18 mensagens, está no banco do app e não aparece na tela nova),
@@ -54,8 +57,14 @@ Nesta ordem:
 - Ver o que o dono sentiu falta em relação à última versão do Tama V2.
 - Apagar as telas antigas da primeira GabiTama que ficaram sem uso.
 
-## Etapa 4 — testes no aparelho
-Cada item das etapas 1 a 3, um por um, com o dono.
+## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
+- Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
+  que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque
+  longo para apagar ou desinstalar. Aproveitar o que o TAMA V2 já tem (terminal, navegador,
+  arquivos). Hoje não existe área de trabalho visual.
+
+## Etapa 5 — testes no aparelho
+Cada item das etapas anteriores, um por um, com o dono.
 
 ## Avisos para quem continuar
 - "Está no código" não é "funciona".

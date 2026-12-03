@@ -44,6 +44,8 @@ object AiToolRouter {
         fun str(key: String): String = args.get(key)?.takeIf { !it.isJsonNull }?.asString ?: ""
 
         return when (call.function.name) {
+            "use_computer" -> ParsedCommand(CommandType.USE_COMPUTER, target = str("task"))
+
             "open_app" -> ParsedCommand(CommandType.OPEN_APP, target = str("app_name"))
 
             "call_contact" -> {

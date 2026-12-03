@@ -86,6 +86,8 @@ object GabiTools {
     // de API a cada turno de conversa. requiresConfirmation já é reforçado no app
     // (AiToolRouter), então não precisa repetir isso na descrição pro modelo.
     val definitions: List<ToolDef> = listOf(
+        tool("use_computer", "Faz no seu computador próprio: criar site, programa, documento ou arquivo, pesquisar a fundo, tarefas de vários passos.",
+            params(listOf("task")) { add("task", stringProp("a tarefa completa, com todos os detalhes que o usuário deu")) }),
         tool("open_app", "Abre um app pelo nome.",
             params(listOf("app_name")) { add("app_name", stringProp("nome do app, minúsculo")) }),
         tool("call_contact", "Liga para um contato.",

@@ -153,6 +153,7 @@ fun HomeScreen(
             // Ações como mandar WhatsApp pedem confirmação — a Gabi já pergunta em voz
             // alta e aceita "sim"/"não" falado, mas sem esses botões aqui (só existiam
             // na tela de Chat) quem usa a Home nunca tinha como confirmar por toque.
+            com.gabi.assistant.computer.GabiComputerBar()
             AnimatedVisibility(chatState.pendingCommand != null) {
                 chatState.pendingCommand?.let { cmd ->
                     Row(

@@ -119,6 +119,8 @@ fun ChatScreen(
                 }
             }
 
+            com.gabi.assistant.computer.GabiComputerBar()
+
             // ── Confirmation prompt ─────────────────────────────────────
             AnimatedVisibility(uiState.pendingCommand != null) {
                 uiState.pendingCommand?.let { cmd ->

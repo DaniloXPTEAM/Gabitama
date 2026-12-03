@@ -54,11 +54,12 @@ object TurnRouter {
     )
     private val codeAction = listOf("rode", "roda", "rodar", "execute", "executa", "executar", "run",
         "salve", "grave", "grava", "gravar", "no projeto", "in the project", "patch", "apply", "aplique", "repositorio", "repo")
-    private val fileTerms = listOf("arquivo", "arquivos", "pasta", "pastas", "salva", "salvar", "edita", "editar", "instala", "instalar",
+    // Criar página ou documento precisa de arquivo e terminal, mesmo sem a palavra "arquivo".
+    private val fileTerms = listOf("html", "css", "pagina", "documento", "planilha", "programa", "arquivo", "arquivos", "pasta", "pastas", "salva", "salvar", "edita", "editar", "instala", "instalar",
         "file", "files", "folder", "directory", "save", "edit", "install")
 
     private val groups = linkedMapOf(
-        ToolGroup.WEB to listOf("pesquisa", "pesquise", "pesquisar", "busca", "busque", "buscar", "site", "sites", "noticia", "noticias", "navegador", "web", "website", "browse", "search", "look up", "news", "internet"),
+        ToolGroup.WEB to listOf("procura", "procure", "procurar", "google", "pesquisa", "pesquise", "pesquisar", "busca", "busque", "buscar", "site", "sites", "noticia", "noticias", "navegador", "web", "website", "browse", "search", "look up", "news", "internet"),
         ToolGroup.WEB_ADVANCED to listOf("baixar", "download", "cookie", "cookies", "rolar pagina", "scroll", "login", "log in", "tela cheia", "full screen"),
         ToolGroup.FILES to (fileTerms + listOf("codigo", "script", "code")),
         ToolGroup.MEMORY to listOf("lembra", "lembrar", "memoria", "anota", "anotar", "remember", "memory", "note down"),
