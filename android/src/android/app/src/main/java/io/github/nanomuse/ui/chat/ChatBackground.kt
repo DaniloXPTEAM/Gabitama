@@ -23,7 +23,7 @@ enum class ChatBackground(
     private val dark: Color,
 ) {
     DEFAULT("default", R.string.nm_chat_background_default, Color.Unspecified, Color.Unspecified),
-    WARM("warm", R.string.nm_chat_background_warm, Color(0xFFFFF7ED), Color(0xFF18120D)),
+    WARM("warm", R.string.nm_chat_background_warm, Color(0xFFFFF7ED), Color(0xFF120F11)),
     BLUE("blue", R.string.nm_chat_background_blue, Color(0xFFF0F6FF), Color(0xFF0D141F)),
     GREEN("green", R.string.nm_chat_background_green, Color(0xFFF0F8F2), Color(0xFF0D1912)),
     PURPLE("purple", R.string.nm_chat_background_purple, Color(0xFFF7F2FC), Color(0xFF171020));

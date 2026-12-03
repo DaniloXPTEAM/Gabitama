@@ -38,25 +38,25 @@ private val TealSurfaceVariant = Color(0xFFF9EBD4)
 private val TealOnSurfaceVariant = Color(0xFF514335)
 private val TealOutline = Color(0xFF827363)
 
-private val TealDarkPrimary = Color(0xFFFFCA74)
+private val TealDarkPrimary = Color(0xFFFFCF8C)
 private val TealDarkOnPrimary = Color(0xFF4B2500)
 private val TealDarkPrimaryContainer = Color(0xFF713500)
 private val TealDarkOnPrimaryContainer = Color(0xFFFFDBA1)
-private val TealDarkSecondary = Color(0xFFD9C2A2)
+private val TealDarkSecondary = Color(0xFFB5A9A5)
 private val TealDarkOnSecondary = Color(0xFF3D2E1C)
-private val TealDarkSecondaryContainer = Color(0xFF55432F)
+private val TealDarkSecondaryContainer = Color(0xFF261F20)
 private val TealDarkOnSecondaryContainer = Color(0xFFF4E1BF)
 // nanoMuse: the dark tertiary accent matches the companion's gentle green.
 private val TealDarkTertiary = Color(0xFFB7D2A1)
 private val TealDarkOnTertiary = Color(0xFF24361A)
 private val TealDarkTertiaryContainer = Color(0xFF3B4D30)
 private val TealDarkOnTertiaryContainer = Color(0xFFD2E8B7)
-private val TealDarkBackground = Color(0xFF19130F)
-private val TealDarkOnBackground = Color(0xFFF3E4D6)
-private val TealDarkSurface = Color(0xFF19130F)
-private val TealDarkOnSurface = Color(0xFFF3E4D6)
-private val TealDarkSurfaceVariant = Color(0xFF514538)
-private val TealDarkOnSurfaceVariant = Color(0xFFD7C5B2)
+private val TealDarkBackground = Color(0xFF120F11)
+private val TealDarkOnBackground = Color(0xFFF5F1ED)
+private val TealDarkSurface = Color(0xFF120F11)
+private val TealDarkOnSurface = Color(0xFFF5F1ED)
+private val TealDarkSurfaceVariant = Color(0xFF261F20)
+private val TealDarkOnSurfaceVariant = Color(0xFFB5A9A5)
 private val TealDarkOutline = Color(0xFFA59583)
 
 // nanoMuse: layered cream / cocoa surfaces keep cards distinct in both themes.
@@ -65,10 +65,10 @@ private val NeutralGroupedCard = Color(0xFFFFFCF5)
 private val NeutralGroupedCardElevated = Color(0xFFFFF1DC)
 private val NeutralOutline = Color(0xFFE6D5B8)
 
-private val NeutralDarkGroupedBg = Color(0xFF19130F)
-private val NeutralDarkGroupedCard = Color(0xFF30251D)
-private val NeutralDarkGroupedCardElevated = Color(0xFF43352A)
-private val NeutralDarkOutline = Color(0xFF5C4C3C)
+private val NeutralDarkGroupedBg = Color(0xFF120F11)
+private val NeutralDarkGroupedCard = Color(0xFF1B1618)
+private val NeutralDarkGroupedCardElevated = Color(0xFF261F20)
+private val NeutralDarkOutline = Color(0xFF3E302E)
 
 private val LightColorScheme = lightColorScheme(
     primary = TealPrimary,
@@ -149,9 +149,10 @@ fun MinisTheme(
     fontScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    // Gabi: um tema so, o escuro marrom da Gabi, igual ao resto do app.
+    val colorScheme = DarkColorScheme
     val typography = scaledTypography(fontScale)
-    val chatPalette = if (darkTheme) DarkChatPalette else LightChatPalette
+    val chatPalette = DarkChatPalette
 
     MaterialTheme(
         colorScheme = colorScheme,

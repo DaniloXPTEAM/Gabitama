@@ -7,8 +7,8 @@
      skins is a light grey — visible as a 1-frame jog during nav
      transitions. -->
 <resources>
-    <style name="Theme.Minis" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+    <style name="Theme.Minis" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF120F11</item>
         <item name="android:colorBackground">@android:color/white</item>
     </style>
 </resources>
