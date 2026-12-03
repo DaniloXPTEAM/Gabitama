@@ -88,6 +88,9 @@ object GabiTools {
     val definitions: List<ToolDef> = listOf(
         tool("use_computer", "Faz no seu computador próprio: criar site, programa, documento ou arquivo, pesquisar a fundo, tarefas de vários passos.",
             params(listOf("task")) { add("task", stringProp("a tarefa completa, com todos os detalhes que o usuário deu")) }),
+        tool("computer_status", "Consulta o seu computador: o que está fazendo, o que está na fila e o último resultado. Use quando perguntarem sobre uma tarefa.", params {}),
+        tool("create_image", "Cria uma imagem e mostra na conversa.",
+            params(listOf("prompt")) { add("prompt", stringProp("descrição da imagem, completa")) }),
         tool("open_app", "Abre um app pelo nome.",
             params(listOf("app_name")) { add("app_name", stringProp("nome do app, minúsculo")) }),
         tool("call_contact", "Liga para um contato.",

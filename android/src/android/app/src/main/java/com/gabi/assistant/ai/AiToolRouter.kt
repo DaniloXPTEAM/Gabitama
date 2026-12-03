@@ -46,6 +46,9 @@ object AiToolRouter {
         return when (call.function.name) {
             "use_computer" -> ParsedCommand(CommandType.USE_COMPUTER, target = str("task"))
 
+            "computer_status" -> ParsedCommand(CommandType.COMPUTER_STATUS)
+            "create_image" -> ParsedCommand(CommandType.CREATE_IMAGE, target = str("prompt"))
+
             "open_app" -> ParsedCommand(CommandType.OPEN_APP, target = str("app_name"))
 
             "call_contact" -> {

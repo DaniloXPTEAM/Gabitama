@@ -10275,6 +10275,7 @@ class ChatViewModel(
             val requiresFree = nmRequireFree()
             return config.modelEntries.toList().mapNotNull { entry ->
                 if (ai.tama.media.AgnesImages.imageOnlyInTest(entry.model.id)) return@mapNotNull null
+                if (ai.tama.router.GabiPreference.reservedForVoice(entry.model.id)) return@mapNotNull null
                 val instance = config.instances.find { it.id == entry.providerInstanceId } ?: return@mapNotNull null
                 val identity = AutoModelStore.identity(entry, instance)
                 val caps = nmAutoCapabilities(entry, instance)
@@ -10318,7 +10319,7 @@ class ChatViewModel(
                     groupMembers.indexOf(entry.id).takeIf { it >= 0 } ?: groupMembers.size
                 } else if (tamaV2Test) {
                     // Sem grupo escolhido: a ordem que já funciona no aparelho do dono.
-                    ai.tama.router.GabiPreference.rank(entry.model.id)
+                    ai.tama.router.GabiPreference.rank(entry.model.id, ai.tama.router.Need.TOOLS in nmRoute.needs)
                 } else null
                 val candidate = ModelRouter.Candidate(
                     entryId = entry.id, providerId = instance.id, capabilities = caps,

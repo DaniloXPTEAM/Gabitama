@@ -442,6 +442,14 @@ class JavisRepository @Inject constructor(
             sayAsAssistant(done, sessionId)
         }
 
+        CommandType.COMPUTER_STATUS -> com.gabi.assistant.computer.GabiComputer.status(context)
+
+        CommandType.CREATE_IMAGE -> com.gabi.assistant.computer.GabiImage.start(
+            context, parsed.target,
+            post = { message -> messageDao.insert(Message(sessionId = sessionId, role = MessageRole.ASSISTANT, content = message)) },
+            say = { message -> sayAsAssistant(message, sessionId) },
+        )
+
         CommandType.WEATHER -> weatherAgent.getWeatherResponse(parsed.target)
 
         CommandType.SET_REMINDER -> {

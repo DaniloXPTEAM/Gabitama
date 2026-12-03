@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 object GabiComputer {
     private const val PREFS = "gabi_computer"
     private const val SESSION = "session"
+    private const val LAST = "last_result"
     private const val LIMIT_MS = 15 * 60 * 1000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -32,6 +33,25 @@ object GabiComputer {
     private val _tasks = MutableStateFlow<List<String>>(emptyList())
     /** Tarefas em andamento; a primeira é a que está sendo feita. */
     val tasks = _tasks.asStateFlow()
+
+    private var startedAt = 0L
+
+    /** O que ela está fazendo agora, o que está na fila e o último resultado: para ela consultar. */
+    fun status(context: Context): String {
+        val running = _tasks.value
+        val last = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(LAST, null)
+        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SESSION, null)
+        return buildString {
+            if (running.isEmpty()) append("Meu computador está livre. ")
+            else {
+                val minutes = (System.currentTimeMillis() - startedAt) / 60_000
+                append("Estou fazendo: ${running.first()} (há $minutes min). ")
+                id?.let { HeadlessChatRunner.currentTool(it) }?.let { append("Agora usando: $it. ") }
+                if (running.size > 1) append("Na fila: ${running.drop(1).joinToString("; ")}. ")
+            }
+            if (last != null) append("Última coisa que terminei: ${last.take(400)}")
+        }
+    }
 
     /** [onDone] recebe o que a Gabi deve dizer quando a tarefa terminar. */
     fun start(context: Context, task: String, onDone: suspend (String) -> Unit): String {
@@ -48,6 +68,7 @@ object GabiComputer {
             } finally {
                 _tasks.update { it - task }
             }
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(LAST, "$task -> $reply").apply()
             runCatching { onDone(reply) }
         }
         return if (busy) "Anotei. Faço assim que terminar a outra tarefa no meu computador."
@@ -55,9 +76,11 @@ object GabiComputer {
     }
 
     private suspend fun run(context: Context, task: String): String {
+        startedAt = System.currentTimeMillis()
+        // Ferramentas pelas palavras-chave do pedido; no computador o mínimo é arquivo e terminal.
+        val profile = maxOf(ai.tama.router.TurnRouter.route(task).profile, ai.tama.router.Profile.BASIC)
         val result = HeadlessChatRunner.prompt(
-            context, sessionId(context), task, wait = true, timeoutMs = LIMIT_MS,
-            profile = ai.tama.router.Profile.FULL,
+            context, sessionId(context), task, wait = true, timeoutMs = LIMIT_MS, profile = profile,
         )
         val text = result.responseText?.trim().orEmpty()
         return when {
@@ -68,7 +91,7 @@ object GabiComputer {
         }
     }
 
-    private suspend fun sessionId(context: Context): String {
+    internal suspend fun sessionId(context: Context): String {
         val app = context as MinisApp
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.getString(SESSION, null)?.takeIf { app.chatRepository.getSession(it) != null }?.let { return it }

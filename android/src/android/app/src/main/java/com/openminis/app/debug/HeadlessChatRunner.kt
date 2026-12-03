@@ -71,6 +71,11 @@ internal object HeadlessChatRunner {
         return provider
     }
 
+    /** Gabi: a ferramenta que o agente desta conversa está usando, se houver. Só consulta. */
+    @Synchronized
+    fun currentTool(sessionId: String): String? = providers[sessionId]?.get(ChatViewModel::class.java)
+        ?.messages?.value?.lastOrNull { it.toolBlocks.isNotEmpty() }?.toolBlocks?.lastOrNull()?.toolName
+
     private fun viewModel(context: Context, sessionId: String): ChatViewModel =
         providerFor(context, sessionId)[ChatViewModel::class.java]
 

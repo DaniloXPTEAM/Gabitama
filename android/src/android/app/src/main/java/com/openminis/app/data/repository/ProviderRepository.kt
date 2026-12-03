@@ -1381,7 +1381,8 @@ class ProviderRepository(private val context: Context) {
                 overrides = prior?.overrides ?: ModelOverrides(),
                 isCustom = false,
                 // Gabi V4: em "somente gratuitos", modelo novo só aparece depois de testado.
-                isHidden = prior?.isHidden ?: (gabiOnlyFree(instanceId) && ai.tama.providers.GabiModelTest.testable(model.id)),
+                isHidden = ai.tama.router.GabiPreference.reservedForVoice(model.id) ||
+                    prior?.isHidden ?: (gabiOnlyFree(instanceId) && ai.tama.providers.GabiModelTest.testable(model.id)),
                 uuid = prior?.id ?: java.util.UUID.randomUUID().toString(),
                 userModifiedAt = prior?.userModifiedAt,
             )

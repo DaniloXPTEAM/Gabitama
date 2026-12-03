@@ -79,13 +79,24 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier) {
                     )
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
-                Text(
-                    text = message.content,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        color = TextPrimary.copy(alpha = if (isUser) 1f else 0.92f),
-                        lineHeight = 22.sp
+                val image = message.content.takeIf { it.startsWith(com.gabi.assistant.computer.GabiImage.MARK) }
+                    ?.removePrefix(com.gabi.assistant.computer.GabiImage.MARK)
+                Column {
+                    if (image != null) {
+                        coil.compose.AsyncImage(
+                            model = java.io.File(image.substringBefore('\n')),
+                            contentDescription = "Imagem criada pela Gabi",
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).clip(RoundedCornerShape(12.dp)),
+                        )
+                    }
+                    Text(
+                        text = image?.substringAfter('\n', "") ?: message.content,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            color = TextPrimary.copy(alpha = if (isUser) 1f else 0.92f),
+                            lineHeight = 22.sp
+                        )
                     )
-                )
+                }
             }
             Spacer(Modifier.height(2.dp))
             Text(

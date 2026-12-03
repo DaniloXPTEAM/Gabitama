@@ -44,6 +44,8 @@ Nesta ordem:
    botão "Usar este".
 
 ## Etapa 3 — conciliação e correções
+- Escrito em 03/12, **não compilado**: imagem na conversa da Gabi; ela consulta o computador;
+  Nemotron 550B no computador; modelo de voz reservado. Testar no emulador e no aparelho.
 - Gabi é a agente mestra: a ferramenta "usar meu computador" (`com/gabi/assistant/computer`)
   manda a tarefa ao agente do computador, que trabalha enquanto a conversa continua
   (escrita em 03/12, falta compilar e testar). O mini cérebro serve a ela, não o contrário.
