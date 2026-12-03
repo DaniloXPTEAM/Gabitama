@@ -42,3 +42,31 @@ falta o acesso a partir da Gabi).
 ## Já comprovado antes deste plano
 Memória antiga importada e conferida no aparelho; 3 testes do banco aprovados em emulador;
 4 chaves cadastradas; app instalado assinado com a chave do computador do dono.
+
+## Pedidos do dono após testar a Gabi 2 dentro da V4 (02/12, noite)
+
+Já confirmado por ele no aparelho: voz normal, WhatsApp, abrir o YouTube e pesquisar, clima,
+hora, e o acesso ao computador (Tama). A versão continua sendo a **Gabi V4**.
+
+### Etapa 2 (o que vem do TAMA V2)
+- [ ] O ícone de computador abre uma **conversa** como a do Tama (rosto dela no alto), sem as
+      telas de boas-vindas do Tama
+- [ ] **Ajustes da Gabi** ganham a parte de provedores: lista dos cadastrados e botão
+      "Adicionar provedor" com a lista completa do Tama
+- [ ] **Segunda página de ajustes** (arrastar para o lado) com: Soul, avatar, memória,
+      arquivos de sistema (SOUL, USER, GLOBAL, FEED PREFERENCE, HEARTBEAT), rotinas e metas,
+      habilidades, conectores, mãos, computadores, agentes de código, variáveis de ambiente
+      e uso de tokens. Em português.
+- [ ] Avatar: a Gabi como padrão; os bichos podem existir só como escolha, no mesmo padrão
+      dela, aparecendo na tela principal quando escolhidos. Aceitar clipe próprio. Nada além.
+- [ ] Sem configurar à mão "modelo que enxerga": o app escolhe, entre os provedores ligados,
+      um que faça a tarefa e passa ao próximo se falhar (roteamento)
+
+### Etapa 3 (conciliação e correções)
+- [ ] Abertura: um **vídeo** de apresentação e uma **janela com o que a Gabi faz** (no estilo
+      da boas-vindas do Tama, com o jeito da Gabi); a pessoa dá OK e cai na tela principal
+- [ ] Cadastro temporário aparece como da Gabi, não "TAMA AI"
+- [ ] Todas as telas vindas do Tama com as cores e o estilo da Gabi (sem o amarelo)
+- [ ] Nome da versão: "Gabi V4" no lugar de "Tama 1.0.9 teste"
+- [ ] Ela escolher e abrir um vídeo do YouTube (hoje só abre a busca)
+- [ ] Verificar o que da última versão do Tama V2 não veio (o dono precisa apontar os itens)

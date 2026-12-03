@@ -596,13 +596,27 @@ fun AppNavigation(
         // them keeps working unchanged. On a phone the scaffold resolves to a
         // single pane, so those pushes look and behave exactly as before.
         composable(Routes.SESSION_LIST) {
-            // Gabi is the entry screen: her home (with the Tama button) is the first thing the app shows.
-            // A tela de abertura e a Gabi 2; aqui fica o computador e as ferramentas do Tama V2.
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                navController.navigate(Routes.TAMA_HOME) {
-                    popUpTo(Routes.SESSION_LIST) { inclusive = true }
-                }
-            }
+            // nanoMuse: compact windows open on the home shell (main chat +
+            // bottom tabs); the upstream split keeps wide windows.
+            if (!shouldUseTwoPane()) {
+                io.github.nanomuse.ui.home.NanoMuseHome(
+                    navController = navController,
+                    chatRepository = chatRepository,
+                    providerRepository = providerRepository,
+                    memoryRepository = memoryRepository,
+                    skillRepository = skillRepository,
+                    mcpRepository = mcpRepository,
+                )
+            } else
+            ChatSplitScaffoldRoute(
+                initialSessionId = null,
+                navController = navController,
+                chatRepository = chatRepository,
+                providerRepository = providerRepository,
+                memoryRepository = memoryRepository,
+                skillRepository = skillRepository,
+                mcpRepository = mcpRepository,
+            )
         }
 
         composable(Routes.TAMA_HOME) {
