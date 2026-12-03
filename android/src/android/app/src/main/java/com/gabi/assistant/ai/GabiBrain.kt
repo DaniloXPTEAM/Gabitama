@@ -2,6 +2,7 @@ package com.gabi.assistant.ai
 
 import android.content.Context
 import android.util.Log
+import com.gabi.assistant.data.model.AiMessage
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
