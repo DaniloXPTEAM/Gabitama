@@ -1448,7 +1448,7 @@
     <string name="nm_image_provider_missing">Nenhum provedor de imagem configurado — abra Configurações → Modelos de imagem e vídeo</string>
     <string name="nm_image_upload_once">Enviar imagens deste pedido para %1$s</string>
     <string name="nm_image_upload_cost">Este pedido pode gerar cobrança. Autorize somente se aceitar enviar estas imagens ao modelo indicado.</string>
-    <string name="nm_image_call_consent">A geração de imagem pode cobrar por pedido, mesmo quando o preço é desconhecido. Autorize somente se aceitar o custo do modelo mostrado.</string>
+    <string name="nm_image_call_consent">Criar a imagem com este modelo?</string>
     <string name="nm_image_permission_denied">A permissão para gerar imagem foi negada ou expirou. Nenhum pedido de imagem foi enviado.</string>
     <string name="nm_image_guard_ambiguous">Não consegui confirmar este pedido de imagem, por isso ele não foi enviado. Se quiser uma imagem, peça diretamente e descreva o que deseja.</string>
     <string name="nm_image_guard_repeat">Uma solicitação de imagem já foi tratada neste pedido. Não vou repeti-la automaticamente; faça um novo pedido se quiser tentar de novo.</string>

@@ -327,11 +327,8 @@ class JavisRepository @Inject constructor(
                 if (skillReply != null) {
                     Result.success(SendMessageOutcome(skillReply))
                 } else {
-                    var r = openRouterProvider.chat(aiMessages, systemPrompt)
-                    if (r.isFailure) {
-                        com.gabi.assistant.ai.GabiProviders.fallbackChat(context, aiMessages, systemPrompt)
-                            ?.let { r = Result.success(it) }
-                    }
+                    val r = com.gabi.assistant.ai.GabiBrain.chat(context, aiMessages, systemPrompt, tools = false)
+                        .mapCatching { it.content?.trim().orEmpty().ifBlank { error("resposta vazia") } }
                     Log.d(LATENCY_TAG, "T4 chat chain end t=${SystemClock.elapsedRealtime()}")
                     r.map { SendMessageOutcome(it) }
                 }
@@ -349,22 +346,17 @@ class JavisRepository @Inject constructor(
         return result
     }
 
-    /**
-     * Roteia via IA (function calling) pro OpenRouter — única rede de segurança em
-     * texto, usada só quando o Gemini Live (voz/IA primária, 17/11/2026) não está
-     * disponível. Antes disso era uma cadeia de 3 provedores (Groq → DeepSeek →
-     * OpenRouter); removida quando o Groq/DeepSeek deixaram de ser necessários.
-     */
+    /** A IA escolhe a ferramenta; quem responde é o primeiro da ordem do dono (GabiBrain). */
     private suspend fun routeWithAi(aiMessages: List<AiMessage>, systemPrompt: String): RouteResult? {
         val routingPrompt = "$systemPrompt\n\n${AiToolRouter.currentDateTimeContext()}"
         currentCoroutineContext().ensureActive()
-        val toolResult = openRouterProvider.chatWithTools(aiMessages, routingPrompt)
+        val toolResult = com.gabi.assistant.ai.GabiBrain.chat(context, aiMessages, routingPrompt, tools = true)
         currentCoroutineContext().ensureActive()
         val route = AiToolRouter.route(toolResult)
         if (route == RouteResult.Failed) {
             Log.d(
                 LATENCY_TAG,
-                "routeWithAi: OpenRouter falhou (${toolResult.exceptionOrNull()?.javaClass?.simpleName}: ${toolResult.exceptionOrNull()?.message})" +
+                "routeWithAi: nenhum provedor respondeu (${toolResult.exceptionOrNull()?.javaClass?.simpleName}: ${toolResult.exceptionOrNull()?.message})" +
                     " t=${SystemClock.elapsedRealtime()}"
             )
             return null

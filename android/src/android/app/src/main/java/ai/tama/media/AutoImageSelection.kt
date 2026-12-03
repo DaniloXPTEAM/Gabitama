@@ -171,11 +171,15 @@ internal object AutoImageSelection {
             (it.instance.id to it.model.model.id) !in excluded
         }
         if (!parallel) return candidates
+        // Gabi V4: no Agnes, só o Image 2.1 Flash (decisão de 03/12).
+        val usable = candidates.filter {
+            !AgnesImages.account(it.instance) || AgnesImages.studio21(it.instance, it.model.model.id)
+        }
         // Editar a partir de uma foto só existe no Agnes.
-        if (referenceEditor) return candidates.filter { AgnesImages.studio21(it.instance, it.model.model.id) }
+        if (referenceEditor) return usable.filter { AgnesImages.studio21(it.instance, it.model.model.id) }
         // Agnes primeiro; os outros modelos de imagem cadastrados ficam de reserva.
         val saved = ImageGen.savedChoice(context)
-        return candidates.sortedBy {
+        return usable.sortedBy {
             when {
                 it.instance.id == saved?.instanceId && it.model.model.id == saved.model -> 0
                 AgnesImages.studio21(it.instance, it.model.model.id) -> 1

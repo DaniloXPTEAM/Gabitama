@@ -166,7 +166,7 @@ object StarPrompt {
     }
 
     /** Still worth asking this now. */
-    fun due(context: Context, ask: Ask): Boolean = Gate.due(policy(context), ledger(context), ask, System.currentTimeMillis())
+    fun due(context: Context, ask: Ask): Boolean = false // Gabi V4: sem pedido de estrela
 
     fun due(context: Context, moment: Moment): Boolean = due(context, Ask(moment))
 

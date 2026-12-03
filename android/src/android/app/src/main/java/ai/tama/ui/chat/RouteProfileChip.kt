@@ -28,6 +28,8 @@ fun RouteProfileChip(
     onSelect: (Profile?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Gabi V4: sem menu de perfil na conversa; o app escolhe pelas palavras do pedido.
+    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return
     var open by remember { mutableStateOf(false) }
     val shown = if (streaming) active else override ?: active
     val label = stringResource(when (shown) {

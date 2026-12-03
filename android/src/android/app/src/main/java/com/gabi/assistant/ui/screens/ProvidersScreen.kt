@@ -96,7 +96,7 @@ fun ProvidersSummarySection(onVerMais: () -> Unit) {
             Text("O app ainda está iniciando.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
         } else {
             val config by repo.config.collectAsState()
-            val ativos = config.instances.filter { it.isEnabled }
+            val ativos = config.instances.filter { it.isEnabled && !it.effectiveBaseURL.orEmpty().contains("nanomuse") }
             if (ativos.isEmpty()) {
                 Text("Nenhum provedor cadastrado ainda.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
             }
@@ -128,6 +128,7 @@ fun ProvidersScreen(navController: NavController) {
     var remover by remember { mutableStateOf<ProviderInstance?>(null) }
     var trocarChave by remember { mutableStateOf<ProviderInstance?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
+    var local by remember { mutableStateOf(false) }
     var modelosDe by remember { mutableStateOf<ProviderInstance?>(null) }
     var buscando by remember { mutableStateOf(false) }
     var resultados by remember { mutableStateOf(mapOf<String, ai.tama.providers.GabiModelTest.Result>()) }
@@ -173,7 +174,7 @@ fun ProvidersScreen(navController: NavController) {
                 if (config.instances.isEmpty()) {
                     Text("Nenhum ainda. Escolha um abaixo.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 }
-                config.instances.forEach { p ->
+                config.instances.filter { !it.effectiveBaseURL.orEmpty().contains("nanomuse") }.forEach { p ->
                     val semChave = repo.loadApiKey(p.id).isNullOrBlank()
                     Row(
                         Modifier.fillMaxWidth().clickable { aviso = null; trocarChave = p }.padding(vertical = 4.dp),
@@ -211,6 +212,17 @@ fun ProvidersScreen(navController: NavController) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = CyanAccent)
                     }
                     Spacer(Modifier.height(8.dp))
+                }
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SurfaceMid)
+                        .clickable { aviso = null; local = true }.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Endereço local ou próprio", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                        Text("FreeLLMAPI, roteadores", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Icon(Icons.Default.Add, contentDescription = null, tint = CyanAccent)
                 }
                 TextButton(onClick = { verTodos = !verTodos }) {
                     Text(if (verTodos) "Ver menos" else "Explorar mais", color = CyanAccent)
@@ -258,6 +270,51 @@ fun ProvidersScreen(navController: NavController) {
                 }) { Text("Salvar", color = CyanAccent) }
             },
             dismissButton = { TextButton(onClick = { escolhido = null }) { Text("Cancelar", color = TextSecondary) } }
+        )
+    }
+
+    if (local) {
+        var nome by remember { mutableStateOf("") }
+        var endereco by remember { mutableStateOf("") }
+        var chave by remember { mutableStateOf("") }
+        val cores = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = CyanAccent, unfocusedBorderColor = TextSecondary.copy(0.4f),
+            focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
+            focusedLabelColor = CyanAccent, unfocusedLabelColor = TextSecondary, cursorColor = CyanAccent
+        )
+        AlertDialog(
+            onDismissRequest = { local = false },
+            containerColor = SurfaceDark,
+            title = { Text("Endereço local ou próprio", color = CyanAccent) },
+            text = {
+                Column {
+                    OutlinedTextField(nome, { nome = it }, label = { Text("Nome") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(), colors = cores)
+                    OutlinedTextField(endereco, { endereco = it }, label = { Text("Endereço (http://...)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(), colors = cores)
+                    OutlinedTextField(chave, { chave = it }, label = { Text("Chave, se pedir") }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(), colors = cores)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = endereco.startsWith("http") && repo != null, onClick = {
+                    val instancia = ProviderInstance(
+                        id = UUID.randomUUID().toString(),
+                        label = nome.ifBlank { "Local" },
+                        providerType = com.openminis.app.data.model.ProviderType.openAI,
+                        credentialType = ProviderCredential.apiKey,
+                        customBaseURL = endereco.trim().trimEnd('/'),
+                        appendV1Suffix = true,
+                    )
+                    // Sem chave, vai um marcador: o cadastro exige algum valor.
+                    val ok = runCatching { repo?.addApiKeyInstanceChecked(instancia, chave.trim().ifBlank { "local" }) == true }
+                        .getOrDefault(false)
+                    aviso = if (ok) "${instancia.label} adicionado." else "Não consegui salvar este endereço."
+                    local = false
+                    if (ok) abrirModelos(instancia)
+                }) { Text("Salvar", color = CyanAccent) }
+            },
+            dismissButton = { TextButton(onClick = { local = false }) { Text("Cancelar", color = TextSecondary) } }
         )
     }
 

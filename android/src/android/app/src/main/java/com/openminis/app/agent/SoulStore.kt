@@ -75,7 +75,7 @@ data class SoulMetadata(
         const val DISPLAY_EMOJI = "🐣"
 
         val DEFAULT = SoulMetadata(
-            name = "TAMA AI",
+            name = "Gabi",
             // Default emoji is intentionally empty — UI uses the fixed
             // [displayEmoji] sparkle and [SoulMDParser.serialize] no longer
             // writes the `emoji:` line. The field is kept on the struct only
@@ -486,7 +486,8 @@ object SystemPromptBuilder {
     internal fun identitySectionFromFile(file: SoulFile?): String {
         val name = (file?.metadata?.name ?: SoulMetadata.DEFAULT.name)
             .trim()
-            .ifEmpty { "TAMA AI" }
+            .ifEmpty { "Gabi" }
+            .replace("TAMA AI", "Gabi") // almas gravadas antes continuam valendo, com o nome dela
 
         val style = (file?.metadata?.style ?: "").trim()
 

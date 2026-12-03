@@ -71,6 +71,7 @@ Corrigir:
 4. Imagem: só Agnes Image 2.1 Flash.
 5. Computador: nome "TAMA AI", cartão de estrela no GitHub, "TAMA AI Cloud", menu de perfil.
 6. Chave do Gemini no lado do computador falha (recadastrar e testar).
+Correções 1 a 5 escritas em 03/12 (GabiBrain com a ordem do dono; endereço local), a testar.
 Sem testar: Gabi usando o computador, imagem e andamento pela conversa dela, voz, ações do celular.
 
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)

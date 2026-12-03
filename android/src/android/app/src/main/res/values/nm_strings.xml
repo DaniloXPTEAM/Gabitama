@@ -1427,7 +1427,7 @@
     <string name="nm_image_provider_missing">No image provider configured: open Settings → Image and video models</string>
     <string name="nm_image_upload_once">Send images for this request to %1$s</string>
     <string name="nm_image_upload_cost">This request may cost money. Allow only if you accept sending these images to the model shown.</string>
-    <string name="nm_image_call_consent">Image generation may incur a charge per request, even when the price is unknown. Allow only if you accept the cost for the model shown.</string>
+    <string name="nm_image_call_consent">Create the picture with this model?</string>
     <string name="nm_image_permission_denied">Image permission was denied or expired. No image request was sent.</string>
     <string name="nm_image_guard_ambiguous">I could not confirm this image request, so it was not sent. If you want a picture, ask directly and describe it.</string>
     <string name="nm_image_guard_repeat">An image request has already been handled in this turn. I will not repeat it automatically; make a new request if you want to try again.</string>

@@ -10258,7 +10258,7 @@ class ChatViewModel(
             // nanoMuse: in the parallel build, try the chosen group in its given order
             // before considering approved entries belonging to other providers.
             val selectedGroupId = _selectedGroupId.value
-            val selectedMembers = if (tamaV2Test) selectedGroupId?.let { id ->
+            val selectedMembers = if (!tamaV2Test) selectedGroupId?.let { id ->
                 config.modelGroups.find { it.id == id }?.memberEntryIds?.toList()
             } else null
             val groupMembers = selectedMembers?.distinct().orEmpty()
@@ -10276,6 +10276,10 @@ class ChatViewModel(
             return config.modelEntries.toList().mapNotNull { entry ->
                 if (ai.tama.media.AgnesImages.imageOnlyInTest(entry.model.id)) return@mapNotNull null
                 if (ai.tama.router.GabiPreference.reservedForVoice(entry.model.id)) return@mapNotNull null
+                // Gabi V4: o serviço na nuvem do TAMA não é usado.
+                if (config.instances.any { it.id == entry.providerInstanceId && it.effectiveBaseURL.orEmpty().contains("nanomuse") }) {
+                    return@mapNotNull null
+                }
                 val instance = config.instances.find { it.id == entry.providerInstanceId } ?: return@mapNotNull null
                 val identity = AutoModelStore.identity(entry, instance)
                 val caps = nmAutoCapabilities(entry, instance)
@@ -10319,7 +10323,10 @@ class ChatViewModel(
                     groupMembers.indexOf(entry.id).takeIf { it >= 0 } ?: groupMembers.size
                 } else if (tamaV2Test) {
                     // Sem grupo escolhido: a ordem que já funciona no aparelho do dono.
-                    ai.tama.router.GabiPreference.rank(entry.model.id, ai.tama.router.Need.TOOLS in nmRoute.needs)
+                    ai.tama.router.GabiPreference.computerRank(
+                        entry.model.id, instance.providerType, instance.effectiveBaseURL.orEmpty(),
+                        ai.tama.router.Need.TOOLS in nmRoute.needs,
+                    )
                 } else null
                 val candidate = ModelRouter.Candidate(
                     entryId = entry.id, providerId = instance.id, capabilities = caps,
@@ -10353,7 +10360,7 @@ class ChatViewModel(
             val live = providerRepository.config.value
             if (choice.groupId != null) {
                 val group = live.modelGroups.find { it.id == choice.groupId } ?: return false
-                if (group.memberEntryIds.toList() != choice.groupMembers) return false
+                if (!tamaV2Test && group.memberEntryIds.toList() != choice.groupMembers) return false
             }
             val entry = live.modelEntries.find { it.id == choice.entry.id } ?: return false
             val instance = live.instances.find { it.id == entry.providerInstanceId } ?: return false
@@ -12188,11 +12195,15 @@ class ChatViewModel(
                         val recipientBlocked = actual is ai.tama.providers.KeyDestinationGuard.Blocked ||
                             (nmOwnKeyTurn && ai.tama.providers.KeyDestinationGuard.causedByBlock(e))
                         if (recipientBlocked && !nmOwnKeyTurn) throw actual
-                        val decision = if (nmAutoTurn != null || nmFallbackCommit != null)
+                        val classified = if (nmAutoTurn != null || nmFallbackCommit != null)
                             ai.tama.router.AutoModelFailure.classify(actual, nmRequestTools.isNotEmpty(),
                                 switchOnAmbiguousAccessDenied = !tamaV2Test, ownKeyTurn = nmOwnKeyTurn,
                                 ownKeyAutomatic = nmOwnKeyTurn && nmAutoTurn != null)
                         else null
+                        // Gabi V4: qualquer falha do provedor passa ao próximo, mesmo depois de uma ferramenta.
+                        val decision = classified ?: if (tamaV2Test && nmAutoTurn != null && actual is LLMError &&
+                            actual !is LLMError.Cancelled
+                        ) ai.tama.router.AutoModelFailure.Decision.Cooldown(ai.tama.router.ModelHealth.Failure.SERVER) else null
                         if (nmAutoTurn != null && !AutoModelStore.enabled(context)) throw actual
                         val isRateLimit = actual is com.openminis.app.data.model.LLMError.RateLimited
                         // nanoMuse: a token count such as 5000 in a 400 is not an HTTP 500.

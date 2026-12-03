@@ -93,6 +93,8 @@ fun NmProviderErrorOrBanner(
 /** *Use nanoMuse Cloud this time*: the text button the rejection cards share. */
 @Composable
 fun CloudThisTimeButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // Gabi V4: o serviço na nuvem do TAMA não é oferecido.
+    if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug") return
     TextButton(onClick = onClick, modifier = modifier) {
         Icon(Icons.Outlined.CloudQueue, contentDescription = null, modifier = Modifier.size(15.dp), tint = MuseTones.accent)
         Spacer(Modifier.width(5.dp))

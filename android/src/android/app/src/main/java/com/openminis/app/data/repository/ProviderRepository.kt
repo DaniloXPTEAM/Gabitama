@@ -1382,6 +1382,7 @@ class ProviderRepository(private val context: Context) {
                 isCustom = false,
                 // Gabi V4: em "somente gratuitos", modelo novo só aparece depois de testado.
                 isHidden = ai.tama.router.GabiPreference.reservedForVoice(model.id) ||
+                    (agnes && "image" in model.id && model.id != "agnes-image-2.1-flash") ||
                     prior?.isHidden ?: (gabiOnlyFree(instanceId) && ai.tama.providers.GabiModelTest.testable(model.id)),
                 uuid = prior?.id ?: java.util.UUID.randomUUID().toString(),
                 userModifiedAt = prior?.userModifiedAt,
