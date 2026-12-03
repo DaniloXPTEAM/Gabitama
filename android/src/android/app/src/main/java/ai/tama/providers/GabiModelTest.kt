@@ -31,7 +31,7 @@ internal object GabiModelTest {
     /** Só conversa é testada: pedir imagem ou voz geraria um arquivo de verdade. */
     fun testable(modelId: String): Boolean {
         val id = modelId.lowercase()
-        return listOf("image", "imagen", "whisper", "tts", "embed", "veo", "dall", "audio", "rerank").none { it in id }
+        return listOf("image", "imagen", "whisper", "tts", "embed", "veo", "dall", "audio", "rerank", "banana", "lyria").none { it in id }
     }
 
     fun classify(code: Int, body: String): Result? {

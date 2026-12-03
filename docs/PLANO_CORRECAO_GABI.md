@@ -144,6 +144,15 @@ bloquear endereços locais (decidir). Não fazer C2 e C3 (quebrariam o diário e
 Etapa 4 e 6: usar a "tela em segundo plano" deles como referência. Feed e aprender com o uso:
 referência no acompanhamento de compromissos deles.
 
+### Etapa 3 — testes de 03/12, 15h (versão d6cc6d3)
+Voz ao vivo e microfone pulsando: ok. Quarto, Avisos, Provedores: ok. Falhou: guardar nome;
+criar habilidade pelo computador (sem ferramentas; passou por 9 modelos Gemini, nunca NVIDIA).
+MCP: salvou o servidor (apagado depois), uso não testado. Terminal abre, mas não aceita digitação
+por adb. Dispositivos depende da conta na nuvem do TAMA (decidir com o dono).
+Corrigido e compilado localmente (não montado): site insiste até 4 vezes; memória garantida;
+habilidades na conversa; computador sempre NVIDIA primeiro; ferramentas para habilidade/MCP;
+modelos de imagem/filtro fora; nomes "Gabi HB V4" nos serviços de acessibilidade.
+
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
 - Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
   que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque

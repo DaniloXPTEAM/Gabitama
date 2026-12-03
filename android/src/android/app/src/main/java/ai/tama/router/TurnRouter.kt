@@ -55,7 +55,7 @@ object TurnRouter {
     private val codeAction = listOf("rode", "roda", "rodar", "execute", "executa", "executar", "run",
         "salve", "grave", "grava", "gravar", "no projeto", "in the project", "patch", "apply", "aplique", "repositorio", "repo")
     // Criar página ou documento precisa de arquivo e terminal, mesmo sem a palavra "arquivo".
-    private val fileTerms = listOf("html", "css", "pagina", "documento", "planilha", "programa", "arquivo", "arquivos", "pasta", "pastas", "salva", "salvar", "edita", "editar", "instala", "instalar",
+    private val fileTerms = listOf("habilidade", "habilidades", "skill", "skills", "mcp", "salve", "salva", "html", "css", "pagina", "documento", "planilha", "programa", "arquivo", "arquivos", "pasta", "pastas", "salva", "salvar", "edita", "editar", "instala", "instalar",
         "file", "files", "folder", "directory", "save", "edit", "install")
 
     private val groups = linkedMapOf(

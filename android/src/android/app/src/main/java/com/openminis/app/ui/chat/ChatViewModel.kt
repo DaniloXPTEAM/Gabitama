@@ -10288,6 +10288,8 @@ class ChatViewModel(
             return config.modelEntries.toList().mapNotNull { entry ->
                 if (ai.tama.media.AgnesImages.imageOnlyInTest(entry.model.id)) return@mapNotNull null
                 if (ai.tama.router.GabiPreference.reservedForVoice(entry.model.id)) return@mapNotNull null
+                // Gabi V4: modelo de imagem, voz, filtro ou vetor não conversa nem trabalha.
+                if (tamaV2Test && !ai.tama.router.GabiPreference.worksAsAgent(entry.model.id)) return@mapNotNull null
                 // Gabi V4: o serviço na nuvem do TAMA não é usado.
                 if (config.instances.any { it.id == entry.providerInstanceId && it.effectiveBaseURL.orEmpty().contains("nanomuse") }) {
                     return@mapNotNull null
@@ -10337,7 +10339,7 @@ class ChatViewModel(
                     // Sem grupo escolhido: a ordem que já funciona no aparelho do dono.
                     ai.tama.router.GabiPreference.computerRank(
                         entry.model.id, instance.providerType, instance.effectiveBaseURL.orEmpty(),
-                        ai.tama.router.Need.TOOLS in nmRoute.needs,
+                        true, // no computador vale sempre a ordem de trabalho: NVIDIA primeiro
                     )
                 } else null
                 val candidate = ModelRouter.Candidate(
