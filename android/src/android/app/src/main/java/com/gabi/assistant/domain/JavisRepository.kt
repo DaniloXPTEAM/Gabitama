@@ -199,6 +199,18 @@ class JavisRepository @Inject constructor(
         speak(text)
     }
 
+    /** Aviso de algo que terminou em segundo plano: grava tudo na conversa e fala só a primeira frase. */
+    private suspend fun announce(text: String, sessionId: String) {
+        messageDao.insert(Message(sessionId = sessionId, role = MessageRole.ASSISTANT, content = text))
+        val short = text.substringBefore('
+').take(200)
+        // Na conversa ao vivo ela mesma avisa, com a voz dela.
+        if (geminiLiveClient.isConnected.value &&
+            geminiLiveClient.sendText("[Instrução do app] Avise o usuário em voz, numa frase curta: $short")
+        ) return
+        speak(short)
+    }
+
     /** Prompt da sessão do Gemini Live: o mesmo que o caminho por texto usa
      *  (personalidade + o que ela sabe do usuário na Memória) + data/hora atual,
      *  que ela precisa pra calcular lembretes/compromissos relativos. */
@@ -439,7 +451,7 @@ class JavisRepository @Inject constructor(
     private suspend fun resolveSkillReply(parsed: ParsedCommand, sessionId: String): String? = when (parsed.type) {
         // Delegado ao computador dela: responde na hora e avisa nesta conversa quando terminar.
         CommandType.USE_COMPUTER -> com.gabi.assistant.computer.GabiComputer.start(context, parsed.target) { done ->
-            sayAsAssistant(done, sessionId)
+            announce(done, sessionId)
         }
 
         CommandType.COMPUTER_STATUS -> com.gabi.assistant.computer.GabiComputer.status(context)
@@ -447,7 +459,7 @@ class JavisRepository @Inject constructor(
         CommandType.CREATE_IMAGE -> com.gabi.assistant.computer.GabiImage.start(
             context, parsed.target,
             post = { message -> messageDao.insert(Message(sessionId = sessionId, role = MessageRole.ASSISTANT, content = message)) },
-            say = { message -> sayAsAssistant(message, sessionId) },
+            say = { message -> announce(message, sessionId) },
         )
 
         CommandType.WEATHER -> weatherAgent.getWeatherResponse(parsed.target)

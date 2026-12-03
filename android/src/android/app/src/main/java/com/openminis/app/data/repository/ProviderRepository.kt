@@ -2657,6 +2657,7 @@ class ProviderRepository(private val context: Context) {
         // Imagem não é pedida no teste (criaria uma imagem, talvez paga). Em "somente gratuitos"
         // ficam a do Agnes e as que a OpenRouter informa sem preço.
         val imageKept = AgnesImages.account(live) || live.providerType == ProviderType.openRouter
+        val hidden = mutableMapOf<String, Boolean>() // gravados de uma vez no fim
         entriesFor(instanceId).forEach { entry ->
             val result = results[entry.baseModel.id]
             val untestedImage = result == null && !imageKept &&
@@ -2665,7 +2666,16 @@ class ProviderRepository(private val context: Context) {
             if (result == null && !untestedImage) return@forEach
             val hide = result == ai.tama.providers.GabiModelTest.Result.BLOCKED ||
                 (onlyFree && (result == ai.tama.providers.GabiModelTest.Result.CHARGES || untestedImage))
-            if (entry.isHidden != hide) updateEntry(entry.copy(isHidden = hide))
+            if (entry.isHidden != hide) hidden[entry.id] = hide
+        }
+        if (hidden.isNotEmpty()) synchronized(configLock) {
+            ensureConfigLoaded()
+            val config = workingCopy()
+            config.modelEntries.indices.forEach { i ->
+                val entry = config.modelEntries[i]
+                hidden[entry.id]?.let { config.modelEntries[i] = entry.copy(isHidden = it, userModifiedAt = System.currentTimeMillis()) }
+            }
+            saveConfig(config)
         }
         return entriesFor(instanceId).count { !it.isHidden }
     }

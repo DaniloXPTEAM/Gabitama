@@ -79,9 +79,17 @@ object GabiComputer {
         startedAt = System.currentTimeMillis()
         // Ferramentas pelas palavras-chave do pedido; no computador o mínimo é arquivo e terminal.
         val profile = maxOf(ai.tama.router.TurnRouter.route(task).profile, ai.tama.router.Profile.BASIC)
+        val session = sessionId(context)
+        // A resposta lida depois é a última da conversa: sem esta contagem, uma tarefa que falhou
+        // seria entregue com o resultado da anterior.
+        suspend fun replies() = (context as MinisApp).chatRepository.dao.loadMessages(session).count { it.role == "assistant" }
+        val before = replies()
         val result = HeadlessChatRunner.prompt(
-            context, sessionId(context), task, wait = true, timeoutMs = LIMIT_MS, profile = profile,
+            context, session, task, wait = true, timeoutMs = LIMIT_MS, profile = profile,
         )
+        if (!result.timedOut && result.responseText != "no_provider_resolved_in_5s" && replies() <= before) {
+            return "Não consegui terminar no meu computador. Abra o computador para ver o que aconteceu."
+        }
         val text = result.responseText?.trim().orEmpty()
         return when {
             result.timedOut -> "A tarefa no computador está demorando. Abra o computador para acompanhar."
