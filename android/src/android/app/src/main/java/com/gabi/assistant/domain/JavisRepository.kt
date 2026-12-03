@@ -316,7 +316,11 @@ class JavisRepository @Inject constructor(
                 if (skillReply != null) {
                     Result.success(SendMessageOutcome(skillReply))
                 } else {
-                    val r = openRouterProvider.chat(aiMessages, systemPrompt)
+                    var r = openRouterProvider.chat(aiMessages, systemPrompt)
+                    if (r.isFailure) {
+                        com.gabi.assistant.ai.GabiProviders.fallbackChat(context, aiMessages, systemPrompt)
+                            ?.let { r = Result.success(it) }
+                    }
                     Log.d(LATENCY_TAG, "T4 chat chain end t=${SystemClock.elapsedRealtime()}")
                     r.map { SendMessageOutcome(it) }
                 }

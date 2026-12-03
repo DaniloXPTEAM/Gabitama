@@ -10,7 +10,8 @@ onde a criação de imagem funciona, e o código desta base. Sem chaves aqui.
 3. Nada de telas pedindo "modelo que enxerga", "modelo de imagem" etc.
 4. Não repetir no app da Gabi as muitas formas de configurar que o Tama tem.
 5. Tudo gratuito. A chave do Agnes cadastrada não cobra (só limita imagens por minuto).
-6. A Gabi é uma criança e o app é usado em casa: recusar nudez e conteúdo sexual.
+6. Nada é acrescentado ao app sem o dono pedir. A criação de imagem fica no computador
+   (TAMA V2); não entra na conversa nem na voz da Gabi (decisão de 03/12).
 
 ## Como o Tama V2 Test está configurado hoje
 
@@ -65,7 +66,5 @@ Decisões prontas, sem perguntar a um modelo:
 3. Nos Ajustes da Gabi: uma lista de provedores e o botão "Adicionar provedor". Mais nada.
 4. Ao adicionar um provedor gratuito, já marcar as autorizações de uso automático, para
    não pedir confirmação a cada imagem. Modelo pago nunca entra sozinho.
-5. Ligar a conversa e a voz da Gabi ao mesmo roteador (`TurnRouter` e `ModelRouter`), para
-   "cria uma imagem de…" funcionar também falando com ela.
-6. Acrescentar o bloqueio de nudez e conteúdo sexual antes de qualquer geração.
-7. Testar no aparelho: imagem, ler uma imagem anexada, "tenta de novo" e troca de provedor.
+5. Ligar a conversa da Gabi à reserva entre os provedores cadastrados.
+6. Testar no aparelho: imagem no computador, "tenta de novo" e troca de provedor.

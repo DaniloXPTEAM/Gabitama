@@ -19,8 +19,12 @@ Confirmado pelo dono: voz normal, WhatsApp, abrir e pesquisar no YouTube, clima,
 Falta o dono confirmar: volume no máximo, ligar, agenda, lembrete, notificações, Spotify,
 Bluetooth, foto.
 
-## Etapa 2 — trazer do TAMA V2: PRÓXIMA
+## Etapa 2 — trazer do TAMA V2: escrita em 03/12, falta compilar e testar
 Nesta ordem:
+
+> Feito no código: 1, 4 (já existia), 5, 6, 7 (Gabi, dragãozinho e três do Habitat; clipe próprio
+> ainda não) e a parte do 3 que é reserva da conversa **escrita**. Falta: 2 (no aparelho) e o
+> roteamento da voz.
 1. **Provedores nos Ajustes da Gabi**, com o estilo, a organização e as cores da Gabi: um
    quadro com os que estão em uso e o botão "Adicionar / ver mais", que abre a lista completa
    de provedores do Tama **redesenhada no mesmo estilo** (nada parecido com a lista atual).
@@ -28,8 +32,8 @@ Nesta ordem:
    autorizações; cópia local em `Backup-celular\config-tama-v2-test-02-12`) e cadastrar as chaves.
 3. **Roteamento automático** ligado à conversa e à voz da Gabi (`ai/tama/router`): a pessoa só
    cadastra provedores; o app escolhe e reveza.
-4. **Imagem** com Agnes, direto, sem pedir permissão a cada vez; avisar no limite por minuto;
-   **recusar nudez e conteúdo sexual**.
+4. **Imagem**: fica só no computador (TAMA V2), como já é. Não entra na conversa nem na voz
+   da Gabi (decisão de 03/12). Nada é acrescentado ao app sem o dono pedir.
 5. **Computador**: o ícone abre uma conversa (rosto dela no alto), sem boas-vindas do Tama;
    navegador, arquivos, comandos e instalar aplicativos.
 6. **Segunda página de Ajustes** (arrastar): Soul, avatar, memória, arquivos de sistema

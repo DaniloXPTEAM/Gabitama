@@ -100,6 +100,9 @@ fun HomeScreen(
                 }
                 // O computador da Gabi: navegador, arquivos, imagens e ferramentas do Tama V2, por trás.
                 IconButton(onClick = {
+                    // direto na conversa, sem as telas de boas-vindas do Tama
+                    io.github.nanomuse.ui.onboarding.FirstRunSetup.markDone(contextoTama)
+                    io.github.nanomuse.ui.onboarding.FirstRunSetup.markSourceChosen(contextoTama)
                     contextoTama.startActivity(
                         android.content.Intent(contextoTama, com.openminis.app.MainActivity::class.java)
                     )
@@ -112,6 +115,17 @@ fun HomeScreen(
                 }
             }
             // Keep the existing voice/processing signals and tap action unchanged.
+            val escolhaDeAvatar = GabiAvatarChoice.current(androidx.compose.ui.platform.LocalContext.current)
+            val imagemEscolhida = escolhaDeAvatar.imagem
+            if (imagemEscolhida != null) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(imagemEscolhida),
+                    contentDescription = escolhaDeAvatar.nome,
+                    modifier = Modifier.size(260.dp).pointerInput(Unit) {
+                        detectTapGestures(onTap = { chatViewModel.toggleContinuousMode() })
+                    }
+                )
+            } else {
             AvatarAnimation(
                 state = resolveAvatarState(
                     listening = characterState == GabiCharacterState.LISTENING,
@@ -122,6 +136,7 @@ fun HomeScreen(
                     detectTapGestures(onTap = { chatViewModel.toggleContinuousMode() })
                 }
             )
+            }
             Text(
                 when {
                     chatState.voiceState.isListening -> "Ouvindo…"

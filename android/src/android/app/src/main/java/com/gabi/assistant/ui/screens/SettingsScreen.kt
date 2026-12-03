@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.gabi.assistant.ui.screens
 
 import android.content.Intent
@@ -52,10 +54,15 @@ fun SettingsScreen(
             }
         }
     ) { padding ->
+        val paginas = androidx.compose.foundation.pager.rememberPagerState { 2 }
+        androidx.compose.foundation.pager.HorizontalPager(
+            state = paginas,
+            modifier = Modifier.fillMaxSize().padding(padding)
+        ) { pagina ->
+        if (pagina == 1) AdvancedSettingsPage() else
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
@@ -71,6 +78,13 @@ fun SettingsScreen(
             // disponível (sem internet, sem chave, fora do ar). Groq e DeepSeek
             // foram removidos (17/11/2026) — o OpenRouter sozinho já dá acesso a
             // muito mais modelos com uma chave só.
+            Text(
+                "Arraste para o lado para ver mais ajustes.",
+                color = TextSecondary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+
             ProvidersSummarySection(onVerMais = { navController.navigate(Screen.Providers.route) })
 
             SettingsSection("IA de reserva (OpenRouter)") {
@@ -276,6 +290,7 @@ fun SettingsScreen(
             )
 
             Spacer(Modifier.height(16.dp))
+        }
         }
     }
 }

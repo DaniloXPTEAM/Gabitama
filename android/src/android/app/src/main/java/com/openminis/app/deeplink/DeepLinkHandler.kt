@@ -182,6 +182,13 @@ object DeepLinkHandler {
             "usage", "usage-stats", "usage_stats" ->
                 DeepLinkAction.OpenSettingsScreen(Routes.USAGE_STATS)
             "skills" -> DeepLinkAction.OpenSettingsScreen(Routes.SKILLS)
+            "soul" -> DeepLinkAction.OpenSettingsScreen(Routes.SOUL)
+            "routines" -> DeepLinkAction.OpenSettingsScreen(Routes.SCHEDULED_TASKS)
+            "mcp" -> DeepLinkAction.OpenSettingsScreen(Routes.MCP)
+            "connectors" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.connectors.ROUTE_CONNECTORS)
+            "hands" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.hands.ROUTE_HANDS)
+            "computers" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.reach.ROUTE_COMPUTERS)
+            "coding" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.coding.ROUTE_CODING)
             "memory" -> DeepLinkAction.OpenSettingsScreen(Routes.MEMORY)
             "storage" -> DeepLinkAction.OpenSettingsScreen(Routes.STORAGE)
             "mount-external", "mount_external", "mounts", "mounted-folders", "mounted_folders" ->
