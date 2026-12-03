@@ -2625,7 +2625,7 @@ class ProviderRepository(private val context: Context) {
         }
         // O que o teste não conseguiu ver (sem resposta ou imagem): vale a lista do app,
         // que é atualizada a cada atualização do aplicativo.
-        ids.filter { it !in results }.forEach { id ->
+        ids.filter { !results.containsKey(it) }.forEach { id ->
             val status = tamaProviderModelStatus(live, id)
             if (status == DocumentedFreeChat.Status.PAID || status == DocumentedFreeChat.Status.PAYMENT_REQUIRED) {
                 results[id] = ai.tama.providers.GabiModelTest.Result.CHARGES
