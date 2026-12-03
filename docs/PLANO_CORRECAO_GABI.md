@@ -22,9 +22,10 @@ Bluetooth, foto.
 ## Etapa 2 — trazer do TAMA V2: escrita em 03/12, falta compilar e testar
 Nesta ordem:
 
-> Feito no código: 1, 4 (já existia), 5, 6, 7 (Gabi, dragãozinho e três do Habitat; clipe próprio
-> ainda não) e a parte do 3 que é reserva da conversa **escrita**. Falta: 2 (no aparelho) e o
-> roteamento da voz.
+> Escrito em 03/12 e enviado para compilar (nada testado no aparelho ainda): 1, 3 (conversa e
+> imagem; voz segue só no Gemini Live), 4 (já existia), 5, 6, 7 (clipe próprio ainda não).
+> Regra nova de 03/12: a única trava é "Usar somente gratuitos" no cadastro do provedor; no uso,
+> nenhuma. Falta: 2 (cadastrar as chaves no aparelho).
 1. **Provedores nos Ajustes da Gabi**, com o estilo, a organização e as cores da Gabi: um
    quadro com os que estão em uso e o botão "Adicionar / ver mais", que abre a lista completa
    de provedores do Tama **redesenhada no mesmo estilo** (nada parecido com a lista atual).

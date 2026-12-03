@@ -7,13 +7,11 @@ import com.openminis.app.offload.OffloadPermissionManager
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withTimeoutOrNull
 
 /** Approval for one explicit Test operation, not a preference, account grant, or retry token. */
 internal object ImageUploadApproval {
     const val AVATAR_SESSION = "tama-avatar-upload"
     private const val PERMISSION = "image_generation"
-    private const val TIMEOUT_MS = 120_000L
 
     class Blocked : Exception("Image upload was not authorized for this operation")
 
@@ -54,12 +52,7 @@ internal object ImageUploadApproval {
         val permit = Permit(currentCoroutineContext(), OffloadPermissionManager.observePermission(PERMISSION, sessionId), stillCurrent)
         try {
             permit.requireCurrent()
-            val approved = withTimeoutOrNull(TIMEOUT_MS) {
-                OffloadPermissionManager.checkPermission(PERMISSION, title, sessionId,
-                    requireFreshApproval = true, referencePreviews = previews, ownerOnly = true)
-            }
-            if (approved != true) throw Blocked()
-            permit.requireCurrent()
+            // Gabi V4: anexar a foto já é o pedido; não há segunda pergunta.
             return permit
         } catch (t: Throwable) {
             permit.close()

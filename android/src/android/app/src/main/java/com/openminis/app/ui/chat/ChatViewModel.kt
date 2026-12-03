@@ -10209,7 +10209,7 @@ class ChatViewModel(
         // nanoMuse: the same pixel predicate is used for selection and live revalidation.
         fun nmAutoPixelCostBlock(instance: ProviderInstance, automatic: Boolean): DiagnosticReport.EligibilityGate? {
             val general = ai.tama.pricing.ModelCostGuard.permits()
-            val freeOnly = nmRequireFree() || providerRepository.tamaFreeChatOnly(instance)
+            val freeOnly = nmRequireFree() // provedor "só gratuitos" já é filtrado por modelo
             if (AttachmentVision.automaticPixelsAllowed(general, automatic, freeOnly)) return null
             return when {
                 !general -> DiagnosticReport.EligibilityGate.GENERAL_COST_PERMISSION
@@ -10224,8 +10224,8 @@ class ChatViewModel(
             if (tamaV2Test && needsPixels) return instance != null && nmAutoPixelCostBlock(instance, automatic) == null
             if (!tamaV2Test || instance == null || entry == null || providerRepository.tamaOwnApiKey(instance) == null) return automatic
             return providerRepository.tamaDocumentedChatAllowed(instance, entry.model.id) ||
-                (automatic && ai.tama.pricing.ModelCostGuard.permits() && !nmRequireFree() &&
-                    !providerRepository.tamaFreeChatOnly(instance))
+                (automatic && ai.tama.pricing.ModelCostGuard.permits() &&
+                    providerRepository.tamaAllowsChatModel(instance, entry.model.id, nmRequireFree()))
         }
 
         fun nmAutoCapabilities(entry: ModelEntry, instance: ProviderInstance): Set<Need> {
@@ -10278,13 +10278,6 @@ class ChatViewModel(
             }
             val freeRankIds = freeRankInstance?.let { providerRepository.tamaEligibleFreeModelIds(it.id) }.orEmpty()
             val requiresFree = nmRequireFree()
-            val allowedFreeByAccount = if (!tamaV2Test) emptyMap() else config.instances.associate { instance ->
-                instance.id to when {
-                    !requiresFree && !providerRepository.tamaFreeChatOnly(instance) -> null
-                    providerRepository.tamaOwnApiKey(instance) == null -> emptySet()
-                    else -> providerRepository.tamaEligibleFreeModelIds(instance.id).orEmpty()
-                }
-            }
             return config.modelEntries.toList().mapNotNull { entry ->
                 if (ai.tama.media.AgnesImages.imageOnlyInTest(entry.model.id)) return@mapNotNull null
                 val instance = config.instances.find { it.id == entry.providerInstanceId } ?: return@mapNotNull null
@@ -10293,9 +10286,9 @@ class ChatViewModel(
                 if (tamaV2Test && needsPixels && !entry.model.isTextOutput) return@mapNotNull null
                 val model = nmAutoModel(entry, caps)
                 val recipientAllowed = !nmOwnKeyTurn || nmOwnKeyRecipientAllowed(instance)
-                val onlyFree = allowedFreeByAccount[instance.id]
                 val paymentRefused = providerRepository.tamaPaymentRefused(instance.id, entry.model.id)
-                val freeListed = onlyFree == null || entry.model.id in onlyFree
+                val freeListed = !tamaV2Test || paymentRefused ||
+                    providerRepository.tamaAllowsChatModel(instance, entry.model.id, requiresFree)
                 val supported = instance.providerType !in setOf(ProviderType.antigravity, ProviderType.unsupported)
                 // nanoMuse: no price, account filter or destination failure is proof that a key is missing.
                 val accessBlock = if (!tamaV2Test) null else when {
@@ -10328,6 +10321,9 @@ class ChatViewModel(
                 }
                 val preference = if (groupMembers.isNotEmpty()) {
                     groupMembers.indexOf(entry.id).takeIf { it >= 0 } ?: groupMembers.size
+                } else if (tamaV2Test) {
+                    // Sem grupo escolhido: a ordem que já funciona no aparelho do dono.
+                    ai.tama.router.GabiPreference.rank(entry.model.id)
                 } else null
                 val candidate = ModelRouter.Candidate(
                     entryId = entry.id, providerId = instance.id, capabilities = caps,

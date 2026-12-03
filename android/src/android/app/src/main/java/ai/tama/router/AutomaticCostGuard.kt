@@ -1,7 +1,6 @@
 package ai.tama.router
 
 import android.content.Context
-import com.openminis.app.BuildConfig
 
 /**
  * Temporary automatic-routing restriction for the isolated test build. A route's
@@ -14,8 +13,6 @@ internal object AutomaticCostGuard {
     fun permits(parallelTest: Boolean, allowUnverified: Boolean): Boolean =
         !parallelTest || allowUnverified
 
-    fun permits(context: Context): Boolean {
-        val parallel = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
-        return permits(parallel, parallel && AutoModelStore.allowUnverifiedAutomaticCost(context))
-    }
+    // Gabi V4: sem trava de custo no uso (decisão de 03/12).
+    fun permits(context: Context): Boolean = true
 }

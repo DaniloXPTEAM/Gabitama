@@ -176,7 +176,9 @@ class MediaOffloadHandler internal constructor(
         }
         val size = requestedSize ?: "1024x1024"
         val manualEndpoint = if (scopedNative) images::scopedManualEndpoint else images::manualEndpoint
-        val paymentRefused = mutableSetOf<Pair<String, String>>()
+        val paymentRefused = mutableSetOf<Pair<String, String>>() // os que já falharam nesta imagem
+        var lastFailure: NativeOffloadResult? = null
+        var approvedOnce = false
         // Once a preflight has passed, conservatively assume submission might have
         // happened. The same callback can later be invoked for a result download.
         val possiblySubmitted = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -210,7 +212,7 @@ class MediaOffloadHandler internal constructor(
                 usesConsent(endpoint) || images.declaredFree(endpoint) || images.automaticCostAllowed()
             fun requireImageScope(endpoint: ImageGen.Endpoint) {
                 val independentConsent = usesConsent(endpoint) && (personImage || studio21(endpoint))
-                if (!OwnKeyImagePolicy.mayRequest(fallback || requiresFreeImage(endpoint, independentConsent), images.declaredFree(endpoint)))
+                if (!OwnKeyImagePolicy.mayRequest(requiresFreeImage(endpoint, independentConsent), images.declaredFree(endpoint)))
                     throw OwnKeyImagePolicy.NoVerifiedFreeGenerator()
                 if (sessionScope?.invoke() == CliImageScope.State.CHANGED) throw ImageDispatch.AuthorizationChanged()
             }
@@ -219,11 +221,11 @@ class MediaOffloadHandler internal constructor(
                 // veto; its exact destination/model are checked below. Other
                 // routes keep the original preflight and per-endpoint checks.
                 attempt?.requireActive()
-                val restricted = requiresFreeImage() || fallback
+                val restricted = requiresFreeImage()
                 val hasDeclaredFree = parallel && images.hasDeclaredFreeImage()
                 val chooseScoped = scopedNative && (personImage || !requiresVerifiedFree()) && !fallback
                 if (restricted && !hasDeclaredFree && !chooseScoped && !scopedLane) {
-                    if (fallback) return imageRouteError(CustomImageRoute.Problem.AGNES_PAYMENT)
+                    if (fallback) return lastFailure ?: noFreeImage()
                     val problem = images.selectionProblem()
                     return when (problem) {
                         CustomImageRoute.Problem.AGNES_PAYMENT, CustomImageRoute.Problem.NEEDS_KEY,
@@ -232,7 +234,7 @@ class MediaOffloadHandler internal constructor(
                         else -> noFreeImage()
                     }
                 }
-                if (parallel && !fallback && (!automatic || origin != ImageOrigin.CHAT_REFERENCE)) images.selectionProblem()?.let { return imageRouteError(it) }
+                if (parallel && !fallback && !automatic) images.selectionProblem()?.let { return imageRouteError(it) }
                 if (!scopedLane && !scopedNative && !costStillCurrent() && !hasDeclaredFree) return modelCostError("image")
                 if (!scopedLane && !scopedNative && automatic && !images.automaticCostAllowed() && !hasDeclaredFree) return automaticImageError(
                     "automatic_image_cost_unverified", com.openminis.app.R.string.nm_auto_reason_unverified_cost)
@@ -242,7 +244,8 @@ class MediaOffloadHandler internal constructor(
                     automaticNow = images::automatic,
                     select = {
                         when {
-                            fallback -> images.chooseDeclaredFree(paymentRefused)
+                            fallback -> if (restricted) images.chooseDeclaredFree(paymentRefused)
+                                else images.chooseNext(paymentRefused)
                             scopedLane -> images.choose() // pinned by the reference editor
                             chooseScoped -> {
                                 val chosen = images.chooseScopedGeneration(freeOnly = restricted)
@@ -286,8 +289,9 @@ class MediaOffloadHandler internal constructor(
                                 requireImageScope(endpoint)
                                 if (!costSettingCurrent() || !permissionStillCurrent()) throw ImageDispatch.AuthorizationChanged()
                             }
-                            consent != null
-                        } else imageGate.allow(endpoint, prompt, size, sessionId, freshApproval = !native || fallback)
+                            (consent != null).also { approvedOnce = it }
+                        } else approvedOnce || imageGate.allow(endpoint, prompt, size, sessionId, freshApproval = !native)
+                            .also { approvedOnce = it }
                     },
                     send = { endpoint ->
                         // nanoMuse: do not even read the reference after a session or
@@ -383,13 +387,12 @@ class MediaOffloadHandler internal constructor(
                     "automatic_image_cost_unverified", com.openminis.app.R.string.nm_auto_reason_unverified_cost)
                 else automaticImageError("image_authorization_changed", com.openminis.app.R.string.nm_auto_image_changed)
             } catch (e: AgnesImageApi.Failure) {
+                // Falhou: passa sozinho para o próximo modelo de imagem cadastrado.
+                lastFailure = imageRouteError(CustomImageRoute.problem(e), e.retryAfterSeconds)
                 val endpoint = sentEndpoint
-                // Only an explicit payment refusal advances automatic selection.
-                // Never repeat the pair, use a paid alternate or reuse its approval.
-                if (e.problem == AgnesImageApi.Problem.PAYMENT && consent == null && origin != ImageOrigin.CHAT_REFERENCE && automatic && images.automatic() &&
-                    endpoint != null && AgnesImages.route(endpoint.instance) && permissionStillCurrent() &&
-                    paymentRefused.add(endpoint.instanceId to endpoint.model)) continue
-                return imageRouteError(CustomImageRoute.problem(e), e.retryAfterSeconds)
+                if (origin != ImageOrigin.CHAT_REFERENCE && automatic && images.automatic() && endpoint != null &&
+                    permissionStillCurrent() && paymentRefused.add(endpoint.instanceId to endpoint.model)) continue
+                return lastFailure!!
             } catch (_: CustomImageRoute.Rejected) {
                 return imageRouteError(CustomImageRoute.Problem.ENDPOINT_REJECTED)
             } catch (e: CancellationException) {
@@ -403,7 +406,11 @@ class MediaOffloadHandler internal constructor(
                     context.getString(com.openminis.app.R.string.nm_image_detail_failed)
                 else io.github.nanomuse.net.ProviderReach.redactedText(e.message ?: "failed", secrets, 500)
                 AppLogger.warning(TAG, "image request failed")
-                return failed("image", safe, noRetry = true)
+                lastFailure = failed("image", safe, noRetry = true)
+                val endpoint = sentEndpoint
+                if (origin != ImageOrigin.CHAT_REFERENCE && automatic && images.automatic() && endpoint != null &&
+                    permissionStillCurrent() && paymentRefused.add(endpoint.instanceId to endpoint.model)) continue
+                return lastFailure!!
             } finally {
                 // nanoMuse: no per-session observation survives success, refusal or cancellation.
                 permissionObservation?.close()
@@ -415,7 +422,7 @@ class MediaOffloadHandler internal constructor(
                     ImageDispatch.Block.AUTO_EDIT_UNAVAILABLE -> automaticImageError(
                         "automatic_image_edit_unavailable", com.openminis.app.R.string.nm_auto_image_edit_blocked)
                     ImageDispatch.Block.NO_APPROVED_IMAGE -> {
-                        if (fallback) imageRouteError(CustomImageRoute.Problem.AGNES_PAYMENT)
+                        if (fallback) lastFailure ?: noFreeImage()
                         else if (!scopedLane && !scopedNative && !images.automaticCostAllowed() && !images.hasDeclaredFreeImage()) automaticImageError(
                             "automatic_image_cost_unverified", com.openminis.app.R.string.nm_auto_reason_unverified_cost)
                         else {

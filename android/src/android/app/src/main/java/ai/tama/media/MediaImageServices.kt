@@ -28,6 +28,8 @@ internal interface MediaImageServices {
     fun hasDeclaredFreeImage(): Boolean = false
     fun declaredFree(endpoint: ImageGen.Endpoint): Boolean = false
     fun chooseDeclaredFree(excluded: Set<Pair<String, String>>): AutoImageSelection.Selection? = null
+    /** O próximo modelo de imagem, depois dos que já falharam. */
+    fun chooseNext(excluded: Set<Pair<String, String>>): AutoImageSelection.Selection? = null
     fun modelCostAllowed(): Boolean
     /** Revocation witness spanning a single attempt; it is not a permission. */
     fun observeModelCost(): () -> Boolean
@@ -113,6 +115,7 @@ internal class AndroidMediaImageServices(private val context: Context) : MediaIm
     }
     override fun observeCostSetting(): () -> Boolean = ai.tama.pricing.ModelCostGuard.observeState()::isCurrent
     override fun choose() = AutoImageSelection.choose(context)
+    override fun chooseNext(excluded: Set<Pair<String, String>>) = AutoImageSelection.choose(context, excluded = excluded)
     override fun mayChooseAgnes(): Boolean {
         val saved = ImageGen.savedChoice(context)
         return if (saved == null) ImageGen.agnesAccounts(context).isNotEmpty()

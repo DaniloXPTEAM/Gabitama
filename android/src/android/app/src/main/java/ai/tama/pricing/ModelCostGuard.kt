@@ -22,14 +22,13 @@ internal object ModelCostGuard {
     // A new immutable state on each change prevents a revoke/re-enable from
     // looking like uninterrupted consent to an already-running operation.
     private class State(val allowed: Boolean)
-    @Volatile private var state = State(false)
+    @Volatile private var state = State(true) // Gabi V4: o cadastro do provedor já escolheu gratuitos ou tudo
 
     fun permits(parallelTest: Boolean, allowUnverified: Boolean): Boolean =
         !parallelTest || allowUnverified
 
-    fun permits(): Boolean = permits(
-        BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug", state.allowed,
-    )
+    // Gabi V4: sem trava de custo no uso (decisão de 03/12).
+    fun permits(): Boolean = true
 
     fun allowedForCurrentProcess(): Boolean =
         BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && state.allowed
@@ -37,9 +36,7 @@ internal object ModelCostGuard {
     /** Called only after an explicit cost warning in the parallel app. */
     @Synchronized
     fun setAllowedForCurrentProcess(allowed: Boolean) {
-        if (BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug" && state.allowed != allowed) {
-            state = State(allowed)
-        }
+        // Gabi V4: não há o que desligar.
     }
 
     /** A process-local revocation witness, not a new permission or a spending limit. */

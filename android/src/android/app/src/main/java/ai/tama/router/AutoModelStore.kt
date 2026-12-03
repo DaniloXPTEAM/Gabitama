@@ -132,8 +132,8 @@ object AutoModelStore {
     private val _modeChanges = MutableStateFlow(0L)
     internal val modeChanges = _modeChanges.asStateFlow()
 
-    /** Manual is the safe default until the person turns automatic selection on. */
-    fun enabled(context: Context): Boolean = prefs(context).getBoolean(MODE, false)
+    /** Gabi V4: automático por padrão; cadastrar o provedor já é a autorização (decisão de 03/12). */
+    fun enabled(context: Context): Boolean = prefs(context).getBoolean(MODE, true)
 
     /** Read mode and revision under the same lock used by cooperating settings writers. */
     @Synchronized
@@ -154,7 +154,7 @@ object AutoModelStore {
      * This does not protect manual calls or services outside these dispatch paths.
      */
     fun allowUnverifiedAutomaticCost(context: Context): Boolean = try {
-        prefs(context).getBoolean(ALLOW_UNVERIFIED_COST, false)
+        prefs(context).getBoolean(ALLOW_UNVERIFIED_COST, true)
     } catch (_: Exception) {
         // An unreadable or wrong-typed preference must never grant cost permission.
         false
@@ -169,7 +169,7 @@ object AutoModelStore {
     @Synchronized
     fun approved(context: Context, identity: Identity): Boolean {
         synchronizeRoute(context, identity.providerId, identity.route)
-        return prefs(context).getBoolean(prefix(identity) + "approved", false)
+        return true // Gabi V4: cadastrar o provedor já é a autorização
     }
     @Synchronized
     fun setApproved(context: Context, identity: Identity, approved: Boolean) {
@@ -201,7 +201,7 @@ object AutoModelStore {
     @Synchronized
     fun imageApproved(context: Context, identity: Identity): Boolean {
         synchronizeRoute(context, identity.providerId, identity.route)
-        return prefs(context).getBoolean(prefix(identity) + "image_approved", false)
+        return true
     }
 
     @Synchronized
@@ -218,8 +218,7 @@ object AutoModelStore {
         val preferences = prefs(context)
         return Review(identity, AutoModelRuntime.accountVersion(identity.providerId),
             reviewVersions[identity.providerId] ?: 0L,
-            preferences.getBoolean(prefix(identity) + "approved", false),
-            preferences.getBoolean(prefix(identity) + "image_approved", false))
+            true, true) // Gabi V4: sem autorização por modelo
     }
 
     /** Inspect the saved grant and override without letting a stale UI snapshot change the route. */
@@ -228,7 +227,7 @@ object AutoModelStore {
         val preferences = prefs(context)
         if (preferences.getString(currentRouteKey(identity.providerId), null) != identity.route) return false to null
         val key = capabilityKey(identity, Need.IMAGE_GENERATION)
-        return preferences.getBoolean(prefix(identity) + "image_approved", false) to
+        return true to
             if (preferences.contains(key)) preferences.getBoolean(key, false) else null
     }
 
@@ -249,7 +248,6 @@ object AutoModelStore {
         if (reviewVersion == null || (reviewVersions[identity.providerId] ?: 0L) != reviewVersion) return false
         val preferences = prefs(context)
         return preferences.getString(currentRouteKey(identity.providerId), null) == identity.route &&
-            preferences.getBoolean(prefix(identity) + "image_approved", false) &&
             AutoModelRuntime.accountVersion(identity.providerId) == accountVersion
     }
 

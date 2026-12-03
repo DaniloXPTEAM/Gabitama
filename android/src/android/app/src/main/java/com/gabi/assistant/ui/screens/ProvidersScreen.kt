@@ -28,6 +28,9 @@ import com.openminis.app.data.repository.ProviderRepository
 import io.github.nanomuse.cloud.OwnKeyPresets
 import io.github.nanomuse.cloud.ProviderCatalogue
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /*
  * Provedores da Gabi: a pessoa só escolhe o provedor e cola a chave. O cadastro, o cofre da
@@ -50,7 +53,7 @@ private fun modelosPreProntos(context: android.content.Context): List<VoiceProvi
         .sortedBy { t -> PRINCIPAIS.indexOf(t.id).let { if (it < 0) PRINCIPAIS.size else it } }
 }
 
-private fun cadastrar(repo: ProviderRepository, t: VoiceProviderTemplate, chave: String): Boolean = runCatching {
+private fun cadastrar(repo: ProviderRepository, t: VoiceProviderTemplate, chave: String): ProviderInstance? = runCatching {
     val instancia = ProviderInstance(
         id = UUID.randomUUID().toString(),
         label = t.name,
@@ -59,10 +62,30 @@ private fun cadastrar(repo: ProviderRepository, t: VoiceProviderTemplate, chave:
         customBaseURL = ai.tama.providers.ProviderEndpoints.storageBase(t.providerType, t.baseURL.trim(), t.appendV1),
         appendV1Suffix = t.appendV1,
     )
-    if (!repo.addApiKeyInstanceChecked(instancia, chave.trim())) return false
-    repo.refreshModelsInBackground(instancia)
-    true
-}.getOrDefault(false)
+    instancia.takeIf { repo.addApiKeyInstanceChecked(it, chave.trim()) }
+}.getOrNull()
+
+/** Teste da chave, o mesmo do TAMA V2: só leitura, não gasta nada. */
+private suspend fun testarChave(t: VoiceProviderTemplate, chave: String): String {
+    val destino = ai.tama.providers.ProviderEndpoints.factoryBase(
+        t.providerType,
+        ai.tama.providers.ProviderEndpoints.storageBase(t.providerType, t.baseURL.trim(), t.appendV1),
+        t.appendV1,
+    )
+    val plano = ai.tama.providers.KeyProbePlan.create(t.providerType, destino)
+        ?: return "Este provedor não tem teste de chave. Salve e experimente."
+    if (!ai.tama.providers.KeyProbePlan.validKey(chave) || !ai.tama.providers.KeyDestinationGuard.permits(chave, destino)) {
+        return "Essa chave não parece ser deste provedor."
+    }
+    return when (runCatching { ai.tama.providers.KeyProbe.check(plano, chave).outcome }.getOrNull()) {
+        ai.tama.providers.KeyProbePlan.Outcome.ACCEPTED -> "Chave aceita."
+        ai.tama.providers.KeyProbePlan.Outcome.REJECTED -> "Chave recusada."
+        ai.tama.providers.KeyProbePlan.Outcome.ZERO_SPEND -> "Chave aceita, com limite de gasto zero: só gratuitos."
+        ai.tama.providers.KeyProbePlan.Outcome.NO_CREDIT -> "Chave aceita, sem crédito: modelos pagos vão cobrar ou falhar."
+        ai.tama.providers.KeyProbePlan.Outcome.DENIED -> "O provedor negou o acesso desta chave."
+        else -> "Não consegui testar agora."
+    }
+}
 
 /** Quadro curto para os Ajustes: o que está em uso e um botão para ver mais. */
 @Composable
@@ -105,6 +128,19 @@ fun ProvidersScreen(navController: NavController) {
     var remover by remember { mutableStateOf<ProviderInstance?>(null) }
     var trocarChave by remember { mutableStateOf<ProviderInstance?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
+    var modelosDe by remember { mutableStateOf<ProviderInstance?>(null) }
+    var buscando by remember { mutableStateOf(false) }
+    val escopo = rememberCoroutineScope()
+
+    fun abrirModelos(p: ProviderInstance) {
+        val r = repo ?: return
+        modelosDe = p
+        buscando = true
+        escopo.launch {
+            runCatching { r.refreshModelsInBackground(p).join() }
+            buscando = false
+        }
+    }
 
     Scaffold(bottomBar = { JavisBottomBar(navController) }, containerColor = DarkBg) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
@@ -176,11 +212,13 @@ fun ProvidersScreen(navController: NavController) {
 
     escolhido?.let { t ->
         var chave by remember(t.id) { mutableStateOf("") }
+        var resultado by remember(t.id) { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { escolhido = null },
             containerColor = SurfaceDark,
             title = { Text(t.name, color = CyanAccent) },
             text = {
+                Column {
                 OutlinedTextField(
                     value = chave,
                     onValueChange = { chave = it },
@@ -194,12 +232,19 @@ fun ProvidersScreen(navController: NavController) {
                         focusedLabelColor = CyanAccent, unfocusedLabelColor = TextSecondary, cursorColor = CyanAccent
                     )
                 )
+                TextButton(enabled = chave.isNotBlank(), onClick = {
+                    resultado = "Testando…"
+                    escopo.launch { resultado = testarChave(t, chave.trim()) }
+                }) { Text("Testar chave", color = CyanAccent) }
+                resultado?.let { Text(it, color = TextSecondary, style = MaterialTheme.typography.bodySmall) }
+                }
             },
             confirmButton = {
                 TextButton(enabled = chave.isNotBlank() && repo != null, onClick = {
-                    val ok = repo != null && cadastrar(repo, t, chave)
-                    aviso = if (ok) "${t.name} adicionado. Buscando os modelos…" else "Não consegui salvar ${t.name}. Confira a chave."
+                    val novo = repo?.let { cadastrar(it, t, chave) }
+                    aviso = if (novo != null) "${t.name} adicionado." else "Não consegui salvar ${t.name}. Confira a chave."
                     escolhido = null
+                    novo?.let(::abrirModelos)
                 }) { Text("Salvar", color = CyanAccent) }
             },
             dismissButton = { TextButton(onClick = { escolhido = null }) { Text("Cancelar", color = TextSecondary) } }
@@ -235,7 +280,47 @@ fun ProvidersScreen(navController: NavController) {
                     trocarChave = null
                 }) { Text("Salvar", color = CyanAccent) }
             },
-            dismissButton = { TextButton(onClick = { trocarChave = null }) { Text("Cancelar", color = TextSecondary) } }
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { trocarChave = null; abrirModelos(p) }) { Text("Ver modelos", color = CyanAccent) }
+                    TextButton(onClick = { trocarChave = null }) { Text("Cancelar", color = TextSecondary) }
+                }
+            }
+        )
+    }
+
+    modelosDe?.takeIf { repo != null }?.let { p ->
+        val r = repo!!
+        val config by r.config.collectAsState()
+        val visiveis = config.modelEntries.filter { it.providerInstanceId == p.id && !it.isHidden }
+        AlertDialog(
+            onDismissRequest = { modelosDe = null },
+            containerColor = SurfaceDark,
+            title = { Text("Modelos de ${p.label}", color = CyanAccent) },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    if (buscando) {
+                        Text("Buscando os modelos…", color = TextSecondary)
+                    } else {
+                        Text("${visiveis.size} modelos em uso", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                        visiveis.forEach { e ->
+                            Text(e.model.id, color = TextPrimary, style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(vertical = 2.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !buscando, onClick = {
+                    modelosDe = null
+                    escopo.launch {
+                        // A gravação não pode ser na linha da tela.
+                        val sobraram = withContext(Dispatchers.IO) { runCatching { r.gabiUseOnlyFree(p.id) }.getOrDefault(0) }
+                        aviso = "${p.label}: somente gratuitos ($sobraram modelos)."
+                    }
+                }) { Text("Usar somente gratuitos", color = CyanAccent) }
+            },
+            dismissButton = { TextButton(onClick = { modelosDe = null }) { Text("Usar tudo", color = TextSecondary) } }
         )
     }
 

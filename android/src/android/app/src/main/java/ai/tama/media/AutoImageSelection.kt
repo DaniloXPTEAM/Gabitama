@@ -171,30 +171,18 @@ internal object AutoImageSelection {
             (it.instance.id to it.model.model.id) !in excluded
         }
         if (!parallel) return candidates
+        // Editar a partir de uma foto só existe no Agnes.
+        if (referenceEditor) return candidates.filter { AgnesImages.studio21(it.instance, it.model.model.id) }
+        // Agnes primeiro; os outros modelos de imagem cadastrados ficam de reserva.
         val saved = ImageGen.savedChoice(context)
-        if (saved != null) {
-            // The approved editor is separate from a non-Agnes generation slot.
-            // An explicit Agnes pin (even if invalid) must not be replaced.
-            if (referenceEditor && AgnesImages.model(saved.model) == null &&
-                repo.instance(saved.instanceId)?.let(AgnesImages::account) != true) {
-                return candidates.filter { AgnesImages.studio21(it.instance, it.model.model.id) }
-            }
-            // Only a payment refusal of this exact pick can open a second,
-            // already approved Agnes image on the same account. Never a paid sibling.
-            val afterPayment = freeOnly && (saved.instanceId to saved.model) in excluded &&
-                repo.tamaPaymentRefused(saved.instanceId, saved.model)
-            return candidates.filter {
-                it.instance.id == saved.instanceId &&
-                    (if (afterPayment) AgnesImages.route(it.instance) else it.model.model.id == saved.model)
+        return candidates.sortedBy {
+            when {
+                it.instance.id == saved?.instanceId && it.model.model.id == saved.model -> 0
+                AgnesImages.studio21(it.instance, it.model.model.id) -> 1
+                AgnesImages.account(it.instance) -> 2
+                else -> 3
             }
         }
-        if (referenceEditor || allowAgnesConsent && ImageGen.agnesAccounts(context).isNotEmpty()) {
-            // Without an explicit historical 2.0 choice, keep the Studio ID even
-            // when it is unavailable; do not silently use another model.
-            return candidates.filter { AgnesImages.studio21(it.instance, it.model.model.id) }
-        }
-        return if (ImageGen.agnesAccounts(context).isNotEmpty()) candidates.filter { AgnesImages.account(it.instance) }
-            else candidates
     }
 
     /** Does not make a network call or retain credentials. */

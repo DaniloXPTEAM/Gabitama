@@ -608,7 +608,7 @@ fun ChatScreen(
     // nanoMuse: Muse's header carries only the name; the model rows under it are a
     // Setting (Appearance → Home), off by default on the main chat of the home shell.
     val nmHeaderModelShown by io.github.nanomuse.ui.chat.rememberHeaderModelShown()
-    val nmHideModelRows = nmHome != null && nmHome.isMainChat && !nmHeaderModelShown
+    val nmHideModelRows = true // Gabi V4: sem provedor na conversa; "Modelo" e "esforço" ficam no menu
     val nmAvatarSize by io.github.nanomuse.ui.avatar.rememberAvatarSize() // nanoMuse: Settings → Appearance → Avatar size
     // nanoMuse: only the chat canvas and its fades follow the local background choice.
     val nmChatBackground = io.github.nanomuse.ui.chat.rememberChatBackgroundColor()
@@ -3050,6 +3050,16 @@ fun ChatScreen(
                                         Icon(Icons.Outlined.Tune, contentDescription = null)
                                     },
                                 )
+                                if (viewModel.availableThinkingLevels.isNotEmpty()) {
+                                    DropdownMenuItem(
+                                        text = { Text("Nível de esforço") },
+                                        onClick = {
+                                            showChatMenu = false
+                                            showThinkingLevelSheet = true
+                                        },
+                                        leadingIcon = { Icon(Icons.Default.Bolt, contentDescription = null) },
+                                    )
+                                }
                             }
                             MinisMenuDivider()
                             // Clear Chat (iOS parity, red)

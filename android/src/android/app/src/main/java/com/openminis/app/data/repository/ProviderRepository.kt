@@ -2570,12 +2570,28 @@ class ProviderRepository(private val context: Context) {
         }
     }
 
-    internal fun tamaFreeChatOnly(instance: ProviderInstance): Boolean =
-        ai.tama.pricing.FreeModelList.restricted(
-            hasOwnKey = tamaOwnApiKey(instance) != null,
-            requested = instance.tamaImportFreeOnly,
-            zeroSpendLimit = tamaZeroSpendLimit(instance),
-        )
+    // Gabi V4: nenhuma trava no uso (decisão de 03/12). "Somente gratuitos" é escolhido no
+    // cadastro do provedor e só oculta os modelos pagos: veja gabiUseOnlyFree.
+    internal fun tamaFreeChatOnly(instance: ProviderInstance): Boolean = false
+
+    /** Gratuito: na OpenRouter, o que a lista dela diz que é; nos outros, o que não se sabe que cobra. */
+    internal fun gabiIsFree(instance: ProviderInstance, modelId: String): Boolean {
+        val status = tamaProviderModelStatus(instance, modelId)
+        return if (instance.providerType == ProviderType.openRouter)
+            status == DocumentedFreeChat.Status.FREE || modelId.endsWith(":free")
+        else status != DocumentedFreeChat.Status.PAID && status != DocumentedFreeChat.Status.PAYMENT_REQUIRED
+    }
+
+    /** "Usar somente gratuitos": oculta os modelos pagos deste provedor. Devolve quantos sobraram. */
+    fun gabiUseOnlyFree(instanceId: String): Int {
+        val live = instance(instanceId) ?: return 0
+        // Guarda a escolha, para uma atualização da lista não trazer modelos pagos de volta.
+        if (tamaHasFreeCatalogue(live)) setTamaImportFreeOnly(instanceId, true)
+        val current = instance(instanceId) ?: return 0
+        val paid = entriesFor(instanceId).filter { !it.isHidden && !gabiIsFree(current, it.model.id) }
+        paid.forEach { updateEntry(it.copy(isHidden = true)) }
+        return entriesFor(instanceId).count { !it.isHidden }
+    }
 
     /** This check excludes unknown/paid routes. It cannot grant either cost permission. */
     internal fun tamaAllowsChatModel(instance: ProviderInstance, modelId: String, requireFree: Boolean = false): Boolean {
@@ -2879,9 +2895,7 @@ class ProviderRepository(private val context: Context) {
             val currentIds = nmEligibleFreeIds(instance, System.currentTimeMillis()).orEmpty()
             // An unconfirmed row is not an approved or selectable free route.
             val catalogueModels = if (AgnesImages.account(instance)) models + AgnesImages.models.map { it.metadata() } else models
-            val visible = ai.tama.pricing.FreeModelList.filterForDisplay(catalogueModels.distinctBy { it.id }, true) {
-                tamaProviderModelStatus(instance, it.id)
-            }
+            val visible = catalogueModels.distinctBy { it.id }.filter { gabiIsFree(instance, it.id) }
             val config = workingCopy()
             val additions = FreeModelImport.additions(instance.id, config.modelEntries, visible)
             config.modelEntries.addAll(additions)

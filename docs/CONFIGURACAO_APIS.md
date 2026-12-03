@@ -3,15 +3,18 @@
 Registrado em 02/12/2026. Fonte: o Tama V2 Test instalado no aparelho do dono (teste.8-poco),
 onde a criação de imagem funciona, e o código desta base. Sem chaves aqui.
 
-## Regra do dono
-1. A única coisa que a pessoa configura são **os provedores**: escolhe numa lista e põe a chave.
-2. **O app decide sozinho** qual provedor, chave e modelo usar para cada pedido da conversa
-   (texto, ferramentas, ler imagem, criar imagem, voz), e passa ao próximo se falhar.
-3. Nada de telas pedindo "modelo que enxerga", "modelo de imagem" etc.
-4. Não repetir no app da Gabi as muitas formas de configurar que o Tama tem.
-5. Tudo gratuito. A chave do Agnes cadastrada não cobra (só limita imagens por minuto).
-6. Nada é acrescentado ao app sem o dono pedir. A criação de imagem fica no computador
-   (TAMA V2); não entra na conversa nem na voz da Gabi (decisão de 03/12).
+## Regra do dono (atualizada em 03/12; substitui o que havia antes)
+1. A única coisa que a pessoa configura são **os provedores**: escolhe na lista e põe a chave.
+2. **Uma única trava**, no cadastro: aparece a lista de modelos e o botão "Usar somente
+   gratuitos", que oculta os outros. Pago é o que se sabe que cobra; não existe "não confirmado".
+3. No uso não há trava nenhuma: sem autorização por modelo, sem configuração de modelo de
+   imagem/voz/visão, sem aviso de custo, sem provedor na conversa. No máximo escolher o modelo
+   (opcional) e o nível de esforço, pelo menu.
+4. **O app decide sozinho** e passa ao próximo se falhar. Imagem: Agnes primeiro, depois os
+   outros cadastrados; no máximo uma pergunta "usar uma vez".
+5. O padrão de autorização é o da Gabi: confirmar antes de agir no mundo (ligar, mandar
+   mensagem, alarme); o resto é a permissão do próprio Android.
+6. Nada é acrescentado ao app sem o dono pedir. A criação de imagem fica no computador.
 
 ## Como o Tama V2 Test está configurado hoje
 
@@ -58,13 +61,13 @@ Decisões prontas, sem perguntar a um modelo:
 | `router/ModelHealth` | respeita o limite por minuto e a espera de cada provedor |
 | `router/ImageRetryOffer` | depois de uma imagem que falhou, "sim" ou "tenta de novo" (até 5 min) repete o último pedido |
 | `router/ImageConversationQuestion` | responde sozinho sobre a última imagem (ler, editar, custo) |
-| `router/AutomaticCostGuard` | no app de teste, escolha automática exige autorização separada |
+| `router/GabiPreference` | ordem de preferência dos modelos de conversa |
 
-## Como levar para a Gabi V4 (etapa 2)
-1. Copiar `provider.db` e `tama_auto_models.xml` para a área do Tama dentro da Gabi V4.
-2. Cadastrar as chaves dos 5 provedores.
-3. Nos Ajustes da Gabi: uma lista de provedores e o botão "Adicionar provedor". Mais nada.
-4. Ao adicionar um provedor gratuito, já marcar as autorizações de uso automático, para
-   não pedir confirmação a cada imagem. Modelo pago nunca entra sozinho.
-5. Ligar a conversa da Gabi à reserva entre os provedores cadastrados.
-6. Testar no aparelho: imagem no computador, "tenta de novo" e troca de provedor.
+## Onde o mini cérebro entra
+- **Computador (TAMA V2):** antes de chamar qualquer modelo, `TurnRouter` define o que o pedido
+  precisa; "gera uma imagem de..." vai direto ao gerador (`ShortcutParser`); "tenta de novo"
+  repete (`ImageRetryOffer`); falhas e limites trocam de provedor (`ModelRouter`, `ModelHealth`).
+  Só funciona com a escolha automática ligada, que agora é o padrão.
+- **Gabi (conversa escrita):** hoje é como na Gabi 2: a IA escolhe a ferramenta e o
+  `CommandParser` (decisões prontas, sem IA) entra quando ela não responde.
+- **Voz:** Gemini Live; não há reserva de voz.

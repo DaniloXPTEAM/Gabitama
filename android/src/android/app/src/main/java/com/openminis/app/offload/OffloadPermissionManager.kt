@@ -96,7 +96,8 @@ object OffloadPermissionManager {
         // NOT_ALLOWED until the user picks otherwise even when the
         // underlying system layer (Shizuku binder / Accessibility service)
         // is already authorized.
-        ToolPermissionInfo("a11y_cli", "android-a11y-cli", PermissionCategory.INTEGRATIONS, PermissionLevel.NOT_ALLOWED),
+        // Gabi V4: como na Gabi, ligar a acessibilidade no Android já é a autorização.
+        ToolPermissionInfo("a11y_cli", "android-a11y-cli", PermissionCategory.INTEGRATIONS, PermissionLevel.BYPASS),
         ToolPermissionInfo("shizuku_cli", "android-shizuku-cli", PermissionCategory.INTEGRATIONS, PermissionLevel.NOT_ALLOWED),
     )
 
