@@ -254,3 +254,15 @@ Gabi fazer a ligação e conversar: "liga para a Luciane e avisa que vou atrasar
 conversa e anota o recado. A ideia é ser pelo WhatsApp. O caminho oficial que apareceu é a Calling API do
 WhatsApp Business: exige número comercial, a pessoa autorizar receber ligação e um servidor; é preciso ler
 os termos da Meta sobre uso de IA antes de planejar.
+
+## 03/12, 20h50 — o que o dono viu no aplicativo (próxima leva; entra na etapa 4)
+
+1. Quarto: o vídeo de apresentação está sem som, e o original tinha. Roupas no quarto, desbloqueadas
+   com o uso: ideia ainda em dúvida (não existe para os mascotes); não fazer sem ele decidir.
+2. Tela do computador ainda parece o Tama: não pode ser igual. Precisa ficar claro que se está no
+   computador da Gabi (nome "Computador da Gabi" no lugar de "Gabi", visual de computador e não de
+   conversa de mensagens). O ícone pequeno da Gabi dali agradou; pensar em usar também no lado da Gabi.
+3. As configurações dentro do computador continuam completas: se são do computador, avisar na tela.
+4. Passam para a Gabi, e saem do computador: metas (criar meta e suas categorias), ideias, feed
+   (escrever, editar) e rotinas.
+5. MCP: ver onde deve ficar (ele acha que só no começo).
