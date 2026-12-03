@@ -71,6 +71,8 @@ fun SettingsScreen(
             // disponível (sem internet, sem chave, fora do ar). Groq e DeepSeek
             // foram removidos (17/11/2026) — o OpenRouter sozinho já dá acesso a
             // muito mais modelos com uma chave só.
+            ProvidersSummarySection(onVerMais = { navController.navigate(Screen.Providers.route) })
+
             SettingsSection("IA de reserva (OpenRouter)") {
                 Text(
                     "Usada só quando a Gabi não consegue falar com o Gemini Live. " +

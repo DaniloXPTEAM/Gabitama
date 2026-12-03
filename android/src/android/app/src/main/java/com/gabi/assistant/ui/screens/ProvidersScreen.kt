@@ -1,0 +1,214 @@
+package com.gabi.assistant.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.gabi.assistant.ui.components.JavisBottomBar
+import com.gabi.assistant.ui.theme.*
+import com.openminis.app.MinisApp
+import com.openminis.app.data.model.ProviderCredential
+import com.openminis.app.data.model.ProviderInstance
+import com.openminis.app.data.model.VoiceProviderTemplate
+import com.openminis.app.data.repository.ProviderRepository
+import io.github.nanomuse.cloud.OwnKeyPresets
+import io.github.nanomuse.cloud.ProviderCatalogue
+import java.util.UUID
+
+/*
+ * Provedores da Gabi: a pessoa só escolhe o provedor e cola a chave. O cadastro, o cofre da
+ * chave e a lista de modelos são os mesmos do TAMA V2 (ProviderRepository); aqui só muda a
+ * aparência. Escolher qual modelo usar em cada pedido não é tarefa de quem usa.
+ */
+
+/** Gratuitos que o dono usa: aparecem primeiro. */
+private val PRINCIPAIS = listOf("agnes", "openrouter", "groq", "gemini", "nvidia")
+
+private fun repositorio(app: android.content.Context): ProviderRepository? =
+    (app.applicationContext as? MinisApp)?.providerRepositoryOrNull
+
+private fun modelosPreProntos(context: android.content.Context): List<VoiceProviderTemplate> {
+    val catalogo = runCatching {
+        ProviderCatalogue.load(context).map { OwnKeyPresets.template(it, mainland = false, chinese = false) }
+    }.getOrDefault(emptyList())
+    val todos = listOf(OwnKeyPresets.agnesPreset()) + catalogo.filter { it.id != OwnKeyPresets.AGNES && it.baseURL.isNotBlank() }
+    return todos.distinctBy { it.id }
+        .sortedBy { t -> PRINCIPAIS.indexOf(t.id).let { if (it < 0) PRINCIPAIS.size else it } }
+}
+
+private fun cadastrar(repo: ProviderRepository, t: VoiceProviderTemplate, chave: String): Boolean = runCatching {
+    val instancia = ProviderInstance(
+        id = UUID.randomUUID().toString(),
+        label = t.name,
+        providerType = t.providerType,
+        credentialType = ProviderCredential.apiKey,
+        customBaseURL = ai.tama.providers.ProviderEndpoints.storageBase(t.providerType, t.baseURL.trim(), t.appendV1),
+        appendV1Suffix = t.appendV1,
+    )
+    if (!repo.addApiKeyInstanceChecked(instancia, chave.trim())) return false
+    repo.refreshModelsInBackground(instancia)
+    true
+}.getOrDefault(false)
+
+/** Quadro curto para os Ajustes: o que está em uso e um botão para ver mais. */
+@Composable
+fun ProvidersSummarySection(onVerMais: () -> Unit) {
+    val repo = repositorio(LocalContext.current)
+    SettingsSection("Provedores de inteligência") {
+        if (repo == null) {
+            Text("O app ainda está iniciando.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+        } else {
+            val config by repo.config.collectAsState()
+            val ativos = config.instances.filter { it.isEnabled }
+            if (ativos.isEmpty()) {
+                Text("Nenhum provedor cadastrado ainda.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+            ativos.forEach { p ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(p.label, color = TextPrimary, modifier = Modifier.weight(1f))
+                    Text("${repo.entriesFor(p.id).size} modelos", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = onVerMais,
+            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = DarkBg),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Adicionar / ver mais", fontWeight = FontWeight.SemiBold) }
+    }
+}
+
+@Composable
+fun ProvidersScreen(navController: NavController) {
+    val context = LocalContext.current
+    val repo = repositorio(context)
+    val disponiveis = remember { modelosPreProntos(context) }
+    var verTodos by remember { mutableStateOf(false) }
+    var escolhido by remember { mutableStateOf<VoiceProviderTemplate?>(null) }
+    var remover by remember { mutableStateOf<ProviderInstance?>(null) }
+    var aviso by remember { mutableStateOf<String?>(null) }
+
+    Scaffold(bottomBar = { JavisBottomBar(navController) }, containerColor = DarkBg) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = TextPrimary)
+                }
+                Text("Provedores", style = MaterialTheme.typography.headlineMedium, color = CyanAccent)
+            }
+            aviso?.let {
+                Text(it, color = CyanAccent, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            if (repo == null) {
+                Text("O app ainda está iniciando. Volte em instantes.", color = TextSecondary, modifier = Modifier.padding(16.dp))
+                return@Column
+            }
+            val config by repo.config.collectAsState()
+
+            SettingsSection("Em uso") {
+                if (config.instances.isEmpty()) {
+                    Text("Nenhum ainda. Escolha um abaixo.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+                config.instances.forEach { p ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(p.label, color = TextPrimary)
+                            Text("${repo.entriesFor(p.id).size} modelos", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                        }
+                        IconButton(onClick = { remover = p }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Remover ${p.label}", tint = TextSecondary)
+                        }
+                    }
+                }
+            }
+
+            SettingsSection("Adicionar") {
+                val lista = if (verTodos) disponiveis else disponiveis.filter { it.id in PRINCIPAIS }
+                lista.forEach { t ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SurfaceMid)
+                            .clickable { aviso = null; escolhido = t }.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(t.name, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                            if (t.id !in PRINCIPAIS) {
+                                Text("Pode cobrar na sua conta", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Icon(Icons.Default.Add, contentDescription = null, tint = CyanAccent)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                TextButton(onClick = { verTodos = !verTodos }) {
+                    Text(if (verTodos) "Ver menos" else "Explorar mais", color = CyanAccent)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+
+    escolhido?.let { t ->
+        var chave by remember(t.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { escolhido = null },
+            containerColor = SurfaceDark,
+            title = { Text(t.name, color = CyanAccent) },
+            text = {
+                OutlinedTextField(
+                    value = chave,
+                    onValueChange = { chave = it },
+                    label = { Text("Chave deste provedor") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = CyanAccent, unfocusedBorderColor = TextSecondary.copy(0.4f),
+                        focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
+                        focusedLabelColor = CyanAccent, unfocusedLabelColor = TextSecondary, cursorColor = CyanAccent
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = chave.isNotBlank() && repo != null, onClick = {
+                    val ok = repo != null && cadastrar(repo, t, chave)
+                    aviso = if (ok) "${t.name} adicionado. Buscando os modelos…" else "Não consegui salvar ${t.name}. Confira a chave."
+                    escolhido = null
+                }) { Text("Salvar", color = CyanAccent) }
+            },
+            dismissButton = { TextButton(onClick = { escolhido = null }) { Text("Cancelar", color = TextSecondary) } }
+        )
+    }
+
+    remover?.let { p ->
+        AlertDialog(
+            onDismissRequest = { remover = null },
+            containerColor = SurfaceDark,
+            title = { Text("Remover ${p.label}?", color = CyanAccent) },
+            text = { Text("A chave deste provedor será apagada do aparelho.", color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = { runCatching { repo?.removeInstance(p.id) }; remover = null }) {
+                    Text("Remover", color = ErrorRed)
+                }
+            },
+            dismissButton = { TextButton(onClick = { remover = null }) { Text("Cancelar", color = TextSecondary) } }
+        )
+    }
+}
