@@ -40,7 +40,7 @@ import com.openminis.app.ui.components.openExternalUrl
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val tileBlue = Color(0xFF015CFB)
+    val tileBlue = Color(0xFFB0586A)
     // nanoMuse: the report is previewed locally before the person chooses to copy it.
     var nmDiagnosticOpen by remember { mutableStateOf(false) }
 

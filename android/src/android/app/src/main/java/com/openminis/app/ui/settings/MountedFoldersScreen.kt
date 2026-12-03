@@ -528,7 +528,7 @@ private fun MountRow(
         Icon(
             imageVector = Icons.Outlined.Folder,
             contentDescription = null,
-            tint = Color(0xFF015CFB),
+            tint = Color(0xFFB0586A),
             modifier = Modifier.size(28.dp),
         )
         Spacer(Modifier.width(12.dp))
