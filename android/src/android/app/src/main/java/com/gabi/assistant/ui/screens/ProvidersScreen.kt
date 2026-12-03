@@ -103,6 +103,7 @@ fun ProvidersScreen(navController: NavController) {
     var verTodos by remember { mutableStateOf(false) }
     var escolhido by remember { mutableStateOf<VoiceProviderTemplate?>(null) }
     var remover by remember { mutableStateOf<ProviderInstance?>(null) }
+    var trocarChave by remember { mutableStateOf<ProviderInstance?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
 
     Scaffold(bottomBar = { JavisBottomBar(navController) }, containerColor = DarkBg) { padding ->
@@ -127,10 +128,18 @@ fun ProvidersScreen(navController: NavController) {
                     Text("Nenhum ainda. Escolha um abaixo.", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 }
                 config.instances.forEach { p ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val semChave = repo.loadApiKey(p.id).isNullOrBlank()
+                    Row(
+                        Modifier.fillMaxWidth().clickable { aviso = null; trocarChave = p }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Column(Modifier.weight(1f)) {
                             Text(p.label, color = TextPrimary)
-                            Text("${repo.entriesFor(p.id).size} modelos", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                if (semChave) "Sem chave. Toque para colar." else "${repo.entriesFor(p.id).size} modelos · toque para trocar a chave",
+                                color = if (semChave) CyanAccent else TextSecondary,
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                         IconButton(onClick = { remover = p }) {
                             Icon(Icons.Default.Delete, contentDescription = "Remover ${p.label}", tint = TextSecondary)
@@ -194,6 +203,39 @@ fun ProvidersScreen(navController: NavController) {
                 }) { Text("Salvar", color = CyanAccent) }
             },
             dismissButton = { TextButton(onClick = { escolhido = null }) { Text("Cancelar", color = TextSecondary) } }
+        )
+    }
+
+    trocarChave?.let { p ->
+        var chave by remember(p.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { trocarChave = null },
+            containerColor = SurfaceDark,
+            title = { Text(p.label, color = CyanAccent) },
+            text = {
+                OutlinedTextField(
+                    value = chave,
+                    onValueChange = { chave = it },
+                    label = { Text("Chave deste provedor") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = CyanAccent, unfocusedBorderColor = TextSecondary.copy(0.4f),
+                        focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
+                        focusedLabelColor = CyanAccent, unfocusedLabelColor = TextSecondary, cursorColor = CyanAccent
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = chave.isNotBlank() && repo != null, onClick = {
+                    val ok = runCatching { repo?.saveApiKeyChecked(p.id, chave.trim()) == true }.getOrDefault(false)
+                    if (ok) repo?.refreshModelsInBackground(p)
+                    aviso = if (ok) "Chave de ${p.label} salva." else "Não consegui salvar a chave de ${p.label}."
+                    trocarChave = null
+                }) { Text("Salvar", color = CyanAccent) }
+            },
+            dismissButton = { TextButton(onClick = { trocarChave = null }) { Text("Cancelar", color = TextSecondary) } }
         )
     }
 
