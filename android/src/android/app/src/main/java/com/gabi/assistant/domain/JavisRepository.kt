@@ -202,8 +202,7 @@ class JavisRepository @Inject constructor(
     /** Aviso de algo que terminou em segundo plano: grava tudo na conversa e fala só a primeira frase. */
     private suspend fun announce(text: String, sessionId: String) {
         messageDao.insert(Message(sessionId = sessionId, role = MessageRole.ASSISTANT, content = text))
-        val short = text.substringBefore('
-').take(200)
+        val short = text.substringBefore('\n').take(200)
         // Na conversa ao vivo ela mesma avisa, com a voz dela.
         if (geminiLiveClient.isConnected.value &&
             geminiLiveClient.sendText("[Instrução do app] Avise o usuário em voz, numa frase curta: $short")
