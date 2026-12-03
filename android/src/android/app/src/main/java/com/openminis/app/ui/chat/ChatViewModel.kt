@@ -10233,8 +10233,13 @@ class ChatViewModel(
             val discovered = if (tamaV2Test &&
                 io.github.nanomuse.cloud.NanoMuseCloud.instance(context)?.id != instance.id)
                 providerRepository.tamaModelMetadata(entry, instance)?.chatCapabilities.orEmpty() else emptySet()
+            // Gabi V4: todo modelo de conversa cadastrado pode trabalhar; quem recusar ferramenta
+            // fica marcado na hora e sai sozinho. Sem isto, nenhum da NVIDIA ou da Groq era usado.
+            val assumed = if (tamaV2Test && ai.tama.router.GabiPreference.worksAsAgent(entry.model.id)) {
+                setOf("chat", "tools") + if (entry.model.inputModalities.orEmpty().any { it == "image" }) setOf("vision") else emptySet()
+            } else emptySet()
             val caps = AutoModelStore.capabilities(context, identity,
-                vendor?.models?.get(entry.model.id)?.capabilities.orEmpty() + discovered).toMutableSet()
+                vendor?.models?.get(entry.model.id)?.capabilities.orEmpty() + discovered + assumed).toMutableSet()
             val auth = vendor?.let { io.github.nanomuse.cloud.ProviderCatalogue.authOf(instance, it) }
             val authCaps = auth?.let { vendor?.authCapabilities?.get(it) }
             if (authCaps != null) {

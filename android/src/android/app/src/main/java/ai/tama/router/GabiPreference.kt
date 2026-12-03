@@ -25,8 +25,34 @@ internal object GabiPreference {
 
     fun rank(modelId: String): Int = ORDER.indexOf(modelId).takeIf { it >= 0 } ?: ORDER.size
 
-    /** Posição no computador: no trabalho com ferramentas o 550B vem antes; depois a ordem dos provedores. */
-    fun computerRank(modelId: String, type: com.openminis.app.data.model.ProviderType, base: String, tools: Boolean): Int =
-        if (tools && modelId == "nvidia/nemotron-3-ultra-550b-a55b") 0
-        else 1 + providerRank(type, base) * 100 + rank(modelId)
+    // Trabalho (computador e código): os modelos da NVIDIA que sabem programar vêm primeiro.
+    private val WORK = listOf(
+        "nvidia/nemotron-3-ultra-550b-a55b", "moonshotai/kimi-k3.1-pro",
+        "mistralai/mistral-large-4-1t-a52b", "minimaxai/minimax-m3.1-flash",
+    )
+
+    /** Aparecem na lista de modelos, mas não são de conversa (filtros, detectores, vetores). */
+    fun worksAsAgent(modelId: String): Boolean {
+        val id = modelId.lowercase()
+        return ai.tama.providers.GabiModelTest.testable(id) &&
+            listOf("guard", "safety", "pii", "calibration", "retriever", "detector", "gliner", "live").none { it in id }
+    }
+
+    /**
+     * Posição no computador, escolhida sozinha pelo tipo de pedido. Trabalho com ferramentas: NVIDIA,
+     * Groq, OpenRouter, os demais e só por último o Gemini, que é o de conversar, escrever e falar.
+     * Conversa: a ordem do dono (Gemini, Groq, NVIDIA, OpenRouter).
+     */
+    fun computerRank(modelId: String, type: com.openminis.app.data.model.ProviderType, base: String, tools: Boolean): Int {
+        if (!tools) return providerRank(type, base) * 100 + rank(modelId)
+        val provider = when (providerRank(type, base)) {
+            2 -> 0 // NVIDIA
+            1 -> 1 // Groq
+            3 -> 2 // OpenRouter
+            0 -> 4 // Gemini
+            else -> 3
+        }
+        val work = WORK.indexOf(modelId).takeIf { it >= 0 } ?: (WORK.size + rank(modelId))
+        return provider * 100 + work
+    }
 }

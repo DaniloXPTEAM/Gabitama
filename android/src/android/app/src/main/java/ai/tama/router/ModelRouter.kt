@@ -86,9 +86,10 @@ object ModelRouter {
             if (reason == null) eligible += candidate else rejected += reason
         }
         val sticky = eligible.firstOrNull { it.entryId == currentEntryId }
-        if (sticky != null && (sticky.preference != null || eligible.none {
-                it.verifiedFree == sticky.verifiedFree && it.codePreference > sticky.codePreference
-            })) return Choice.Selected(sticky, rejected)
+        // Gabi V4: o modelo anterior só continua se nenhum outro estiver na frente dele para este pedido.
+        if (sticky != null && (sticky.preference?.let { own -> eligible.none { (it.preference ?: Int.MAX_VALUE) < own } }
+                ?: eligible.none { it.verifiedFree == sticky.verifiedFree && it.codePreference > sticky.codePreference })
+        ) return Choice.Selected(sticky, rejected)
         val hasPreference = eligible.any { it.preference != null }
         val chosen = eligible.withIndex().minWithOrNull(
             compareBy<IndexedValue<Candidate>> { if (hasPreference) it.value.preference ?: Int.MAX_VALUE else 0 }

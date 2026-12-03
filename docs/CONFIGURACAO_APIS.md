@@ -24,6 +24,9 @@ onde a criação de imagem funciona, e o código desta base. Sem chaves aqui.
    mensagem, alarme); o resto é a permissão do próprio Android.
 6. Nada é acrescentado ao app sem o dono pedir. A imagem é pedida **na conversa da Gabi** e
    aparece nela (decisão de 03/12, substitui "só no computador"); o computador é para o pesado.
+   Regra de 03/12: **o computador e o código vão para a NVIDIA**; o Gemini é para conversar,
+   escrever e falar (no trabalho com ferramentas ele fica por último). A escolha é automática,
+   sem configuração por uso.
 7. As ferramentas continuam escolhidas por palavra-chave (não mandar todas sempre).
 8. O modelo de voz da Gabi (`gemini-3.8-live`) é reservado: o computador não o usa.
 9. Computador: `nvidia/nemotron-3-ultra-550b-a55b` primeiro (testado em 03/12 pela API: respondeu
