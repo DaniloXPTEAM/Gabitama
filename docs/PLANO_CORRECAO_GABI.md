@@ -78,3 +78,10 @@ animação do bichinho). A diferença é configuração: lá há 5 provedores ca
 (OpenRouter, Groq, NVIDIA, Google Gemini e "Agnes Imagem" em https://apihub.agnes-ai.com/v1),
 180 modelos e grupos de revezamento. Fazer (etapa 2): levar essa configuração para a V4 e
 cadastrar as chaves (estão com o dono; não ficam no repositório).
+
+### Criação de imagem na Gabi (conferido no Tama V2 Test, 02/12)
+- Caminho: o chat reconhece o pedido, usa a ferramenta `image_generation` e o provedor
+  "Agnes Imagem", modelo `agnes-image-2.1-flash`.
+- O dono informa que essa chave **não cobra**, só limita imagens por minuto: na Gabi, criar
+  direto, sem pedir permissão a cada imagem; no limite, avisar e tentar depois.
+- Obrigatório: a Gabi é uma criança e o app é usado em casa. **Recusar nudez e conteúdo sexual.**
