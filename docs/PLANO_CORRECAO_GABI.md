@@ -57,8 +57,9 @@ hora, e o acesso ao computador (Tama). A versão continua sendo a **Gabi V4**.
       arquivos de sistema (SOUL, USER, GLOBAL, FEED PREFERENCE, HEARTBEAT), rotinas e metas,
       habilidades, conectores, mãos, computadores, agentes de código, variáveis de ambiente
       e uso de tokens. Em português.
-- [ ] Avatar: a Gabi como padrão; os bichos podem existir só como escolha, no mesmo padrão
-      dela, aparecendo na tela principal quando escolhidos. Aceitar clipe próprio. Nada além.
+- [ ] Avatar: a Gabi é a principal (onde hoje seria o dragão). O dragãozinho e os outros já
+      prontos ficam como opção, cada um com o botão "Usar este", que o traz para a tela.
+      Aceitar clipe próprio. Nada além disso por enquanto.
 - [ ] Sem configurar à mão "modelo que enxerga": o app escolhe, entre os provedores ligados,
       um que faça a tarefa e passa ao próximo se falhar (roteamento)
 
@@ -70,3 +71,10 @@ hora, e o acesso ao computador (Tama). A versão continua sendo a **Gabi V4**.
 - [ ] Nome da versão: "Gabi V4" no lugar de "Tama 1.0.9 teste"
 - [ ] Ela escolher e abrir um vídeo do YouTube (hoje só abre a busca)
 - [ ] Verificar o que da última versão do Tama V2 não veio (o dono precisa apontar os itens)
+
+## Achado em 02/12 (noite): por que o Agnes funciona no Tama V2 Test
+O código da Gabi V4 contém tudo o que há no Tama V2 Test instalado (faltam só 8 arquivos de
+animação do bichinho). A diferença é configuração: lá há 5 provedores cadastrados
+(OpenRouter, Groq, NVIDIA, Google Gemini e "Agnes Imagem" em https://apihub.agnes-ai.com/v1),
+180 modelos e grupos de revezamento. Fazer (etapa 2): levar essa configuração para a V4 e
+cadastrar as chaves (estão com o dono; não ficam no repositório).
