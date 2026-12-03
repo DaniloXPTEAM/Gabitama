@@ -2626,7 +2626,10 @@ class ProviderRepository(private val context: Context) {
         }
         // O que o teste não conseguiu ver (sem resposta ou imagem): vale a lista do app,
         // que é atualizada a cada atualização do aplicativo.
-        ids.filter { !results.containsKey(it) }.forEach { id ->
+        // No Gemini, na Groq e na NVIDIA o plano gratuito existe mesmo para modelos com preço na lista:
+        // sem resposta ali (ocupado ou cota do dia) não quer dizer que cobra.
+        val freePlan = live.providerType == ProviderType.gemini || "api.groq.com" in base || "integrate.api.nvidia.com" in base
+        ids.filter { !results.containsKey(it) && !(freePlan && ai.tama.providers.GabiModelTest.testable(it)) }.forEach { id ->
             val status = tamaProviderModelStatus(live, id)
             if (status == DocumentedFreeChat.Status.PAID || status == DocumentedFreeChat.Status.PAYMENT_REQUIRED) {
                 results[id] = ai.tama.providers.GabiModelTest.Result.CHARGES

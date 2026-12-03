@@ -45,3 +45,18 @@ Nuvem e cobrança deles, computador de mesa, iPhone, bloqueio do app por senha o
 ## Falta nosso, que apareceu na análise
 As habilidades existem só no computador: **a conversa da Gabi não as enxerga**, e o dono definiu
 que habilidades são da Gabi.
+
+## Classificação (03/12, depois de conferir o código)
+| Item | Esforço | Essencial? | Situação |
+|---|---|---|---|
+| A1 habilidades inteiras (e na conversa da Gabi) | fácil | sim | FEITO, falta compilar e testar |
+| Não prometer sem fazer; insistir até terminar o site (nosso) | fácil | sim | FEITO, falta compilar e testar |
+| A2 erro que dá para copiar | fácil | não | JÁ EXISTIA (ficha de detalhe do erro) |
+| A3 não puxar a tela ao rolar | fácil | não | JÁ EXISTIA (userScrolledAway) |
+| B3 manter o texto de resposta interrompida | fácil | sim | JÁ EXISTIA no provedor compatível com OpenAI |
+| A2 balões vazios entre passos | fácil | não | não visto nos testes; conferir quando aparecer |
+| C1 navegador só no endereço conferido | médio | sim, antes de dar a outra pessoa | a fazer |
+| B1/B2 tarefas longas e contexto por modelo | médio | sim se o site continuar parando | a investigar |
+| Feed que acompanha compromissos | demorado | não | referência para o Feed |
+| Tela em segundo plano | demorado | não | referência para etapas 4 e 6 |
+

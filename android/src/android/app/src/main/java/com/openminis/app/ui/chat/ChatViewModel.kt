@@ -10066,8 +10066,15 @@ class ChatViewModel(
 
         // nanoMuse: opaque reasoning and thought signatures never cross a model/instance
         // boundary. The saved history, tool calls and completed results remain untouched.
+        // Gabi V4: sem nenhum modelo que enxergue disponível, o trabalho segue sem as capturas de tela.
+        var nmDropScreens = false
         fun nmHistoryForTurn(): List<LLMMessage> = effectiveAgentHistory().let {
-            if (tamaV2Test) AttachmentVision.currentPixels(it, nmLatestUserRequest()) else it
+            val history = if (tamaV2Test) AttachmentVision.currentPixels(it, nmLatestUserRequest()) else it
+            if (!nmDropScreens) history else history.map { message ->
+                message.copy(contentParts = message.contentParts.map { part ->
+                    if (part is AgentContentPart.ToolResult && part.imageData != null) part.copy(imageData = null) else part
+                })
+            }
         }
         fun nmRequestHistory(): List<LLMMessage> {
             val instanceId = providerRepository.config.value.modelEntries
@@ -10543,6 +10550,11 @@ class ChatViewModel(
                 }) {
                     is ModelRouter.Choice.None -> {
                         if (largerThanWindow != null) throw NoLargerContext()
+                        // Só as capturas de tela pediam visão (nenhuma foto da pessoa): segue sem elas.
+                        if (tamaV2Test && needsPixels && !nmDropScreens && Need.VISION !in nmRoute.needs) {
+                            nmDropScreens = true
+                            continue
+                        }
                         // nanoMuse: other approved accounts may lack ephemeral proof after reopen.
                         // Recover only if no approved route is ready. No imports or chat calls here.
                         val recheck = if (tamaV2Test && !needsPixels) {

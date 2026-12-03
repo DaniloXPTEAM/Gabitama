@@ -77,7 +77,10 @@ object GabiBrain {
                         if (target.type == ProviderType.gemini) gemini(target, model, messages, systemPrompt, tools)
                         else openAi(target, model, messages, systemPrompt, tools)
                     }
-                    attempt.getOrNull()?.let { return@withContext Result.success(it) }
+                    attempt.getOrNull()?.let {
+                        Log.i(TAG, "respondeu: $model" + if (it.toolCalls.isNullOrEmpty()) "" else " (ferramenta)")
+                        return@withContext Result.success(it)
+                    }
                     last = attempt.exceptionOrNull() ?: IllegalStateException("resposta vazia")
                     // Só o código e o nome do modelo: nada da conversa vai para o registro.
                     Log.w(TAG, "$model falhou: ${last.message?.take(60)}")

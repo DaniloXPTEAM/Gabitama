@@ -230,6 +230,7 @@ class JavisRepository @Inject constructor(
                 append("\n\nO que você sabe sobre este usuário: $contextSummary")
             }
             append("\n\n")
+            append(com.gabi.assistant.ai.GabiMind.skills(context, null))
             append(AiToolRouter.currentDateTimeContext())
             append(
                 "\n\nVocê está numa conversa por voz em tempo real, com o microfone aberto o tempo " +
@@ -275,6 +276,8 @@ class JavisRepository @Inject constructor(
         messageDao.insert(Message(sessionId = sessionId, role = MessageRole.USER, content = userText))
         resolvePendingProactivePrompt(userText, sessionId)?.let { return it }
 
+        // O que ele contar sobre si fica guardado já, antes de qualquer modelo responder.
+        com.gabi.assistant.ai.GabiMind.facts(userText).forEach { memoryManager.remember(it.type, it.key, it.value) }
         val recentMessages = messageDao.getRecentMessages(sessionId, 20)
         val contextSummary = memoryManager.buildContextSummary()
         val systemPrompt = buildString {
@@ -282,6 +285,7 @@ class JavisRepository @Inject constructor(
             if (contextSummary.isNotBlank()) {
                 append("\n\nO que você sabe sobre este usuário: $contextSummary")
             }
+            append(com.gabi.assistant.ai.GabiMind.skills(context, userText))
         }
         // getRecentMessages vem em ORDER BY timestamp DESC (mais nova primeiro, de
         // propósito — outros usos, tipo achar a última resposta pra compartilhar,
@@ -302,7 +306,9 @@ class JavisRepository @Inject constructor(
         // Roteamento: deixa a própria IA escolher a ferramenta certa (function calling),
         // em vez do CommandParser por regex. Se não houver IA disponível (sem chave/sem
         // internet), cai pro parser offline — mesma robustez de antes.
-        val route = routeWithAi(aiMessages, systemPrompt)
+        // Pedido claro de computador ou imagem: o mini cérebro aciona na hora, sem esperar modelo.
+        val route = com.gabi.assistant.ai.GabiMind.shortcut(userText)?.let { RouteResult.Command(it) }
+            ?: routeWithAi(aiMessages, systemPrompt)
         Log.d(LATENCY_TAG, "T3 routeWithAi end t=${SystemClock.elapsedRealtime()} route=${route?.javaClass?.simpleName}")
 
         currentCoroutineContext().ensureActive()

@@ -79,12 +79,6 @@ fun SettingsScreen(
             // disponível (sem internet, sem chave, fora do ar). Groq e DeepSeek
             // foram removidos (17/11/2026) — o OpenRouter sozinho já dá acesso a
             // muito mais modelos com uma chave só.
-            Text(
-                "Arraste para o lado para ver mais ajustes.",
-                color = TextSecondary,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
 
             ProvidersSummarySection(onVerMais = { navController.navigate(Screen.Providers.route) })
 

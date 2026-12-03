@@ -355,7 +355,10 @@ lang: "auto"
         val file = fileLocation(context)
         if (!file.exists()) return null
         return try {
-            SoulMDParser.parse(file.readText())
+            // Gabi V4: uma alma gravada antes, com o nome do TAMA, passa a se chamar Gabi.
+            SoulMDParser.parse(file.readText())?.let {
+                if (it.metadata.name == "TAMA AI") it.copy(metadata = it.metadata.copy(name = "Gabi")) else it
+            }
         } catch (t: Throwable) {
             AppLogger.warning(TAG, "SOUL.md load failed: ${t.message}")
             null

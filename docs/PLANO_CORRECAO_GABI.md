@@ -124,6 +124,26 @@ com a mãozinha; mascotes (o dono vai mostrar quais); ler o que existe no TAMA V
 Ideia nova: a Gabi em miniatura flutuando sobre outros aplicativos (andar, parar, falar; tocar
 abre o app; continua ouvindo) e, mais adiante, olhar a tela quando pedirem e opinar.
 
+### Etapa 3 — teste de 03/12 à tarde (versão d6cc6d3)
+Funcionou: Ajustes em 2 páginas; **Nemotron 550B e Kimi (NVIDIA) codaram**; "parei no meio" dito
+quando parou; voz Kora na resposta escrita; imagem na conversa com barra de tempo; aba Mídia;
+cópias em Imagens/Gabi e Download/Gabi.
+Achado e corrigido no código (não compilado): ela dizia "vou criar" sem acionar o computador
+(mini cérebro agora aciona pedidos claros); itens dos Ajustes caíam na conversa na primeira
+vez; nome "TAMA AI" vindo da alma gravada; botão de provedores ilegível; aviso de arraste
+repetido; "cobram" indevido no teste da chave; **habilidades na conversa da Gabi** e sem corte
+em 200 letras.
+Ainda aberto: se o único modelo que enxerga falhar durante a conferência do site, a tarefa para;
+o plano gratuito do Gemini dá 20 pedidos por dia por modelo; texto da seção "IA de reserva
+(OpenRouter)" desatualizado; biblioteca (mídia e artefatos) acessível pela Gabi.
+
+### Etapa 3 — do NanoMuse (ver PLANO_NANOMUSE.md), reescrito, um por vez
+A1 feito (habilidades inteiras). A2 balões vazios/erro copiável; A3 não puxar a tela ao rolar;
+B1–B3 tarefas longas e resposta interrompida (investigar); C1 segurança do navegador sem
+bloquear endereços locais (decidir). Não fazer C2 e C3 (quebrariam o diário e a conferência).
+Etapa 4 e 6: usar a "tela em segundo plano" deles como referência. Feed e aprender com o uso:
+referência no acompanhamento de compromissos deles.
+
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
 - Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
   que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque

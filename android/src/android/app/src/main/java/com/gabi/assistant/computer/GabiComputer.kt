@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -26,6 +27,7 @@ object GabiComputer {
     private const val SESSION = "session"
     private const val LAST = "last_result"
     private const val LIMIT_MS = 15 * 60 * 1000L
+    private const val ATTEMPTS = 4
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val oneAtATime = Mutex()
@@ -80,29 +82,33 @@ object GabiComputer {
         // Ferramentas pelas palavras-chave do pedido; no computador o mínimo é arquivo e terminal.
         val profile = maxOf(ai.tama.router.TurnRouter.route(task).profile, ai.tama.router.Profile.BASIC)
         val session = sessionId(context)
-        // A resposta lida depois é a última da conversa: sem esta contagem, uma tarefa que falhou
-        // seria entregue com o resultado da anterior.
         suspend fun history() = (context as MinisApp).chatRepository.dao.loadMessages(session)
-        val before = history().size
         val since = System.currentTimeMillis()
-        val result = HeadlessChatRunner.prompt(
-            context, session, task, wait = true, timeoutMs = LIMIT_MS, profile = profile,
-        )
-        GabiExport.saveWork(context, session, since)
-        // Terminou de verdade = a última mensagem é uma resposta final, sem erro e sem ferramenta pendente.
-        val last = history().drop(before).lastOrNull { it.role == "assistant" || it.partsJson.contains("\"toolResult\"") }
-        val finished = last != null && last.role == "assistant" && last.errorInfo.isNullOrBlank() &&
-            !last.partsJson.contains("\"toolUse\"") && !result.responseText.isNullOrBlank()
-        if (!result.timedOut && result.responseText != "no_provider_resolved_in_5s" && !finished) {
-            return "Parei no meio da tarefa no meu computador. Os arquivos que fiz estão lá; abra para ver ou peça para eu continuar."
+        var message = task
+        // Os modelos gratuitos param no meio (cota, servidor ocupado): em vez de desistir, ela
+        // retoma de onde parou, e o roteador escolhe outro modelo.
+        for (attempt in 1..ATTEMPTS) {
+            val before = history().size
+            val result = HeadlessChatRunner.prompt(
+                context, session, message, wait = true, timeoutMs = LIMIT_MS, profile = profile,
+            )
+            GabiExport.saveWork(context, session, since)
+            val text = result.responseText?.trim().orEmpty()
+            if (text == "no_provider_resolved_in_5s") return "Meu computador não achou nenhum provedor. Cadastre um em Ajustes."
+            if (result.timedOut) return "A tarefa no computador está demorando. Abra o computador para acompanhar."
+            // Terminou de verdade = a última mensagem é uma resposta final, sem erro e sem ferramenta pendente.
+            val last = history().drop(before).lastOrNull { it.role == "assistant" || it.partsJson.contains("\"toolResult\"") }
+            val finished = last != null && last.role == "assistant" && last.errorInfo.isNullOrBlank() &&
+                !last.partsJson.contains("\"toolUse\"") && text.isNotEmpty()
+            if (finished) return "Terminei no computador.\n\n$text"
+            if (attempt < ATTEMPTS) {
+                delay(attempt * 20_000L) // dá tempo de a cota por minuto voltar
+                message = "Continue de onde parou até terminar a tarefa. Confira o que já está feito antes de refazer. " +
+                    "Tarefa: $task"
+            }
         }
-        val text = result.responseText?.trim().orEmpty()
-        return when {
-            result.timedOut -> "A tarefa no computador está demorando. Abra o computador para acompanhar."
-            text == "no_provider_resolved_in_5s" -> "Meu computador não achou nenhum provedor. Cadastre um em Ajustes."
-            text.isEmpty() -> "Parei no meio da tarefa no meu computador."
-            else -> "Terminei no computador.\n\n$text"
-        }
+        return "Parei no meio da tarefa no meu computador, depois de tentar $ATTEMPTS vezes. Os arquivos que fiz " +
+            "estão lá; abra para ver ou peça para eu continuar."
     }
 
     internal suspend fun sessionId(context: Context): String {

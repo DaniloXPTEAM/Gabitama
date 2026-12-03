@@ -314,11 +314,13 @@ fun AppNavigation(
             // T183: any settings screen reachable by route string. The
             // parser already resolved the path → route mapping so we
             // just navigate.
+            // Gabi V4: na abertura a tela ainda não está "pronta", e a navegação protegida
+            // descartava o pedido; por isso os itens dos Ajustes da Gabi caíam na conversa.
             is DeepLinkAction.OpenSettingsScreen -> {
-                navController.safeNavigate(initialDeepLink.route)
+                navController.navigate(initialDeepLink.route)
             }
             is DeepLinkAction.OpenPermissionSettings -> {
-                navController.safeNavigate(Routes.PERMISSIONS)
+                navController.navigate(Routes.PERMISSIONS)
             }
             // nanoMuse: a cold start from the feed's notification: the shell mounts on its own and
             // picks the tab up from the bus

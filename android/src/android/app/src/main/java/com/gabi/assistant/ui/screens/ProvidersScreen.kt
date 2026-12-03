@@ -114,7 +114,7 @@ fun ProvidersSummarySection(onVerMais: () -> Unit) {
             onClick = onVerMais,
             colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = DarkBg),
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Adicionar / ver mais", fontWeight = FontWeight.SemiBold) }
+        ) { Text("Adicionar / ver mais", color = androidx.compose.ui.graphics.Color(0xFF2A1A08), fontWeight = FontWeight.SemiBold) }
     }
 }
 
