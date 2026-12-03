@@ -65,7 +65,8 @@ private fun abrir(context: Context, pagina: String) {
 private val ITENS = listOf(
     "Como ela é" to listOf(
         Triple("Alma (Soul)", "Jeito e personalidade da Gabi", "soul"),
-        Triple("Memória e arquivos do sistema", "O que ela guarda: SOUL, USER, GLOBAL e os outros", "memory"),
+        Triple("Memória", "O que ela guarda de você", "memory"),
+        Triple("Arquivos do sistema", "SOUL, USER, GLOBAL e os outros", "sysfiles"),
     ),
     "O que ela faz" to listOf(
         Triple("Rotinas e metas", "O que ela faz por conta própria", "routines"),
@@ -79,8 +80,23 @@ private val ITENS = listOf(
         Triple("Agentes de código", "Cursor, Codex, Claude Code", "coding"),
         Triple("Variáveis de ambiente", "Para o computador dela", "environments"),
     ),
-    "Uso" to listOf(
+    "Aparência" to listOf(
+        Triple("Tema claro ou escuro", "Cores e jeito das telas", "appearance"),
+    ),
+    "Celular" to listOf(
+        Triple("Permissões", "O que o aplicativo pode fazer", "permissions"),
+        Triple("Segundo plano e notificações", "Para ela continuar trabalhando", "background"),
+        Triple("Armazenamento", "Espaço usado", "storage"),
+        Triple("Pastas compartilhadas", "Pastas que ela enxerga", "shared"),
+        Triple("Montar pastas externas", "Pastas do celular no computador dela", "mounts"),
+        Triple("Rede", "Proxy e conexões", "network"),
+    ),
+    "Segurança e sobre" to listOf(
+        Triple("Cópia e restauração", "Guardar e recuperar os dados", "backup"),
+        Triple("Controle de dados", "O que fica guardado", "data"),
         Triple("Uso de tokens", "Quanto foi usado", "usage"),
+        Triple("Registros", "Para achar erros", "logs"),
+        Triple("Sobre", "Versão e informações", "about"),
     ),
 )
 

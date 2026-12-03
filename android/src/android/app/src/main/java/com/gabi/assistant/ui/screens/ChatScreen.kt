@@ -94,9 +94,6 @@ fun ChatScreen(
                         )
                     }
                 }
-                IconButton(onClick = { navController.navigate(Screen.Settings.route) }) {
-                    Icon(Icons.Default.Settings, null, tint = TextSecondary)
-                }
             }
 
             HorizontalDivider(color = CyanAccent.copy(alpha = 0.08f))
@@ -217,7 +214,7 @@ fun ChatScreen(
                 )
 
                 MicButton(
-                    isListening = uiState.voiceState.isListening,
+                    isListening = uiState.voiceState.isListening || uiState.continuousMode,
                     isProcessing = uiState.isLoading,
                     onClick = {
                         if (micPermission.status.isGranted) {

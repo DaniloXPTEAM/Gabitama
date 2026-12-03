@@ -190,6 +190,10 @@ object DeepLinkHandler {
             "computers" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.reach.ROUTE_COMPUTERS)
             "coding" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.coding.ROUTE_CODING)
             "memory" -> DeepLinkAction.OpenSettingsScreen(Routes.MEMORY)
+            "sysfiles" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.sysfiles.ROUTE_SYSTEM_FILES)
+            "shared" -> DeepLinkAction.OpenSettingsScreen(Routes.SHARED_FOLDERS)
+            "mounts" -> DeepLinkAction.OpenSettingsScreen(Routes.MOUNTED_FOLDERS)
+            "data" -> DeepLinkAction.OpenSettingsScreen(io.github.nanomuse.ui.cloud.ROUTE_DATA_CONTROLS)
             "storage" -> DeepLinkAction.OpenSettingsScreen(Routes.STORAGE)
             "mount-external", "mount_external", "mounts", "mounted-folders", "mounted_folders" ->
                 DeepLinkAction.OpenSettingsScreen(Routes.MOUNTED_FOLDERS)

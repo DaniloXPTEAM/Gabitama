@@ -55,9 +55,10 @@ fun SettingsScreen(
         }
     ) { padding ->
         val paginas = androidx.compose.foundation.pager.rememberPagerState { 2 }
+        Column(Modifier.fillMaxSize().padding(padding)) {
         androidx.compose.foundation.pager.HorizontalPager(
             state = paginas,
-            modifier = Modifier.fillMaxSize().padding(padding)
+            modifier = Modifier.weight(1f).fillMaxWidth()
         ) { pagina ->
         if (pagina == 1) AdvancedSettingsPage() else
         Column(
@@ -291,6 +292,15 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(16.dp))
         }
+        }
+        // Para ninguém deixar de achar a segunda página.
+        Text(
+            if (paginas.currentPage == 0) "Página 1 de 2  ●○   Deslize para o lado para ver mais  ›"
+            else "‹  Página 2 de 2  ○●",
+            color = CyanAccent, style = MaterialTheme.typography.bodySmall,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        )
         }
     }
 }

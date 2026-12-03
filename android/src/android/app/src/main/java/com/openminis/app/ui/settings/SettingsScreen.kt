@@ -232,6 +232,8 @@ fun SettingsScreen(
 
             // -- The agent --
             io.github.nanomuse.ui.muse.MuseCard {
+                // Gabi V4: alma, memória, habilidades e o resto da personalidade ficam nos Ajustes da Gabi.
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.settings_soul), icon = Icons.Outlined.AutoAwesome, onClick = onSoulClick)
                 io.github.nanomuse.ui.muse.MuseRowDivider()
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.nm_avatar_title), icon = Icons.Outlined.Face, onClick = onAvatarClick)
@@ -254,6 +256,7 @@ fun SettingsScreen(
                     onClick = onHandsClick,
                 )
                 io.github.nanomuse.ui.muse.MuseRowDivider()
+                }
                 // nanoMuse: the account's computers, over the hub.
                 run {
                     val hubDevices by io.github.nanomuse.hub.Hub.devices.collectAsState()

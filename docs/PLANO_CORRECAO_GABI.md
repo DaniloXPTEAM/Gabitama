@@ -86,6 +86,28 @@ na voz Kore (gemini-3.8-flash-tts); barra de tempo no desenho; cópia na pasta "
 - Chave do Gemini exclusiva para a Gabi 4 (a atual é de teste e também usada no CRM dele).
 - Manter o revezamento por modelo: primeiro outros modelos do Gemini; Groq é visto como mais fraco.
 
+## Conversa de 03/12 (tarde): pedidos do dono
+
+Presente de Natal para a afilhada (criança): é o prazo e o público, além do próprio dono.
+
+Escrito, não compilado: microfone da conversa mostra a voz ao vivo; sem engrenagem repetida no
+alto; "página 1 de 2" nos Ajustes; todas as telas do computador também nos Ajustes da Gabi
+(inclusive Aparência); configuração do computador sem alma, memória, habilidades etc.
+
+Por fazer (conversar antes de compilar):
+- Botão central "Gabi" em todas as telas, inclusive no computador, levando à conversa dela.
+- Computador com cara de computador/tablet: título "Computador da Gabi", borda, ícones de
+  aplicativos (etapa 4). A "conversa principal" dele não deve se confundir com a da Gabi.
+- Voz sempre Kora, sem botão separado "Live" (o antigo verde era da primeira GabiTama); com a voz
+  ligada, o que se escreve vai direto para ela (sugestão).
+- Abertura de primeira vez: a Gabi mostra o que faz (como a tela inicial do TAMA V2); dica
+  animada de arrastar para o lado; depois um tutorial.
+- Avatares: tirar as três fases do mesmo bichinho; pôr os outros mascotes do TAMA V2 (aranha etc.).
+- Botões da barra de baixo mais vivos; um tema infantil e claro, além do atual, que fica.
+- Aprender com o uso: nome, esposa, preferências, jeito de atender, WhatsApp bem escrito (hoje a
+  memória da Gabi e os arquivos do computador são separados; unificar).
+- Testar MCP, habilidades na sessão e "Dispositivos".
+
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
 - Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
   que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque
