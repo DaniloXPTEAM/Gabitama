@@ -232,6 +232,10 @@ fun SettingsScreen(
 
             // -- The agent --
             io.github.nanomuse.ui.muse.MuseCard {
+                // nanoMuse: one entry for every service the agent can be let into — the connectors
+                // catalogue, with the person's own MCP servers behind it (the MCP page is reached from there).
+                io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.nm_connectors_title), icon = Icons.Outlined.Link, onClick = onConnectorsClick)
+                io.github.nanomuse.ui.muse.MuseRowDivider()
                 // Gabi V4: alma, memória, habilidades e o resto da personalidade ficam nos Ajustes da Gabi.
                 if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.settings_soul), icon = Icons.Outlined.AutoAwesome, onClick = onSoulClick)
@@ -243,10 +247,6 @@ fun SettingsScreen(
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.nm_sysfiles_title), icon = Icons.Outlined.Description, onClick = onSystemFilesClick)
                 io.github.nanomuse.ui.muse.MuseRowDivider()
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.settings_skills), icon = Icons.Outlined.Extension, onClick = onSkillsClick)
-                io.github.nanomuse.ui.muse.MuseRowDivider()
-                // nanoMuse: one entry for every service the agent can be let into — the connectors
-                // catalogue, with the person's own MCP servers behind it (the MCP page is reached from there).
-                io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.nm_connectors_title), icon = Icons.Outlined.Link, onClick = onConnectorsClick)
                 io.github.nanomuse.ui.muse.MuseRowDivider()
                 // nanoMuse: the phone's screen as a hand — off by default.
                 io.github.nanomuse.ui.muse.MuseRow(

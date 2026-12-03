@@ -108,6 +108,22 @@ Por fazer (conversar antes de compilar):
   memória da Gabi e os arquivos do computador são separados; unificar).
 - Testar MCP, habilidades na sessão e "Dispositivos".
 
+## Regras e pedidos de 03/12 (continuação)
+
+Divisão: a Gabi é o rosto; o computador é a ferramenta que ela usa. **Da Gabi:** alma
+(personalidade), memória, habilidades (mesmo que use o computador para aplicá-las).
+**Do computador:** conectores, plugins, MCP, arquivos e pastas. Mídia e artefatos criados devem
+ser vistos na Gabi, sem entrar no computador.
+
+**Controle dos pais / modo criança: SÓ NO FINAL, quando o dono mandar. Não criar nada agora.**
+(Ideia dele para depois: senha ou digital do responsável.)
+
+Por fazer: microfone pulsando com a voz (conferir o que já existe); Ajustes da Gabi em 3 páginas;
+temas em Aparência (claro, escuro, automático e infantil, menina e menino); tutorial em vídeo
+com a mãozinha; mascotes (o dono vai mostrar quais); ler o que existe no TAMA V2 e não aparece.
+Ideia nova: a Gabi em miniatura flutuando sobre outros aplicativos (andar, parar, falar; tocar
+abre o app; continua ouvindo) e, mais adiante, olhar a tela quando pedirem e opinar.
+
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
 - Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
   que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque

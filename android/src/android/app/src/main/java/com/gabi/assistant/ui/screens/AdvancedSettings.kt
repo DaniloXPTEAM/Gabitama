@@ -71,8 +71,6 @@ private val ITENS = listOf(
     "O que ela faz" to listOf(
         Triple("Rotinas e metas", "O que ela faz por conta própria", "routines"),
         Triple("Habilidades", "Ensinar coisas novas", "skills"),
-        Triple("Conectores", "Serviços ligados a ela", "connectors"),
-        Triple("MCP", "Ferramentas externas", "mcp"),
         Triple("Mãos", "Usar o celular por você", "hands"),
     ),
     "Computadores" to listOf(
@@ -87,8 +85,6 @@ private val ITENS = listOf(
         Triple("Permissões", "O que o aplicativo pode fazer", "permissions"),
         Triple("Segundo plano e notificações", "Para ela continuar trabalhando", "background"),
         Triple("Armazenamento", "Espaço usado", "storage"),
-        Triple("Pastas compartilhadas", "Pastas que ela enxerga", "shared"),
-        Triple("Montar pastas externas", "Pastas do celular no computador dela", "mounts"),
         Triple("Rede", "Proxy e conexões", "network"),
     ),
     "Segurança e sobre" to listOf(
