@@ -37,6 +37,9 @@ import com.openminis.app.ui.components.openExternalUrl
 import io.github.nanomuse.community.UpdateCheck
 import io.github.nanomuse.ui.home.MuseTones
 
+private val gabi = BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug"
+private const val GABI_VERSION = "Gabi HB 4.0"
+
 /** The second line under the installed version: checking, the latest, or that the check failed. */
 @Composable
 private fun statusLine(s: UpdateCheck.State): String = when {
@@ -66,6 +69,10 @@ private fun rememberVersionState(): UpdateCheck.State {
  */
 @Composable
 fun VersionRow() {
+    if (gabi) {
+        Text(GABI_VERSION, Modifier.fillMaxWidth().padding(16.dp), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+        return
+    }
     val context = LocalContext.current
     val s = rememberVersionState()
     Row(
@@ -123,6 +130,10 @@ fun VersionRow() {
  */
 @Composable
 fun VersionLines(modifier: Modifier = Modifier) {
+    if (gabi) {
+        Text(GABI_VERSION, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
     val context = LocalContext.current
     val s = rememberVersionState()
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {

@@ -1,5 +1,11 @@
 package com.gabi.assistant.ui.screens
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -118,12 +124,29 @@ fun HomeScreen(
             val escolhaDeAvatar = GabiAvatarChoice.current(androidx.compose.ui.platform.LocalContext.current)
             val imagemEscolhida = escolhaDeAvatar.imagem
             if (imagemEscolhida != null) {
+                // Os mesmos movimentos do Tama V2: respira parada, balança pensando ou falando, inclina ouvindo.
+                val ouvindo = characterState == GabiCharacterState.LISTENING
+                val ativa = chatState.isLoading || characterState == GabiCharacterState.TALKING
+                val passo by rememberInfiniteTransition(label = "mascote").animateFloat(
+                    initialValue = -1f, targetValue = 1f,
+                    animationSpec = infiniteRepeatable(tween(if (ativa) 650 else 2400), RepeatMode.Reverse),
+                    label = "passo",
+                )
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(imagemEscolhida),
                     contentDescription = escolhaDeAvatar.nome,
-                    modifier = Modifier.size(260.dp).pointerInput(Unit) {
-                        detectTapGestures(onTap = { chatViewModel.toggleContinuousMode() })
-                    }
+                    modifier = Modifier.size(260.dp)
+                        .graphicsLayer {
+                            val escala = 1f + (if (ativa) 0.035f else 0.015f) * passo
+                            scaleX = escala
+                            scaleY = escala
+                            translationY = if (ativa) -3.dp.toPx() * passo else 0f
+                            rotationZ = if (ouvindo) 4f * passo else 0f
+                        }
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(48.dp))
+                        .pointerInput(Unit) {
+                            detectTapGestures(onTap = { chatViewModel.toggleContinuousMode() })
+                        }
                 )
             } else {
             AvatarAnimation(

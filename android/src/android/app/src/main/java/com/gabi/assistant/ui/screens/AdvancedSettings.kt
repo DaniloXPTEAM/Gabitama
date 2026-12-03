@@ -35,9 +35,10 @@ object GabiAvatarChoice {
     val OPCOES = listOf(
         Opcao(GABI, "Gabi", null),
         Opcao("dragao", "Dragãozinho", R.drawable.nm_pet_dragon),
-        Opcao("companheiro", "Companheiro", R.drawable.tama_habitat_pet_companion),
-        Opcao("explorador", "Explorador", R.drawable.tama_habitat_pet_explorer),
-        Opcao("evoluido", "Evoluído", R.drawable.tama_habitat_pet_evolved),
+        Opcao("mariposa", "Mariposa do crepúsculo", R.drawable.nm_preset_dusk_moth),
+        Opcao("musgo", "Mensageiro de musgo", R.drawable.nm_preset_moss_courier),
+        Opcao("mares", "Inventor das marés", R.drawable.nm_preset_tide_tinker),
+        Opcao("bolota", "Bolota de cobre", R.drawable.nm_preset_copper_acorn),
     )
 
     fun current(context: Context): Opcao {
@@ -75,7 +76,6 @@ private val ITENS = listOf(
     ),
     "Computadores" to listOf(
         Triple("Computadores", "Máquinas ligadas", "computers"),
-        Triple("Agentes de código", "Cursor, Codex, Claude Code", "coding"),
         Triple("Variáveis de ambiente", "Para o computador dela", "environments"),
     ),
     "Aparência" to listOf(
@@ -86,11 +86,12 @@ private val ITENS = listOf(
         Triple("Segundo plano e notificações", "Para ela continuar trabalhando", "background"),
         Triple("Armazenamento", "Espaço usado", "storage"),
         Triple("Rede", "Proxy e conexões", "network"),
+        Triple("Pasta compartilhada", "Arquivos que o celular e o computador enxergam", "shared"),
+        Triple("Pastas externas", "Liberar uma pasta do celular para o computador", "mounts"),
     ),
     "Segurança e sobre" to listOf(
         Triple("Cópia e restauração", "Guardar e recuperar os dados", "backup"),
         Triple("Controle de dados", "O que fica guardado", "data"),
-        Triple("Uso de tokens", "Quanto foi usado", "usage"),
         Triple("Registros", "Para achar erros", "logs"),
         Triple("Sobre", "Versão e informações", "about"),
     ),

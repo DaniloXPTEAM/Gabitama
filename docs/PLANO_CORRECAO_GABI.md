@@ -200,3 +200,17 @@ Referência do dono: o mascote dele, Kirana, feito para o Clawd on Desk
 - Nomes na acessibilidade: OK ("voz e celular" ligada; "mãos do computador" desligada).
 - Correção extra no código: a Gabi não responde mais "eu já lembrava" para fato novo (`JavisRepository.kt`).
 - Falta: WhatsApp/ligação/alarme (combinar com o dono) e testar as 3 correções depois da próxima versão.
+
+## Pedidos de 03/12 (noite), nesta versão — falta testar no aparelho
+
+- Conversa escrita mais rápida: modelo com cota estourada (429) ou ocupado (503) vai para o fim da fila.
+- Avatares: Mariposa, Musgo, Marés e Bolota no lugar de Companheiro/Explorador/Evoluído, com movimento.
+  Eles têm uma imagem só cada um; o movimento é feito pelo aplicativo (não há vídeos).
+- Saíram dos ajustes do computador: provedores, computadores, permissões, segundo plano, armazenamento,
+  pastas, cópia e restauração e aparência. Os Ajustes da Gabi ganharam as duas pastas e perderam
+  agentes de código e uso de tokens (ficam no computador).
+- Versão mostrada: "Gabi HB 4.0" (a busca de atualização era a do aplicativo original).
+
+Pendente de decisão do dono: vermelho piscando no topo do computador (aviso de troca de modelo);
+linha "Gabi Cloud"; terceira página de ajustes.
+Achado: a cópia e restauração não parece incluir a memória e a conversa da Gabi (conferir).

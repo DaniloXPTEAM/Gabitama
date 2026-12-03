@@ -29,6 +29,9 @@ object GabiBrain {
     private const val TAG = "GabiBrain"
     private const val PER_PROVIDER = 3
 
+    /** Modelo que acabou de recusar (cota ou servidor ocupado) vai para o fim da fila até este instante. */
+    private val restingUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     private data class Target(val type: ProviderType, val base: String, val key: String, val models: List<String>)
 
     private val gson = Gson()
@@ -70,23 +73,30 @@ object GabiBrain {
     suspend fun chat(context: Context, messages: List<AiMessage>, systemPrompt: String, tools: Boolean): Result<ToolMessage> =
         withContext(Dispatchers.IO) {
             var last: Throwable = IllegalStateException("Nenhum provedor cadastrado")
-            for (target in targets(context)) {
-                for (model in target.models) {
-                    currentCoroutineContext().ensureActive()
-                    val attempt = runCatching {
-                        if (target.type == ProviderType.gemini) gemini(target, model, messages, systemPrompt, tools)
-                        else openAi(target, model, messages, systemPrompt, tools)
-                    }
-                    attempt.getOrNull()?.let {
-                        Log.i(TAG, "respondeu: $model" + if (it.toolCalls.isNullOrEmpty()) "" else " (ferramenta)")
-                        return@withContext Result.success(it)
-                    }
-                    last = attempt.exceptionOrNull() ?: IllegalStateException("resposta vazia")
-                    // Só o código e o nome do modelo: nada da conversa vai para o registro.
-                    Log.w(TAG, "$model falhou: ${last.message?.take(60)}")
-                    // Chave recusada: os outros modelos do mesmo provedor também falhariam.
-                    if (last.message?.startsWith("HTTP 401") == true) break
+            val now = android.os.SystemClock.elapsedRealtime()
+            // A ordem do dono continua; só quem está descansando passa para o fim (e ainda é tentado).
+            val queue = targets(context).flatMap { t -> t.models.map { t to it } }
+                .sortedBy { (t, m) -> if ((restingUntil[t.base + "|" + m] ?: 0L) > now) 1 else 0 }
+            val refused = HashSet<Target>()
+            for ((target, model) in queue) {
+                if (target in refused) continue
+                currentCoroutineContext().ensureActive()
+                val attempt = runCatching {
+                    if (target.type == ProviderType.gemini) gemini(target, model, messages, systemPrompt, tools)
+                    else openAi(target, model, messages, systemPrompt, tools)
                 }
+                attempt.getOrNull()?.let {
+                    restingUntil.remove(target.base + "|" + model)
+                    Log.i(TAG, "respondeu: $model" + if (it.toolCalls.isNullOrEmpty()) "" else " (ferramenta)")
+                    return@withContext Result.success(it)
+                }
+                last = attempt.exceptionOrNull() ?: IllegalStateException("resposta vazia")
+                // Só o código e o nome do modelo: nada da conversa vai para o registro.
+                Log.w(TAG, "$model falhou: ${last.message?.take(60)}")
+                val rest = when (last.message) { "HTTP 429" -> 5 * 60_000L; "HTTP 503" -> 60_000L; else -> 0L }
+                if (rest > 0) restingUntil[target.base + "|" + model] = android.os.SystemClock.elapsedRealtime() + rest
+                // Chave recusada: os outros modelos do mesmo provedor também falhariam.
+                if (last.message?.startsWith("HTTP 401") == true) refused.add(target)
             }
             Result.failure(last)
         }

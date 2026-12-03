@@ -214,12 +214,15 @@ fun SettingsScreen(
                     },
                     onClick = onCloudClick,
                 )
+                // Gabi V4: o que é da Gabi fica só nos Ajustes dela.
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                 io.github.nanomuse.ui.muse.MuseRowDivider()
                 io.github.nanomuse.ui.muse.MuseRow(
                     title = stringResource(R.string.settings_manage_providers),
                     icon = Icons.Outlined.Lock,
                     onClick = onProvidersClick,
                 )
+                }
                 io.github.nanomuse.ui.muse.MuseRowDivider()
                 // nanoMuse: the image and video models moved into the Models card above (0.1.41).
                 io.github.nanomuse.ui.muse.MuseRow(
@@ -258,7 +261,7 @@ fun SettingsScreen(
                 io.github.nanomuse.ui.muse.MuseRowDivider()
                 }
                 // nanoMuse: the account's computers, over the hub.
-                run {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                     val hubDevices by io.github.nanomuse.hub.Hub.devices.collectAsState()
                     val me = remember { io.github.nanomuse.hub.Hub.deviceId(context) }
                     val computers = hubDevices.count { it.id != me && it.isComputer }
@@ -268,8 +271,8 @@ fun SettingsScreen(
                         value = if (computers == 0) stringResource(R.string.nm_pc_none_short) else computers.toString(),
                         onClick = onComputersClick,
                     )
+                    io.github.nanomuse.ui.muse.MuseRowDivider()
                 }
-                io.github.nanomuse.ui.muse.MuseRowDivider()
                 // nanoMuse: the coding agents on the account's computers, over the hub.
                 run {
                     val hubDevices by io.github.nanomuse.hub.Hub.devices.collectAsState()
@@ -288,6 +291,7 @@ fun SettingsScreen(
             io.github.nanomuse.ui.muse.MuseGap()
 
             // -- The phone: what the agent may touch, where its files live --
+            if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
             io.github.nanomuse.ui.muse.MuseCard {
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.settings_section_permissions), icon = Icons.Outlined.Shield, onClick = onPermissionsClick)
                 io.github.nanomuse.ui.muse.MuseRowDivider()
@@ -302,11 +306,14 @@ fun SettingsScreen(
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.settings_backup_restore), icon = Icons.Outlined.Backup, onClick = onBackupClick)
             }
             io.github.nanomuse.ui.muse.MuseGap()
+            }
 
             // -- The app --
             io.github.nanomuse.ui.muse.MuseCard {
+                if (com.openminis.app.BuildConfig.APPLICATION_ID != "com.novoagentehb.app.debug") {
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.settings_section_appearance), icon = Icons.Outlined.Palette, onClick = onAppearanceClick)
                 io.github.nanomuse.ui.muse.MuseRowDivider()
+                }
                 // nanoMuse: data controls — the one switch over what nanoMuse Cloud keeps of the chats.
                 io.github.nanomuse.ui.muse.MuseRow(title = stringResource(R.string.nm_data_title), icon = Icons.Outlined.Storage, onClick = onDataControlsClick)
                 io.github.nanomuse.ui.muse.MuseRowDivider()
