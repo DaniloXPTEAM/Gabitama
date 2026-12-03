@@ -12210,7 +12210,8 @@ class ChatViewModel(
                             ))
                         }
                         // nanoMuse: an uncertain visual POST must not be replayed by chat fallback or backoff.
-                        if (nmImageUpload != null) throw actual
+                        // Gabi V4: no modo automático, uma captura de tela não prende o trabalho no modelo que falhou.
+                        if (nmImageUpload != null && (!tamaV2Test || nmAutoTurn == null)) throw actual
                         val recipientBlocked = actual is ai.tama.providers.KeyDestinationGuard.Blocked ||
                             (nmOwnKeyTurn && ai.tama.providers.KeyDestinationGuard.causedByBlock(e))
                         if (recipientBlocked && !nmOwnKeyTurn) throw actual

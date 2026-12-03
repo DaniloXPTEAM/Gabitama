@@ -175,3 +175,28 @@ ouvindo. Mais adiante: olhar a tela quando pedirem e opinar com a personalidade 
 Referência do dono: o mascote dele, Kirana, feito para o Clawd on Desk
 (`C:\CRiando coisa nova\Central\kirana`, programa `montar_tema.py`).
 
+
+## Testes da versão bf814fa (03/12, tarde) — pausados pelo dono
+
+- Memória do nome da esposa: salva no banco. Resposta diz "eu já lembrava" na primeira vez (a corrigir).
+- Mini cérebro: "faz um site..." foi direto para o computador. OK.
+- Site da lista de compras: arquivos criados em Download/Gabi, mas terminou em "Parei no meio".
+  Causas: (1) pedido com captura de tela não trocava de modelo quando o Kimi dava 503;
+  (2) a conversa única do computador retomou a tarefa anterior (livro de receitas).
+  **Corrigidas no código** (`ChatViewModel.kt`, `GabiComputer.kt`), compilação local conferida.
+  **Sem commit, sem versão nova e sem teste no aparelho.**
+- Falta testar: o site até o fim, nome da pessoa, habilidade, MCP, Ajustes abrindo de primeira,
+  título "Gabi", nomes na acessibilidade, WhatsApp/ligação/alarme (perguntar antes de confirmar).
+- No aparelho, só a acessibilidade de voz da V4 estava ligada; a "mãos do computador" não.
+
+### Continuação (03/12, 17h), mesma versão bf814fa
+
+- Nome da pessoa e da esposa: guardou e respondeu. OK.
+- Ajustes da Gabi abrindo o computador de primeira (Alma) e título "Gabi". OK.
+- Habilidade: criada pelo computador (NVIDIA), arquivo salvo e usada pela conversa da Gabi. OK.
+  A `teste-gabi` ficou **desligada** (não apagada).
+- MCP: servidor público `deepwiki` cadastrado, conectado e usado pelo computador a pedido da Gabi. OK.
+  O servidor de teste continua cadastrado.
+- Nomes na acessibilidade: OK ("voz e celular" ligada; "mãos do computador" desligada).
+- Correção extra no código: a Gabi não responde mais "eu já lembrava" para fato novo (`JavisRepository.kt`).
+- Falta: WhatsApp/ligação/alarme (combinar com o dono) e testar as 3 correções depois da próxima versão.

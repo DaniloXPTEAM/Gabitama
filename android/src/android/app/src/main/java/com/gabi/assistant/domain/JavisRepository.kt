@@ -276,10 +276,10 @@ class JavisRepository @Inject constructor(
         messageDao.insert(Message(sessionId = sessionId, role = MessageRole.USER, content = userText))
         resolvePendingProactivePrompt(userText, sessionId)?.let { return it }
 
-        // O que ele contar sobre si fica guardado já, antes de qualquer modelo responder.
-        com.gabi.assistant.ai.GabiMind.facts(userText).forEach { memoryManager.remember(it.type, it.key, it.value) }
         val recentMessages = messageDao.getRecentMessages(sessionId, 20)
         val contextSummary = memoryManager.buildContextSummary()
+        // O que ele contar sobre si fica guardado já. Depois do resumo, para ela não responder que já sabia.
+        com.gabi.assistant.ai.GabiMind.facts(userText).forEach { memoryManager.remember(it.type, it.key, it.value) }
         val systemPrompt = buildString {
             append(JavisPersonality.SYSTEM_PROMPT)
             if (contextSummary.isNotBlank()) {

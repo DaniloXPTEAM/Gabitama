@@ -84,7 +84,8 @@ object GabiComputer {
         val session = sessionId(context)
         suspend fun history() = (context as MinisApp).chatRepository.dao.loadMessages(session)
         val since = System.currentTimeMillis()
-        var message = task
+        // A conversa é sempre a mesma: sem este aviso o modelo retoma a tarefa anterior.
+        var message = "Novo pedido: $task\n(Os pedidos anteriores estão encerrados; só mexa neles se este pedido falar deles.)"
         // Os modelos gratuitos param no meio (cota, servidor ocupado): em vez de desistir, ela
         // retoma de onde parou, e o roteador escolhe outro modelo.
         for (attempt in 1..ATTEMPTS) {
