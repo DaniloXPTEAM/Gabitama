@@ -1380,7 +1380,8 @@ class ProviderRepository(private val context: Context) {
                 baseModel = resolved,
                 overrides = prior?.overrides ?: ModelOverrides(),
                 isCustom = false,
-                isHidden = prior?.isHidden ?: false,
+                // Gabi V4: em "somente gratuitos", modelo novo só aparece depois de testado.
+                isHidden = prior?.isHidden ?: (gabiOnlyFree(instanceId) && ai.tama.providers.GabiModelTest.testable(model.id)),
                 uuid = prior?.id ?: java.util.UUID.randomUUID().toString(),
                 userModifiedAt = prior?.userModifiedAt,
             )
@@ -1401,6 +1402,13 @@ class ProviderRepository(private val context: Context) {
                 e.baseModel.id in templateVoiceModelById
         }
 
+        val gabiNew = if (!gabiOnlyFree(instanceId)) emptyList()
+            else newEntries.filter { it.baseModel.id !in existingByModelId }.map { it.baseModel.id }
+        if (gabiNew.isNotEmpty()) loadScope.launch {
+            kotlinx.coroutines.delay(2_000) // a gravação desta lista termina antes
+            val results = gabiTestModels(instanceId, gabiNew)
+            gabiApplyChoice(instanceId, true, results)
+        }
         config.modelEntries.removeAll { it.providerInstanceId == instanceId }
         config.modelEntries.addAll(newEntries)
         config.modelEntries.addAll(remainingCustom)
@@ -2571,25 +2579,73 @@ class ProviderRepository(private val context: Context) {
     }
 
     // Gabi V4: nenhuma trava no uso (decisão de 03/12). "Somente gratuitos" é escolhido no
-    // cadastro do provedor e só oculta os modelos pagos: veja gabiUseOnlyFree.
+    // cadastro do provedor e só oculta os modelos pagos: veja gabiApplyChoice.
     internal fun tamaFreeChatOnly(instance: ProviderInstance): Boolean = false
 
-    /** Gratuito: na OpenRouter, o que a lista dela diz que é; nos outros, o que não se sabe que cobra. */
-    internal fun gabiIsFree(instance: ProviderInstance, modelId: String): Boolean {
-        val status = tamaProviderModelStatus(instance, modelId)
-        return if (instance.providerType == ProviderType.openRouter)
-            status == DocumentedFreeChat.Status.FREE || modelId.endsWith(":free")
-        else status != DocumentedFreeChat.Status.PAID && status != DocumentedFreeChat.Status.PAYMENT_REQUIRED
+    private fun gabiPrefs() = context.getSharedPreferences("gabi_only_free", android.content.Context.MODE_PRIVATE)
+    fun gabiOnlyFree(instanceId: String): Boolean = gabiPrefs().getBoolean(instanceId, false)
+
+    /**
+     * Pede a cada modelo deste provedor, com a chave da pessoa, e devolve o que cada um respondeu.
+     * Os de imagem e voz não são pedidos (gerariam um arquivo); ficam sem resultado.
+     */
+    internal suspend fun gabiTestModels(
+        instanceId: String,
+        modelIds: List<String>? = null,
+        onResult: (String, ai.tama.providers.GabiModelTest.Result) -> Unit = { _, _ -> },
+    ): Map<String, ai.tama.providers.GabiModelTest.Result> {
+        val live = instance(instanceId) ?: return emptyMap()
+        val key = loadApiKey(instanceId)?.takeIf { it.isNotBlank() } ?: return emptyMap()
+        val base = ai.tama.providers.ProviderEndpoints.factoryBase(live.providerType, live.customBaseURL, live.appendV1Suffix)
+            ?: return emptyMap()
+        val ids = modelIds ?: entriesFor(instanceId).map { it.baseModel.id }.distinct()
+        val results = java.util.concurrent.ConcurrentHashMap<String, ai.tama.providers.GabiModelTest.Result>()
+        val paid = when {
+            ai.tama.providers.GabiModelTest.alwaysCharges(live.providerType, base) -> ids.toSet()
+            live.providerType == ProviderType.openRouter -> ai.tama.providers.GabiModelTest.openRouterPaid()
+            else -> emptySet()
+        }
+        ids.filter { it in paid }.forEach {
+            results[it] = ai.tama.providers.GabiModelTest.Result.CHARGES
+            onResult(it, ai.tama.providers.GabiModelTest.Result.CHARGES)
+        }
+        // Quatro de cada vez, para não esbarrar no limite por minuto.
+        for (group in ids.filter { it !in paid && ai.tama.providers.GabiModelTest.testable(it) }.chunked(4)) {
+            kotlinx.coroutines.coroutineScope {
+                group.forEach { id ->
+                    launch {
+                        ai.tama.providers.GabiModelTest.test(live.providerType, base, key, id)?.let {
+                            results[id] = it
+                            onResult(id, it)
+                        }
+                    }
+                }
+            }
+        }
+        return results
     }
 
-    /** "Usar somente gratuitos": oculta os modelos pagos deste provedor. Devolve quantos sobraram. */
-    fun gabiUseOnlyFree(instanceId: String): Int {
+    /**
+     * Guarda a escolha do cadastro e oculta o que não deve ser usado: sempre os não liberados e,
+     * em "somente gratuitos", também os que cobram.
+     */
+    internal fun gabiApplyChoice(
+        instanceId: String, onlyFree: Boolean, results: Map<String, ai.tama.providers.GabiModelTest.Result>,
+    ): Int {
+        gabiPrefs().edit().putBoolean(instanceId, onlyFree).apply()
         val live = instance(instanceId) ?: return 0
-        // Guarda a escolha, para uma atualização da lista não trazer modelos pagos de volta.
-        if (tamaHasFreeCatalogue(live)) setTamaImportFreeOnly(instanceId, true)
-        val current = instance(instanceId) ?: return 0
-        val paid = entriesFor(instanceId).filter { !it.isHidden && !gabiIsFree(current, it.model.id) }
-        paid.forEach { updateEntry(it.copy(isHidden = true)) }
+        // Imagem não é pedida no teste (criaria uma imagem, talvez paga). Em "somente gratuitos"
+        // ficam a do Agnes e as que a OpenRouter informa sem preço.
+        val imageKept = AgnesImages.account(live) || live.providerType == ProviderType.openRouter
+        entriesFor(instanceId).forEach { entry ->
+            val result = results[entry.baseModel.id]
+            val untestedImage = result == null && !imageKept &&
+                listOf("image", "imagen", "veo", "dall").any { it in entry.baseModel.id.lowercase() }
+            if (result == null && !untestedImage) return@forEach
+            val hide = result == ai.tama.providers.GabiModelTest.Result.BLOCKED ||
+                (onlyFree && (result == ai.tama.providers.GabiModelTest.Result.CHARGES || untestedImage))
+            if (entry.isHidden != hide) updateEntry(entry.copy(isHidden = hide))
+        }
         return entriesFor(instanceId).count { !it.isHidden }
     }
 
@@ -2895,7 +2951,9 @@ class ProviderRepository(private val context: Context) {
             val currentIds = nmEligibleFreeIds(instance, System.currentTimeMillis()).orEmpty()
             // An unconfirmed row is not an approved or selectable free route.
             val catalogueModels = if (AgnesImages.account(instance)) models + AgnesImages.models.map { it.metadata() } else models
-            val visible = catalogueModels.distinctBy { it.id }.filter { gabiIsFree(instance, it.id) }
+            val visible = ai.tama.pricing.FreeModelList.filterForDisplay(catalogueModels.distinctBy { it.id }, true) {
+                tamaProviderModelStatus(instance, it.id)
+            }
             val config = workingCopy()
             val additions = FreeModelImport.additions(instance.id, config.modelEntries, visible)
             config.modelEntries.addAll(additions)

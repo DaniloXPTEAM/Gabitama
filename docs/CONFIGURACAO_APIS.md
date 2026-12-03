@@ -5,8 +5,12 @@ onde a criação de imagem funciona, e o código desta base. Sem chaves aqui.
 
 ## Regra do dono (atualizada em 03/12; substitui o que havia antes)
 1. A única coisa que a pessoa configura são **os provedores**: escolhe na lista e põe a chave.
-2. **Uma única trava**, no cadastro: aparece a lista de modelos e o botão "Usar somente
-   gratuitos", que oculta os outros. Pago é o que se sabe que cobra; não existe "não confirmado".
+2. **Uma única trava**, no cadastro: o teste da chave faz um pedido a cada modelo no próprio
+   provedor e mostra "funciona", "cobra" ou "não liberado"; "Usar somente gratuitos" oculta os
+   outros. **Nenhuma lista de preços guardada no app decide.** Modelo novo é testado quando chega.
+   Código: `ai/tama/providers/GabiModelTest.kt`.
+   Limites: numa conta com cobrança ligada (Groq, Gemini, NVIDIA) a resposta atendida não diz se
+   foi cobrada; Anthropic, OpenAI e xAI contam sempre como pagos; imagem não é pedida no teste.
 3. No uso não há trava nenhuma: sem autorização por modelo, sem configuração de modelo de
    imagem/voz/visão, sem aviso de custo, sem provedor na conversa. No máximo escolher o modelo
    (opcional) e o nível de esforço, pelo menu.

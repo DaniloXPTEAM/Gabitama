@@ -130,14 +130,24 @@ fun ProvidersScreen(navController: NavController) {
     var aviso by remember { mutableStateOf<String?>(null) }
     var modelosDe by remember { mutableStateOf<ProviderInstance?>(null) }
     var buscando by remember { mutableStateOf(false) }
+    var resultados by remember { mutableStateOf(mapOf<String, ai.tama.providers.GabiModelTest.Result>()) }
+    var testando by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val escopo = rememberCoroutineScope()
 
     fun abrirModelos(p: ProviderInstance) {
         val r = repo ?: return
         modelosDe = p
         buscando = true
-        escopo.launch {
+        resultados = emptyMap()
+        testando?.cancel()
+        testando = escopo.launch {
             runCatching { r.refreshModelsInBackground(p).join() }
+            // O teste da chave: um pedido a cada modelo, com o resultado aparecendo na lista.
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    r.gabiTestModels(p.id) { id, res -> escopo.launch { resultados = resultados + (id to res) } }
+                }
+            }
             buscando = false
         }
     }
@@ -292,35 +302,42 @@ fun ProvidersScreen(navController: NavController) {
     modelosDe?.takeIf { repo != null }?.let { p ->
         val r = repo!!
         val config by r.config.collectAsState()
-        val visiveis = config.modelEntries.filter { it.providerInstanceId == p.id && !it.isHidden }
+        val modelos = config.modelEntries.filter { it.providerInstanceId == p.id }
+        fun aplicar(soGratuitos: Boolean) {
+            val achados = resultados
+            modelosDe = null
+            escopo.launch {
+                // A gravação não pode ser na linha da tela.
+                val sobraram = withContext(Dispatchers.IO) { runCatching { r.gabiApplyChoice(p.id, soGratuitos, achados) }.getOrDefault(0) }
+                aviso = "${p.label}: $sobraram modelos em uso."
+            }
+        }
         AlertDialog(
             onDismissRequest = { modelosDe = null },
             containerColor = SurfaceDark,
             title = { Text("Modelos de ${p.label}", color = CyanAccent) },
             text = {
                 Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                    if (buscando) {
-                        Text("Buscando os modelos…", color = TextSecondary)
-                    } else {
-                        Text("${visiveis.size} modelos em uso", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
-                        visiveis.forEach { e ->
-                            Text(e.model.id, color = TextPrimary, style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(vertical = 2.dp))
+                    Text(
+                        if (buscando) "Testando a chave em cada modelo… ${resultados.size} de ${modelos.size}"
+                        else "Teste terminado: ${resultados.count { it.value == ai.tama.providers.GabiModelTest.Result.WORKS }} funcionam, " +
+                            "${resultados.count { it.value == ai.tama.providers.GabiModelTest.Result.CHARGES }} cobram, " +
+                            "${resultados.count { it.value == ai.tama.providers.GabiModelTest.Result.BLOCKED }} não liberados.",
+                        color = TextSecondary, style = MaterialTheme.typography.bodySmall
+                    )
+                    modelos.forEach { e ->
+                        val res = resultados[e.baseModel.id]
+                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            Text(e.baseModel.id, color = TextPrimary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
+                            Text(res?.rotulo ?: "", color = if (res == ai.tama.providers.GabiModelTest.Result.WORKS) SuccessGreen else TextSecondary,
+                                style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
             },
-            confirmButton = {
-                TextButton(enabled = !buscando, onClick = {
-                    modelosDe = null
-                    escopo.launch {
-                        // A gravação não pode ser na linha da tela.
-                        val sobraram = withContext(Dispatchers.IO) { runCatching { r.gabiUseOnlyFree(p.id) }.getOrDefault(0) }
-                        aviso = "${p.label}: somente gratuitos ($sobraram modelos)."
-                    }
-                }) { Text("Usar somente gratuitos", color = CyanAccent) }
-            },
-            dismissButton = { TextButton(onClick = { modelosDe = null }) { Text("Usar tudo", color = TextSecondary) } }
+            confirmButton = { TextButton(enabled = !buscando, onClick = { aplicar(true) }) { Text("Usar somente gratuitos", color = CyanAccent) } },
+            dismissButton = { TextButton(enabled = !buscando, onClick = { aplicar(false) }) { Text("Usar tudo", color = TextSecondary) } }
         )
     }
 
