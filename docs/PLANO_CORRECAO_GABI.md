@@ -1,87 +1,59 @@
-# Gabi 4 (Gabi HB) — plano em 4 etapas (02/12/2026)
+# Gabi V4 — plano de ação para terminar (atualizado em 02/12/2026, 21h55)
 
-Definido pelo dono. São quatro etapas, nem mais nem menos. Não se começa do zero:
-aproveita-se o que já está no aplicativo atual (a Gabi 4), que tem o TAMA V2 como base.
+Quatro etapas definidas pelo dono, nem mais nem menos. Não se começa do zero. A personagem é
+só a Gabi, uma criança. Nada é marcado como pronto sem teste no aparelho.
+Detalhes de APIs: [CONFIGURACAO_APIS.md](CONFIGURACAO_APIS.md).
 
-A personagem é só a Gabi, uma criança, sem mascote. A cor marrom pode ficar.
-Nada é marcado como pronto sem ter sido testado no aparelho.
+## Onde parou
+- Aplicativo instalado no aparelho: **Gabi HB**, a Gabi 2 (Live) inteira, com o TAMA V2 atrás
+  (ícone de computador). Código no `main` do `DaniloXPTEAM/Gabitama` (público).
+- APK: `Projeto Gabi\4-Gabi4\aplicativos\Gabi-HB-versao-final.apk`, assinado com a chave do
+  computador do dono (cópia em `Backup-celular\chave-de-assinatura-apps`). Atualizações
+  assinadas com ela instalam por cima sem perder dados.
 
-## Etapa 1 — trazer da Gabi 2 (Live) o que funciona
-- [ ] Voz alta e clara, pelo alto-falante principal (feito no código, falta ouvir)
-- [ ] Tocar na Gabi começa a conversa, sem botão e sem texto (feito no código, falta testar)
-- [ ] Uma só voz, a do Gemini Live, sem voz de robô
-- [ ] Tela principal limpa: Gabi grande, sem texto técnico e sem botões repetidos
-- [ ] Rosto da Gabi na barra de baixo, no lugar do robô
-- [ ] Chat sem mostrar nem ler "#" e "*"
-- [ ] Quarto com as animações dela (andar, folhear, piscar) e o vídeo de entrada
-- [ ] Imagens sem corte e tela de alimentar corrigida
-- [ ] Funções por voz: ligar, agenda, e-mail, notificações, clima, pesquisa, Spotify,
-      YouTube, Bluetooth, foto, compartilhar e configurações
+## Etapa 1 — trazer da Gabi 2: FEITA, com testes pendentes
+Testado no aparelho: tela inicial e animação; Quarto com vídeo de entrada e animação; botão
+Início; teclado no chat; clima por escrito; conexão da voz; cor marrom; cadastro de provedor
+do Tama abre a lista (não volta mais).
+Confirmado pelo dono: voz normal, WhatsApp, abrir e pesquisar no YouTube, clima, hora.
+Falta o dono confirmar: volume no máximo, ligar, agenda, lembrete, notificações, Spotify,
+Bluetooth, foto.
 
-Referência: `Jarvis-Projeto` (privado), ramo `main`, pasta `android/`.
-Este repositório é **privado** desde 02/12/2026, por decisão do dono, para poder receber o código da Gabi 2.
-
-## Etapa 2 — trazer do TAMA V2
-- [ ] Criar imagem (com Agnes)
-- [ ] O computador da Gabi: ver o que há nele, abrir, instalar aplicativos e usar
-- [ ] Navegador próprio, abrindo os sites que ela criar
-- [ ] Arquivos e comandos no computador dela
-
-Referência: `tama-v2`, ramo `arena/cfeb18b9-tama-v2` (já está na base deste aplicativo;
-falta o acesso a partir da Gabi).
+## Etapa 2 — trazer do TAMA V2: PRÓXIMA
+Nesta ordem:
+1. **Provedores nos Ajustes da Gabi**, com o estilo, a organização e as cores da Gabi: um
+   quadro com os que estão em uso e o botão "Adicionar / ver mais", que abre a lista completa
+   de provedores do Tama **redesenhada no mesmo estilo** (nada parecido com a lista atual).
+2. **Copiar a configuração que já funciona** do Tama V2 Test (5 provedores, grupos e
+   autorizações; cópia local em `Backup-celular\config-tama-v2-test-02-12`) e cadastrar as chaves.
+3. **Roteamento automático** ligado à conversa e à voz da Gabi (`ai/tama/router`): a pessoa só
+   cadastra provedores; o app escolhe e reveza.
+4. **Imagem** com Agnes, direto, sem pedir permissão a cada vez; avisar no limite por minuto;
+   **recusar nudez e conteúdo sexual**.
+5. **Computador**: o ícone abre uma conversa (rosto dela no alto), sem boas-vindas do Tama;
+   navegador, arquivos, comandos e instalar aplicativos.
+6. **Segunda página de Ajustes** (arrastar): Soul, avatar, memória, arquivos de sistema
+   (SOUL, USER, GLOBAL, FEED PREFERENCE, HEARTBEAT), rotinas e metas, habilidades, conectores,
+   mãos, computadores, agentes de código, variáveis de ambiente, uso de tokens. Em português.
+7. **Avatar**: a Gabi é a principal; dragãozinho e os outros prontos como opção, cada um com o
+   botão "Usar este".
 
 ## Etapa 3 — conciliação e correções
-- [ ] Uma só memória, um só cadastro de chaves, um só chat
-- [ ] Metas: texto legível e gravando
-- [ ] Nomes na tela: "Gabi HB"; nada de "GabiTama" ou "Tama" visível
-- [ ] Correções que aparecerem ao juntar
+- Abertura: vídeo de apresentação (o dono vai gerar no Flow; por enquanto, o do Quarto) e uma
+  janela "o que a Gabi faz" com OK.
+- Uma só memória (a antiga, 18 mensagens, está no banco do app e não aparece na tela nova),
+  um só cadastro de chaves, um só chat.
+- Textos e cadastro temporário com o nome da Gabi, não "TAMA AI"; versão "Gabi V4".
+- Todas as telas vindas do Tama com o estilo e as cores da Gabi.
+- Ela escolher e abrir um vídeo do YouTube (hoje só abre a busca).
+- Ver o que o dono sentiu falta em relação à última versão do Tama V2.
+- Apagar as telas antigas da primeira GabiTama que ficaram sem uso.
 
 ## Etapa 4 — testes no aparelho
-- [ ] Cada item das etapas 1 a 3 testado no aparelho do dono, um por um
+Cada item das etapas 1 a 3, um por um, com o dono.
 
-## Já comprovado antes deste plano
-Memória antiga importada e conferida no aparelho; 3 testes do banco aprovados em emulador;
-4 chaves cadastradas; app instalado assinado com a chave do computador do dono.
-
-## Pedidos do dono após testar a Gabi 2 dentro da V4 (02/12, noite)
-
-Já confirmado por ele no aparelho: voz normal, WhatsApp, abrir o YouTube e pesquisar, clima,
-hora, e o acesso ao computador (Tama). A versão continua sendo a **Gabi V4**.
-
-### Etapa 2 (o que vem do TAMA V2)
-- [ ] O ícone de computador abre uma **conversa** como a do Tama (rosto dela no alto), sem as
-      telas de boas-vindas do Tama
-- [ ] **Ajustes da Gabi** ganham a parte de provedores: lista dos cadastrados e botão
-      "Adicionar provedor" com a lista completa do Tama
-- [ ] **Segunda página de ajustes** (arrastar para o lado) com: Soul, avatar, memória,
-      arquivos de sistema (SOUL, USER, GLOBAL, FEED PREFERENCE, HEARTBEAT), rotinas e metas,
-      habilidades, conectores, mãos, computadores, agentes de código, variáveis de ambiente
-      e uso de tokens. Em português.
-- [ ] Avatar: a Gabi é a principal (onde hoje seria o dragão). O dragãozinho e os outros já
-      prontos ficam como opção, cada um com o botão "Usar este", que o traz para a tela.
-      Aceitar clipe próprio. Nada além disso por enquanto.
-- [ ] Sem configurar à mão "modelo que enxerga": o app escolhe, entre os provedores ligados,
-      um que faça a tarefa e passa ao próximo se falhar (roteamento)
-
-### Etapa 3 (conciliação e correções)
-- [ ] Abertura: um **vídeo** de apresentação e uma **janela com o que a Gabi faz** (no estilo
-      da boas-vindas do Tama, com o jeito da Gabi); a pessoa dá OK e cai na tela principal
-- [ ] Cadastro temporário aparece como da Gabi, não "TAMA AI"
-- [ ] Todas as telas vindas do Tama com as cores e o estilo da Gabi (sem o amarelo)
-- [ ] Nome da versão: "Gabi V4" no lugar de "Tama 1.0.9 teste"
-- [ ] Ela escolher e abrir um vídeo do YouTube (hoje só abre a busca)
-- [ ] Verificar o que da última versão do Tama V2 não veio (o dono precisa apontar os itens)
-
-## Achado em 02/12 (noite): por que o Agnes funciona no Tama V2 Test
-O código da Gabi V4 contém tudo o que há no Tama V2 Test instalado (faltam só 8 arquivos de
-animação do bichinho). A diferença é configuração: lá há 5 provedores cadastrados
-(OpenRouter, Groq, NVIDIA, Google Gemini e "Agnes Imagem" em https://apihub.agnes-ai.com/v1),
-180 modelos e grupos de revezamento. Fazer (etapa 2): levar essa configuração para a V4 e
-cadastrar as chaves (estão com o dono; não ficam no repositório).
-
-### Criação de imagem na Gabi (conferido no Tama V2 Test, 02/12)
-- Caminho: o chat reconhece o pedido, usa a ferramenta `image_generation` e o provedor
-  "Agnes Imagem", modelo `agnes-image-2.1-flash`.
-- O dono informa que essa chave **não cobra**, só limita imagens por minuto: na Gabi, criar
-  direto, sem pedir permissão a cada imagem; no limite, avisar e tentar depois.
-- Obrigatório: a Gabi é uma criança e o app é usado em casa. **Recusar nudez e conteúdo sexual.**
+## Avisos para quem continuar
+- "Está no código" não é "funciona".
+- A compilação leva 20 a 25 minutos (GitHub, só no `main`; mudanças apenas em `.md` não
+  compilam). O repositório fica público por decisão do dono.
+- Nunca gravar chaves no código.
