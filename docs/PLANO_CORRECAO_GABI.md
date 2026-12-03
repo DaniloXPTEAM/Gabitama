@@ -138,3 +138,11 @@ Cada item das etapas anteriores, um por um, com o dono.
 - A compilação leva 20 a 25 minutos (GitHub, só no `main`; mudanças apenas em `.md` não
   compilam). O repositório fica público por decisão do dono.
 - Nunca gravar chaves no código.
+
+## Etapa 6 — a Gabi em miniatura no celular (depois dos testes)
+Corpo inteiro, tamanho padrão de um ícone (ajustável nos Ajustes), por cima dos outros
+aplicativos: andar, ficar parada, falar, brincar; tocar abre o app, que continua rodando e
+ouvindo. Mais adiante: olhar a tela quando pedirem e opinar com a personalidade dela.
+Referência do dono: o mascote dele, Kirana, feito para o Clawd on Desk
+(`C:\CRiando coisa nova\Central\kirana`, programa `montar_tema.py`).
+

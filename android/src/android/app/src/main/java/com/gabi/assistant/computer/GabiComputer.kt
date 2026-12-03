@@ -90,7 +90,7 @@ object GabiComputer {
         )
         GabiExport.saveWork(context, session, since)
         // Terminou de verdade = a última mensagem é uma resposta final, sem erro e sem ferramenta pendente.
-        val last = history().drop(before).lastOrNull()
+        val last = history().drop(before).lastOrNull { it.role == "assistant" || it.partsJson.contains("\"toolResult\"") }
         val finished = last != null && last.role == "assistant" && last.errorInfo.isNullOrBlank() &&
             !last.partsJson.contains("\"toolUse\"") && !result.responseText.isNullOrBlank()
         if (!result.timedOut && result.responseText != "no_provider_resolved_in_5s" && !finished) {
