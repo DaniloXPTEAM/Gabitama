@@ -143,7 +143,6 @@ fun HomeScreen(
                             translationY = if (ativa) -3.dp.toPx() * passo else 0f
                             rotationZ = if (ouvindo) 4f * passo else 0f
                         }
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(48.dp))
                         .pointerInput(Unit) {
                             detectTapGestures(onTap = { chatViewModel.toggleContinuousMode() })
                         }

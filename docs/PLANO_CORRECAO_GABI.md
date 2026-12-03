@@ -239,3 +239,18 @@ Ordem das etapas: 3 (esta) → 4 tela do computador estilo tablet → 5 testes n
 Ideia a avaliar (não começada): computador externo em máquina virtual gratuita. O repositório já traz o
 agente de computador que roda em servidor (`Dockerfile`, `docker-compose.yml`, `nanomuse serve`).
 Falta conferir se cabe em 1 GB e como o aplicativo se conecta a ele sem o Gabi Cloud.
+
+## 03/12, 20h30 — ligação testada pelo dono e fundo dos mascotes
+
+- Ligação para contato: ela achava o contato, mas o Android abria "Completar ação usando". Corrigido no
+  código: liga pelo sistema de telefonia; o discador, quando usado, é o aplicativo de telefone padrão.
+- Mascotes (4 do Tama e o Dragãozinho) sem fundo branco.
+- Visto nos registros, a conferir no teste: na conversa por voz ela diz "ligando" antes de perguntar, e
+  repete a frase depois do "sim".
+
+## Futuro (registrado a pedido do dono em 03/12; não começar sem ele pedir)
+
+Gabi fazer a ligação e conversar: "liga para a Luciane e avisa que vou atrasar" — ela liga, dá o aviso,
+conversa e anota o recado. A ideia é ser pelo WhatsApp. O caminho oficial que apareceu é a Calling API do
+WhatsApp Business: exige número comercial, a pessoa autorizar receber ligação e um servidor; é preciso ler
+os termos da Meta sobre uso de IA antes de planejar.

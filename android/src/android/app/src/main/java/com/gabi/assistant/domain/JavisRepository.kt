@@ -859,8 +859,7 @@ class JavisRepository @Inject constructor(
             )?.use { if (it.moveToFirst()) it.getString(0) else null }
         }.getOrNull()
         if (number != null) return callNumber(number)
-        val dialer = Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(dialer) }
+        openDialer(null)
         return "Não achei $name nos seus contatos. Abri o discador."
     }
 
@@ -868,16 +867,22 @@ class JavisRepository @Inject constructor(
         val uri = Uri.fromParts("tel", number.filter { it.isDigit() || it in "+*#" }, null)
         val allowed = context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
-        fun open(action: String) = runCatching {
-            context.startActivity(Intent(action, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.isSuccess
-        if (allowed && open(Intent.ACTION_CALL)) return null
-        return if (open(Intent.ACTION_DIAL)) {
+        // Pelo sistema de telefonia: um Intent de ligar abre "Completar ação usando" e para ali.
+        if (allowed && runCatching { telecom().placeCall(uri, null) }.isSuccess) return null
+        return if (openDialer(uri)) {
             "Abri o discador com o número, é só tocar em ligar. Para eu ligar sozinha, permita o Telefone nas permissões."
         } else {
             "Não consegui abrir a ligação neste celular."
         }
     }
+
+    private fun telecom() = context.getSystemService(android.telecom.TelecomManager::class.java)
+
+    /** Abre o aplicativo de telefone do aparelho, sem perguntar qual usar. */
+    private fun openDialer(uri: Uri?): Boolean = runCatching {
+        val intent = Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent.setPackage(telecom().defaultDialerPackage))
+    }.isSuccess
 
     fun setAlarm(description: String) {
         val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
