@@ -11,6 +11,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
@@ -24,6 +27,9 @@ object GabiImage {
     const val MARK = "[[imagem]]"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _since = MutableStateFlow<List<Long>>(emptyList())
+    /** Quando começou cada desenho em andamento, para a tela mostrar o tempo. */
+    val since = _since.asStateFlow()
 
     /** Pedir a imagem falando já é a autorização; não há segunda pergunta. */
     private val gate = object : MediaImageGate {
@@ -38,6 +44,8 @@ object GabiImage {
     /** [post] grava na conversa uma mensagem com imagem; [say] fala um aviso de erro. */
     fun start(context: Context, prompt: String, post: suspend (String) -> Unit, say: suspend (String) -> Unit): String {
         val app = context.applicationContext
+        val started = System.currentTimeMillis()
+        _since.update { it + started }
         scope.launch {
             try {
                 val path = create(app, prompt)
@@ -47,6 +55,8 @@ object GabiImage {
                 throw e
             } catch (e: Exception) {
                 say("Não consegui criar a imagem agora.")
+            } finally {
+                _since.update { it - started }
             }
         }
         return "Estou desenhando. Já mostro aqui."
@@ -59,6 +69,8 @@ object GabiImage {
             JSONObject().put("prompt", prompt).toString(), "Imagem",
             File(context.filesDir, "minis-sessions/$session/attachments"),
         ) { text, size -> handler.generateImage(text, size, session, personShortcut = true) }
-        return result.imageFilePath.takeIf { result.success }
+        val path = result.imageFilePath.takeIf { result.success }
+        if (path != null) GabiExport.save(context, File(path))
+        return path
     }
 }

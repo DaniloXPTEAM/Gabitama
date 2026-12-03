@@ -190,7 +190,8 @@ class ModelHealth(private val clockMillis: () -> Long) {
         val at = now()
         prune(at)
         val validRetry = retryAfterSeconds?.takeIf { it >= 0 }
-        val accountBlocked = reason == Failure.AUTH || reason == Failure.QUOTA ||
+        // Gabi V4: a cota é por modelo; os outros modelos do mesmo provedor continuam valendo.
+        val accountBlocked = reason == Failure.AUTH || (reason == Failure.QUOTA && !modelScopedRateLimit) ||
             reason == Failure.NO_CREDIT || reason == Failure.SPEND_LIMIT ||
             (reason == Failure.RATE_LIMIT && !modelScopedRateLimit)
         val wait = when {

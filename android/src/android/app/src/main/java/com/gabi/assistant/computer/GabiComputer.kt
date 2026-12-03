@@ -82,19 +82,25 @@ object GabiComputer {
         val session = sessionId(context)
         // A resposta lida depois é a última da conversa: sem esta contagem, uma tarefa que falhou
         // seria entregue com o resultado da anterior.
-        suspend fun replies() = (context as MinisApp).chatRepository.dao.loadMessages(session).count { it.role == "assistant" }
-        val before = replies()
+        suspend fun history() = (context as MinisApp).chatRepository.dao.loadMessages(session)
+        val before = history().size
+        val since = System.currentTimeMillis()
         val result = HeadlessChatRunner.prompt(
             context, session, task, wait = true, timeoutMs = LIMIT_MS, profile = profile,
         )
-        if (!result.timedOut && result.responseText != "no_provider_resolved_in_5s" && replies() <= before) {
-            return "Não consegui terminar no meu computador. Abra o computador para ver o que aconteceu."
+        GabiExport.saveWork(context, session, since)
+        // Terminou de verdade = a última mensagem é uma resposta final, sem erro e sem ferramenta pendente.
+        val last = history().drop(before).lastOrNull()
+        val finished = last != null && last.role == "assistant" && last.errorInfo.isNullOrBlank() &&
+            !last.partsJson.contains("\"toolUse\"") && !result.responseText.isNullOrBlank()
+        if (!result.timedOut && result.responseText != "no_provider_resolved_in_5s" && !finished) {
+            return "Parei no meio da tarefa no meu computador. Os arquivos que fiz estão lá; abra para ver ou peça para eu continuar."
         }
         val text = result.responseText?.trim().orEmpty()
         return when {
             result.timedOut -> "A tarefa no computador está demorando. Abra o computador para acompanhar."
             text == "no_provider_resolved_in_5s" -> "Meu computador não achou nenhum provedor. Cadastre um em Ajustes."
-            text.isEmpty() -> "Terminei no computador. Abra o computador para ver o resultado."
+            text.isEmpty() -> "Parei no meio da tarefa no meu computador."
             else -> "Terminei no computador.\n\n$text"
         }
     }

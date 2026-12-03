@@ -492,7 +492,8 @@ object SystemPromptBuilder {
         val style = (file?.metadata?.style ?: "").trim()
 
         val identity = IDENTITY_TEMPLATE.replace("{name}", name)
-        val identityTrimmed = identity.trimEnd()
+        val identityTrimmed = identity.trimEnd() +
+            "\n\nResponda sempre em português do Brasil, inclusive os títulos das ferramentas (tool_title)."
 
         // [T-soul-hint] Fixed hint telling the model how SOUL fields can be
         // changed. Always appended (with or without a personality body) so

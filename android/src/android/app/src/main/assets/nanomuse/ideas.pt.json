@@ -1,0 +1,241 @@
+{
+ "sections": [
+  {
+   "id": "travel",
+   "title": "Viagens",
+   "ideas": [
+    {
+     "id": "train-watch",
+     "emoji": "🚄",
+     "title": "Diga para onde vai e quando; eu fico de olho em vagas e preços menores.",
+     "body": "Preparo as ferramentas de busca no meu computador, confiro trens, classes e disponibilidade quantas vezes quiser e aviso assim que abrir. Reservar e pagar ficam com você.",
+     "kind": "GOAL",
+     "category": "other",
+     "prompt": "Quero acompanhar uma rota de trem: pergunte a origem, o destino, a data e a janela de horário aceitável, e crie uma meta que confira a disponibilidade regularmente."
+    },
+    {
+     "id": "trip-plan",
+     "emoji": "🗺️",
+     "title": "Diga a cidade e quantos dias; eu monto um roteiro pronto para seguir.",
+     "body": "Clima, horários e tempo de deslocamento viram um plano dia a dia salvo na Biblioteca. Mude uma frase e eu reorganizo o resto.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a planejar uma viagem. Pergunte para onde, quantos dias, com quem, o orçamento aproximado e o estilo que gosto, e me dê um roteiro dia a dia em um arquivo."
+    },
+    {
+     "id": "commute-brief",
+     "emoji": "🚦",
+     "title": "Antes de sair, toda manhã, eu conto o trânsito, o clima e o primeiro compromisso.",
+     "body": "Uma rotina da manhã: confiro o clima, o trânsito do seu caminho, olho a agenda e resumo a manhã em três frases.",
+     "kind": "ROUTINE",
+     "time": "07:30",
+     "prompt": "Resumo da manhã: confira o clima e o trânsito de hoje, leia minha agenda e diga em no máximo cinco frases as três coisas mais importantes e o que levar."
+    },
+    {
+     "id": "parcel-track",
+     "emoji": "📦",
+     "title": "Mande o código de rastreio; eu digo onde está a encomenda e quando chega.",
+     "body": "Acompanho o rastreio da transportadora, aviso cada atualização e lembro você de ficar com o telefone por perto no dia da entrega.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a rastrear uma encomenda. Pergunte o código e a transportadora, confira a situação agora e crie uma rotina que confira toda manhã e me lembre na véspera da entrega."
+    }
+   ]
+  },
+  {
+   "id": "work",
+   "title": "Trabalho",
+   "ideas": [
+    {
+     "id": "meeting-prep",
+     "emoji": "📝",
+     "title": "Dez minutos antes de uma reunião, deixo o contexto e as perguntas prontos.",
+     "body": "Leio o título e os participantes na agenda, vejo o que já conversamos e o que está na Biblioteca e entrego uma página: objetivo, pontos a falar e três perguntas que valem a pena.",
+     "kind": "ROUTINE",
+     "time": "08:50",
+     "prompt": "Veja as reuniões da minha agenda hoje e prepare uma página para cada uma: o objetivo, os pontos que devo falar e três perguntas que valem a pena."
+    },
+    {
+     "id": "weekly-review",
+     "emoji": "📊",
+     "title": "Toda sexta à tarde eu reviso o que você fez na semana e o que vem pela frente.",
+     "body": "A partir das nossas conversas, da agenda e das minhas anotações, listo o que foi feito, o que ficou e três prioridades da próxima semana, num rascunho pronto para enviar.",
+     "kind": "ROUTINE",
+     "time": "17:00",
+     "prompt": "Escreva minha revisão semanal: pelas conversas desta semana, minha agenda e o que você lembra, liste o que foi concluído, o que está em aberto e três prioridades da próxima semana. Salve em um arquivo Markdown."
+    },
+    {
+     "id": "inbox-triage",
+     "emoji": "📬",
+     "title": "Jogue um monte de mensagens ou e-mails; eu separo e rascunho as respostas.",
+     "body": "Cole textos ou capturas de tela. Separo em \"responder hoje\", \"nesta semana\" e \"só para saber\" e rascunho cada resposta para você só ajustar e enviar.",
+     "kind": "CHAT",
+     "prompt": "Vou te passar várias mensagens para organizar: separe em \"responder hoje / nesta semana / só para saber\" e rascunhe a resposta de cada uma que precisar. Peça primeiro que eu cole o conteúdo."
+    },
+    {
+     "id": "doc-digest",
+     "emoji": "📄",
+     "title": "Documentos longos, PDFs e páginas: eu leio e entrego a versão de três minutos.",
+     "body": "Deixe o arquivo numa pasta compartilhada ou mande o link. Você recebe as conclusões, os números principais e as decisões a tomar; pergunte o que quiser depois.",
+     "kind": "CHAT",
+     "prompt": "Tenho algo longo para você ler e resumir: peça o arquivo ou o link e me dê conclusões, números principais e decisões a tomar, no máximo cinco itens de cada."
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "title": "Dia a dia",
+   "ideas": [
+    {
+     "id": "price-watch",
+     "emoji": "🏷️",
+     "title": "Diga o que quer comprar; assim que chegar no seu preço, você fica sabendo.",
+     "body": "Confiro a página do produto de tempos em tempos, guardo o histórico de preços e aviso quando atingir o alvo. Pedir e pagar são com você.",
+     "kind": "GOAL",
+     "category": "finance",
+     "prompt": "Quero acompanhar o preço de um produto: peça o link ou o nome, o preço que quero pagar e de quanto em quanto tempo conferir, e crie uma meta que me avise quando baixar."
+    },
+    {
+     "id": "photo-sort",
+     "emoji": "🖼️",
+     "title": "Libere suas fotos e eu separo capturas e imagens pelo que há nelas.",
+     "body": "Com a galeria montada como pasta compartilhada, olho cada imagem (recibos, conversas, paisagens, documentos), guardo na pasta certa e anoto o que for importante.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a organizar minhas fotos: peça primeiro que eu libere a galeria nas pastas compartilhadas, depois separe por conteúdo (recibos, capturas, paisagens, documentos, outros) e liste o que fez."
+    },
+    {
+     "id": "meal-log",
+     "emoji": "🥗",
+     "title": "Fotografe o que come; eu estimo as calorias e mantenho o registro.",
+     "body": "Uma foto ou uma frase bastam: estimo nutrientes e calorias, registro na memória do dia e à noite dou um resumo com uma pequena sugestão para amanhã.",
+     "kind": "CHAT",
+     "prompt": "A partir de agora, registre minhas refeições: sempre que eu mandar foto ou descrição, estime calorias e nutrientes e anote na memória de hoje. Diga antes qual o melhor jeito de mandar."
+    },
+    {
+     "id": "subscriptions",
+     "emoji": "🔁",
+     "title": "Mande suas faturas; eu listo cada assinatura que cobra por mês e você decide o que cortar.",
+     "body": "Envie capturas ou extratos. Listo cada cobrança recorrente, a próxima data e o total no ano; você decide o que cancelar e eu acompanho cada cancelamento.",
+     "kind": "CHAT",
+     "prompt": "Revise minhas assinaturas: peça capturas de faturas ou extratos e liste cada cobrança recorrente, a próxima data, o total no ano e aponte as que talvez eu não precise."
+    }
+   ]
+  },
+  {
+   "id": "learn",
+   "title": "Aprendizado",
+   "ideas": [
+    {
+     "id": "daily-words",
+     "emoji": "🔤",
+     "title": "Cinco palavras novas toda manhã, um teste rápido à noite.",
+     "body": "Você escolhe o idioma e o nível; eu escolho palavras por tema, com exemplos e um truque para lembrar, testo à noite e trago de volta as que errou.",
+     "kind": "ROUTINE",
+     "time": "08:00",
+     "prompt": "Vocabulário diário: escolha cinco palavras novas para mim (pergunte antes o idioma, o nível e os temas), cada uma com definição, um exemplo e um truque para lembrar, e um teste das de ontem."
+    },
+    {
+     "id": "study-plan",
+     "emoji": "🎯",
+     "title": "Quer aprender algo? Divido em semanas e acompanho de verdade.",
+     "body": "Diga o objetivo e as horas disponíveis; monto de quatro a oito semanas, confiro o avanço toda semana e ajusto o ritmo para você terminar.",
+     "kind": "GOAL",
+     "category": "interests",
+     "prompt": "Quero aprender algo novo e não desistir: pergunte o quê, meu nível, horas por semana e o prazo, e crie uma meta com acompanhamento semanal."
+    },
+    {
+     "id": "explain",
+     "emoji": "💡",
+     "title": "Mande um conceito que não entendeu; eu explico com coisas que você já conhece.",
+     "body": "Pergunto o que você já sabe e começo daí, confiro com duas perguntas rápidas e deixo um cartão de revisão se quiser.",
+     "kind": "CHAT",
+     "prompt": "Há um conceito que não entendo: pergunte qual é e o que já sei de parecido, explique com comparações e confira com duas perguntas curtas."
+    },
+    {
+     "id": "reading-notes",
+     "emoji": "📚",
+     "title": "Terminou um livro? Transformo em anotações que você vai reler.",
+     "body": "Conte os destaques ou mande os trechos marcados. Escrevo notas organizadas na Biblioteca e lembro o que mais marcou você.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a anotar um livro: pergunte o título, as três coisas que mais me marcaram e as citações que quero guardar, e salve notas organizadas em Markdown."
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "title": "Família e amigos",
+   "ideas": [
+    {
+     "id": "birthdays",
+     "emoji": "🎂",
+     "title": "Aniversários e datas: aviso uma semana antes, com ideias de presente.",
+     "body": "Passe nomes e datas que eu guardo. Uma semana antes de cada uma, lembro você, com algumas direções de presente pelo que me contou.",
+     "kind": "CHAT",
+     "prompt": "Lembre os aniversários e datas das pessoas importantes para mim: peça a lista e as datas, guarde na memória de longo prazo e crie uma rotina que me avise uma semana antes."
+    },
+    {
+     "id": "keep-in-touch",
+     "emoji": "💬",
+     "title": "Perdeu contato com amigos? Uma vez por semana sugiro quem procurar e como começar.",
+     "body": "Passe a lista de quem quer manter por perto. Vou revezando e escrevo uma abertura natural com base na última conversa.",
+     "kind": "ROUTINE",
+     "time": "19:00",
+     "prompt": "Contato semanal: da minha lista de pessoas queridas, escolha quem está há mais tempo sem contato, me lembre e escreva uma abertura natural pelo que anotei da última conversa."
+    },
+    {
+     "id": "family-calendar",
+     "emoji": "📅",
+     "title": "Conte os planos da família que eu ponho na agenda e pego os conflitos.",
+     "body": "Aula das crianças, consulta, encontro no fim de semana: uma frase e está na agenda; se duas coisas baterem, aviso antes.",
+     "kind": "CHAT",
+     "prompt": "Me ajude com a agenda da família: vou contar os planos conforme surgirem; anote na agenda, confirme cada um antes de criar e avise conflitos."
+    },
+    {
+     "id": "gift-ideas",
+     "emoji": "🎁",
+     "title": "Descreva a pessoa e dou ideias de presente fora do óbvio.",
+     "body": "Orçamento, relação e o que anda curtindo: três perguntas e depois cinco direções, cada uma com o motivo.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a pensar num presente: pergunte para quem é, o orçamento, os interesses e o momento da pessoa, e dê cinco direções com uma linha de motivo cada."
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "title": "Mais ideias",
+   "ideas": [
+    {
+     "id": "id-renewal",
+     "emoji": "🪪",
+     "title": "Diga quando seus documentos vencem; preparo a renovação e a lista de papéis.",
+     "body": "Passaporte, habilitação, visto: anoto as datas, aviso três meses antes, listo documentos e o local e procuro horários quando possível.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a acompanhar a validade dos documentos: pergunte quais tenho e quando vencem, guarde na memória e crie um lembrete três meses antes com a lista da renovação."
+    },
+    {
+     "id": "personality-quiz",
+     "emoji": "❓",
+     "title": "Duas perguntinhas por dia; depois de uma semana conto o que notei sobre você.",
+     "body": "Perguntas leves, respostas rápidas. Guardo e, uma vez por semana, escrevo uma observação sobre suas preferências e seu ritmo.",
+     "kind": "ROUTINE",
+     "time": "21:00",
+     "prompt": "Duas perguntas por dia: pergunte sobre preferências, hábitos ou como as coisas vão (sem repetir), guarde na memória; todo domingo escreva uma observação sobre a minha semana."
+    },
+    {
+     "id": "event-plan",
+     "emoji": "🎉",
+     "title": "Diga a ocasião; monto a programação e rascunho o convite.",
+     "body": "Aniversário, confraternização, jantar de família: passe convidados, orçamento e data e receba o cronograma, a lista de compras e um convite pronto.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a planejar um evento: pergunte a ocasião, a data, quantas pessoas e o orçamento, e me dê o cronograma, a lista de tarefas e o texto do convite."
+    },
+    {
+     "id": "phone-cleanup",
+     "emoji": "🧹",
+     "title": "Deixe eu olhar minhas pastas; limpo o que sobra e organizo o resto.",
+     "body": "Listo arquivos grandes e repetidos, mostro antes e só faço quando você mandar; o que vale guardar vai para a Biblioteca.",
+     "kind": "CHAT",
+     "prompt": "Me ajude a arrumar a pasta de trabalho e as compartilhadas: liste arquivos grandes, repetidos e parados há muito tempo. Não apague nada antes de eu confirmar."
+    }
+   ]
+  }
+ ]
+}

@@ -641,7 +641,9 @@ class JavisRepository @Inject constructor(
                                 Log.w("JavisRepository", "ElevenLabs indisponível; tentando TTS Android")
                                 speakWithAndroidTts(text)
                             }
-                        } else speakWithAndroidTts(text)
+                        } else if (!com.gabi.assistant.voice.GeminiTts.speak(context, text) { _isSpeaking.value = true }) {
+                            speakWithAndroidTts(text)
+                        }
                     } finally {
                         abandonSpeakingAudioFocus()
                         _isSpeaking.value = false

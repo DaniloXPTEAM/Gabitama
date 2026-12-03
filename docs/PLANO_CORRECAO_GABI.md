@@ -74,6 +74,18 @@ Corrigir:
 Correções 1 a 5 escritas em 03/12 (GabiBrain com a ordem do dono; endereço local), a testar.
 Sem testar: Gabi usando o computador, imagem e andamento pela conversa dela, voz, ações do celular.
 
+## Teste de 03/12, versão 31c05a8
+Funcionou: conversa escrita; imagem na conversa; computador iniciado pela Gabi (arquivos criados);
+imagem no computador.
+Escrito depois, **não compilado**: não anunciar "terminei" sem terminar; cota esgotada bloqueia só o
+modelo; imagens aparecem em Mídia; Ideias e ferramentas em português; nome Gabi; resposta escrita
+na voz Kore (gemini-3.8-flash-tts); barra de tempo no desenho; cópia na pasta "Gabi" do celular.
+
+## Pedidos para depois (do dono)
+- Feed com as imagens dela, como uma rede social; conectar ao Instagram, Facebook e outras redes.
+- Chave do Gemini exclusiva para a Gabi 4 (a atual é de teste e também usada no CRM dele).
+- Manter o revezamento por modelo: primeiro outros modelos do Gemini; Groq é visto como mais fraco.
+
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
 - Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
   que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque

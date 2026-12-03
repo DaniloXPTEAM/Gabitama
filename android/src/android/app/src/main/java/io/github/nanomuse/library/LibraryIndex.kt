@@ -55,6 +55,15 @@ object LibraryIndex {
                     out += entry(f, ws, "/var/minis/workspace", sessionDir.name, titles[sessionDir.name])
                 }
             }
+            // Gabi V4: as imagens criadas ficam em "attachments"; também são mídia.
+            val attachments = File(sessionDir, "attachments")
+            if (attachments.isDirectory) {
+                walk(attachments, 0) { f ->
+                    if (f.extension.lowercase() in mediaExt) {
+                        out += entry(f, attachments, "/var/minis/attachments", sessionDir.name, titles[sessionDir.name])
+                    }
+                }
+            }
         }
         val shared = File(context.filesDir, "minis-global/shared")
         if (shared.isDirectory) {
