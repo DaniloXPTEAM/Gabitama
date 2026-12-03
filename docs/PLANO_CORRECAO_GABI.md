@@ -59,6 +59,20 @@ Nesta ordem:
 - Ver o que o dono sentiu falta em relação à última versão do Tama V2.
 - Apagar as telas antigas da primeira GabiTama que ficaram sem uso.
 
+## Testes no aparelho em 03/12 (versão e312d60)
+Funcionou: instalar por cima; teste da chave na Groq, Agnes, NVIDIA e OpenRouter; troca
+automática de provedor no computador; imagem (Agnes 2.1) no computador; arquivo HTML criado.
+
+Corrigir:
+1. Conversa escrita da Gabi: HTTP 404 (os dois modelos fixos da OpenRouter saíram). Ordem:
+   Gemini, Groq, NVIDIA, OpenRouter, endereços locais (FreeLLMAPI/roteadores), com ações em todos.
+2. Computador: falha depois de usar ferramenta não passa ao próximo provedor.
+3. Aviso "pode cobrar" na imagem; no máximo "usar uma vez".
+4. Imagem: só Agnes Image 2.1 Flash.
+5. Computador: nome "TAMA AI", cartão de estrela no GitHub, "TAMA AI Cloud", menu de perfil.
+6. Chave do Gemini no lado do computador falha (recadastrar e testar).
+Sem testar: Gabi usando o computador, imagem e andamento pela conversa dela, voz, ações do celular.
+
 ## Etapa 4 — tela do computador da Gabi (acrescentada pelo dono em 03/12)
 - Tela em estilo tablet/celular, no quarto dela, aberta ao tocar no computador: ver de verdade o
   que ela está fazendo (terminal, arquivos, navegador, linha do que está em andamento), com toque
