@@ -447,7 +447,7 @@ class ChatViewModel @Inject constructor(
                 val override = repository.executeConfirmedCommand(cmd)
                 currentCoroutineContext().ensureActive()
                 val reply = override ?: when (cmd.type) {
-                    CommandType.CALL_CONTACT -> "Ligando para ${cmd.target}…"
+                    CommandType.CALL_CONTACT, CommandType.CALL_NUMBER -> "Ligando para ${cmd.target}…"
                     CommandType.SET_ALARM -> "Configurando alarme…"
                     else -> "Pronto."
                 }

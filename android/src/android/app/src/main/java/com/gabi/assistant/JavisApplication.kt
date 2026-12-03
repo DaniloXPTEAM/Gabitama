@@ -9,6 +9,7 @@ import com.openminis.app.R
 object JavisApplication {
     const val CHANNEL_VOICE = "javis_voice"
     const val CHANNEL_REMINDERS = "gabi_reminders"
+    const val CHANNEL_COMPUTER = "gabi_computer_done"
 
     fun createNotificationChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -33,6 +34,13 @@ object JavisApplication {
                 enableVibration(true)
             }
             manager.createNotificationChannel(reminderChannel)
+
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_COMPUTER, "Computador da Gabi", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "Avisa quando a Gabi termina ou para uma tarefa no computador"
+                    enableVibration(true)
+                }
+            )
         }
     }
 }

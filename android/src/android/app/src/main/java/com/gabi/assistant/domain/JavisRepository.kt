@@ -687,8 +687,10 @@ class JavisRepository @Inject constructor(
      */
     suspend fun executeConfirmedCommand(cmd: ParsedCommand): String? {
         return when (cmd.type) {
-            CommandType.CALL_CONTACT -> { callContact(cmd.target); null }
-            CommandType.CALL_NUMBER -> { callNumber(cmd.target); null }
+            // Oito dígitos ou mais é um número, não o nome de um contato.
+            CommandType.CALL_CONTACT ->
+                if (cmd.target.count { it.isDigit() } >= 8) callNumber(cmd.target) else callContact(cmd.target)
+            CommandType.CALL_NUMBER -> callNumber(cmd.target)
             CommandType.SET_ALARM -> { setAlarm(cmd.target); null }
             CommandType.SEND_WHATSAPP -> whatsAppResultMessage(sendWhatsAppMessage(cmd.target, cmd.extra), cmd.target)
             else -> { executeCommand(cmd); null }
@@ -845,34 +847,36 @@ class JavisRepository @Inject constructor(
         return if (sent) WhatsAppSendResult.Success else WhatsAppSendResult.SendFailed
     }
 
-    fun callContact(name: String) {
-        val cursor = context.contentResolver.query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            arrayOf(
-                ContactsContract.CommonDataKinds.Phone.NUMBER,
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
-            ),
-            "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?",
-            arrayOf("%$name%"),
-            null
-        )
-        cursor?.use {
-            if (it.moveToFirst()) {
-                val number = it.getString(0)
-                val callIntent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$number"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                try { context.startActivity(callIntent) } catch (_: Exception) {}
-                return
-            }
-        }
-        val fallback = Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try { context.startActivity(fallback) } catch (_: Exception) {}
+    /** Devolve null quando a ligação saiu; senão, o que dizer à pessoa. */
+    fun callContact(name: String): String? {
+        val number = runCatching {
+            context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?",
+                arrayOf("%$name%"),
+                null
+            )?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull()
+        if (number != null) return callNumber(number)
+        val dialer = Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(dialer) }
+        return "Não achei $name nos seus contatos. Abri o discador."
     }
 
-    fun callNumber(number: String) {
-        val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$number"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try { context.startActivity(intent) } catch (_: Exception) {}
+    fun callNumber(number: String): String? {
+        val uri = Uri.fromParts("tel", number.filter { it.isDigit() || it in "+*#" }, null)
+        val allowed = context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        fun open(action: String) = runCatching {
+            context.startActivity(Intent(action, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
+        if (allowed && open(Intent.ACTION_CALL)) return null
+        return if (open(Intent.ACTION_DIAL)) {
+            "Abri o discador com o número, é só tocar em ligar. Para eu ligar sozinha, permita o Telefone nas permissões."
+        } else {
+            "Não consegui abrir a ligação neste celular."
+        }
     }
 
     fun setAlarm(description: String) {

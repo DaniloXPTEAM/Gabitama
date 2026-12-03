@@ -224,3 +224,18 @@ Achado: a cópia e restauração não parece incluir a memória e a conversa da 
   anterior e disse "Terminei". Em conversa nova o mesmo pedido criou o site (24 passos, sem erro).
 - Corrigido no código (sem versão nova ainda): coisa nova abre conversa nova; sem usar ferramenta
   não conta como feito (`GabiComputer.kt`).
+
+## 03/12, 20h — correções feitas no código (falta versão nova e teste no aparelho)
+
+- Computador: tarefa grande vira `PLANO.md` em fases, uma fase por resposta, até acabar (limite de
+  40 respostas ou 3 horas; desiste após 4 tentativas seguidas sem avançar). Conversa longa se resume sozinha.
+- Computador: presença em segundo plano durante a tarefa inteira.
+- Aviso com som e vibração quando termina ou para; o app pede a permissão de notificações.
+- Ligação: aceita número; sem a permissão de telefone abre o discador e diz isso, em vez de "Ligando".
+- Visto no teste: "liga para o numero ..." era recusado (só aceitava contato salvo).
+
+Ordem das etapas: 3 (esta) → 4 tela do computador estilo tablet → 5 testes no aparelho → 6 mini Gabi flutuante.
+
+Ideia a avaliar (não começada): computador externo em máquina virtual gratuita. O repositório já traz o
+agente de computador que roda em servidor (`Dockerfile`, `docker-compose.yml`, `nanomuse serve`).
+Falta conferir se cabe em 1 GB e como o aplicativo se conecta a ele sem o Gabi Cloud.

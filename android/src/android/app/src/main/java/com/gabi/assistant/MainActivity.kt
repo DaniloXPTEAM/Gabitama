@@ -1,6 +1,9 @@
 package com.gabi.assistant
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,6 +28,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         handleVoiceTriggerIntent(intent)
+
+        // Sem isto o Android 13+ não mostra o aviso de que o computador terminou.
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
 
         setContent {
             JavisTheme {

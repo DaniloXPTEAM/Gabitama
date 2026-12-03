@@ -1,10 +1,17 @@
 package com.gabi.assistant.computer
 
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.app.NotificationCompat
+import com.gabi.assistant.JavisApplication
 import com.openminis.app.MinisApp
+import com.openminis.app.data.AutoCompactPrefs
 import com.openminis.app.debug.HeadlessChatRunner
+import com.openminis.app.service.SessionActivityTracker
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,14 +28,30 @@ import kotlinx.coroutines.sync.withLock
  * O computador da Gabi. Ela é a agente mestra: manda a tarefa para cá, o agente do TAMA V2
  * trabalha sem abrir a tela (com todas as ferramentas) e a conversa com ela continua.
  * Um ajuste ("agora muda a cor") continua na conversa em que está; um pedido de coisa nova abre
- * outra, senão o modelo segue o assunto anterior.
+ * outra, senão o modelo segue o assunto anterior. Tarefa grande vira um plano em fases
+ * (PLANO.md) e ela chama uma fase de cada vez até acabar.
  */
 object GabiComputer {
     private const val PREFS = "gabi_computer"
     private const val SESSION = "session"
     private const val LAST = "last_result"
-    private const val LIMIT_MS = 15 * 60 * 1000L
+    private const val TURN_LIMIT_MS = 15 * 60 * 1000L
+    private const val TASK_LIMIT_MS = 3 * 60 * 60 * 1000L
+    private const val MAX_TURNS = 40
+    /** Tentativas seguidas sem avançar antes de desistir. */
     private const val ATTEMPTS = 4
+    /** Presença própria: segura o serviço em segundo plano entre uma fase e outra. */
+    private const val KEEP_ALIVE = "gabi-computer-task"
+    private const val NOTIFICATION_ID = 4801
+    private const val DONE = "Terminei no computador."
+    private const val PLAN_FILE = "PLANO.md"
+    private const val PLAN_RULE =
+        "Se a tarefa for grande (mais de uns 10 minutos de trabalho), primeiro escreva o arquivo $PLAN_FILE " +
+            "na pasta de trabalho com fases pequenas, uma por linha no formato \"- [ ] fase\". Faça uma fase " +
+            "por resposta, confira, marque \"- [x]\" e encerre a resposta: eu chamo a próxima. " +
+            "Se for pequena, faça tudo agora, sem plano."
+    private val openPhase = Regex("(?m)^\\s*[-*] \\[ \\]")
+    private val donePhase = Regex("(?m)^\\s*[-*] \\[[xX]\\]")
     /** "faz um...", "cria uma...", "monta um novo...": coisa nova, e não mudança no que já existe. */
     private val newWork = Regex(
         "\\b(?:faz|faça|faca|fazer|cria|crie|criar|monta|monte|montar|desenvolve|desenvolva|gera|gere|programa|programe)\\b" +
@@ -55,6 +78,7 @@ object GabiComputer {
             else {
                 val minutes = (System.currentTimeMillis() - startedAt) / 60_000
                 append("Estou fazendo: ${running.first()} (há $minutes min). ")
+                id?.let { plan(context, it, startedAt) }?.let { (done, total) -> append("Fases prontas: $done de $total. ") }
                 id?.let { HeadlessChatRunner.currentTool(it) }?.let { append("Agora usando: $it. ") }
                 if (running.size > 1) append("Na fila: ${running.drop(1).joinToString("; ")}. ")
             }
@@ -69,7 +93,14 @@ object GabiComputer {
         _tasks.update { it + task }
         scope.launch {
             val reply = try {
-                oneAtATime.withLock { run(app, task) }
+                oneAtATime.withLock {
+                    SessionActivityTracker.setPresent(KEEP_ALIVE)
+                    try {
+                        run(app, task)
+                    } finally {
+                        SessionActivityTracker.setAbsent(KEEP_ALIVE)
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -78,47 +109,95 @@ object GabiComputer {
                 _tasks.update { it - task }
             }
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(LAST, "$task -> $reply").apply()
+            runCatching { notifyEnd(app, reply) }
             runCatching { onDone(reply) }
         }
         return if (busy) "Anotei. Faço assim que terminar a outra tarefa no meu computador."
         else "Certo, já comecei no meu computador. Pode continuar falando comigo que eu aviso quando terminar."
     }
 
+    /** Som e vibração no celular quando o computador termina ou para. */
+    private fun notifyEnd(context: Context, reply: String) {
+        val open = PendingIntent.getActivity(
+            context, 0, Intent(context, com.gabi.assistant.MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(context, JavisApplication.CHANNEL_COMPUTER)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(if (reply.startsWith(DONE)) "Gabi terminou no computador" else "Gabi parou no computador")
+            .setContentText(reply.take(200))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(reply.take(600)))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        context.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
+    }
+
+    /** Fases feitas e total do plano mexido nesta tarefa; null se ela não fez plano. */
+    private fun plan(context: Context, session: String, since: Long): Pair<Int, Int>? {
+        val file = File(context.filesDir, "minis-sessions/$session/workspace").walkTopDown().maxDepth(3)
+            .firstOrNull { it.isFile && it.name.equals(PLAN_FILE, ignoreCase = true) && it.lastModified() >= since }
+            ?: return null
+        val text = runCatching { file.readText() }.getOrNull() ?: return null
+        val done = donePhase.findAll(text).count()
+        return done to done + openPhase.findAll(text).count()
+    }
+
     private suspend fun run(context: Context, task: String): String {
         startedAt = System.currentTimeMillis()
+        // Conversa longa se resume sozinha: sem isto ela pararia para perguntar, sem ninguém na tela.
+        AutoCompactPrefs.setEnabled(context, true)
         // Ferramentas pelas palavras-chave do pedido; no computador o mínimo é arquivo e terminal.
         val profile = maxOf(ai.tama.router.TurnRouter.route(task).profile, ai.tama.router.Profile.BASIC)
         val creating = newWork.containsMatchIn(task)
         val session = sessionId(context, fresh = creating)
         suspend fun history() = (context as MinisApp).chatRepository.dao.loadMessages(session)
         val since = System.currentTimeMillis()
-        var message = task
+        val deadline = since + TASK_LIMIT_MS
+        val resume = "Continue de onde parou até terminar. Confira o que já está feito antes de refazer. Tarefa: $task"
+        var message = "$task\n\n$PLAN_RULE"
+        var failures = 0
+        var turns = 0
         // Os modelos gratuitos param no meio (cota, servidor ocupado): em vez de desistir, ela
         // retoma de onde parou, e o roteador escolhe outro modelo.
-        for (attempt in 1..ATTEMPTS) {
+        while (failures < ATTEMPTS && turns < MAX_TURNS && System.currentTimeMillis() < deadline) {
+            turns++
             val before = history().size
             val result = HeadlessChatRunner.prompt(
-                context, session, message, wait = true, timeoutMs = LIMIT_MS, profile = profile,
+                context, session, message, wait = true, timeoutMs = TURN_LIMIT_MS, profile = profile,
             )
+            // Passou do tempo mas ainda está trabalhando: espera em vez de largar.
+            while (SessionActivityTracker.isActive(session) && System.currentTimeMillis() < deadline) delay(10_000L)
             GabiExport.saveWork(context, session, since)
             val text = result.responseText?.trim().orEmpty()
             if (text == "no_provider_resolved_in_5s") return "Meu computador não achou nenhum provedor. Cadastre um em Ajustes."
-            if (result.timedOut) return "A tarefa no computador está demorando. Abra o computador para acompanhar."
-            // Terminou de verdade = a última mensagem é uma resposta final, sem erro e sem ferramenta pendente.
-            val last = history().drop(before).lastOrNull { it.role == "assistant" || it.partsJson.contains("\"toolResult\"") }
-            val finished = last != null && last.role == "assistant" && last.errorInfo.isNullOrBlank() &&
-                !last.partsJson.contains("\"toolUse\"") && text.isNotEmpty() &&
-                // Coisa nova sem usar nenhuma ferramenta é só conversa: não fez.
-                (!creating || history().any { it.partsJson.contains("\"toolUse\"") })
-            if (finished) return "Terminei no computador.\n\n$text"
-            if (attempt < ATTEMPTS) {
-                delay(attempt * 20_000L) // dá tempo de a cota por minuto voltar
-                message = "Continue de onde parou até terminar a tarefa. Confira o que já está feito antes de refazer. " +
-                    "Tarefa: $task"
+            val rows = history().drop(before)
+            val last = rows.lastOrNull { it.role == "assistant" || it.partsJson.contains("\"toolResult\"") }
+            // Resposta fechada = a última mensagem é final, sem erro e sem ferramenta pendente.
+            val answered = !result.timedOut && last != null && last.role == "assistant" &&
+                last.errorInfo.isNullOrBlank() && !last.partsJson.contains("\"toolUse\"") && text.isNotEmpty()
+            val worked = rows.any { it.partsJson.contains("\"toolUse\"") }
+            val phases = plan(context, session, since)
+            val pending = phases != null && phases.first < phases.second
+            // Coisa nova sem usar nenhuma ferramenta é só conversa: não fez.
+            if (answered && !pending && (!creating || history().any { it.partsJson.contains("\"toolUse\"") })) {
+                return "$DONE\n\n$text"
+            }
+            if (worked && (answered || result.timedOut)) {
+                failures = 0
+                message = if (pending) "Faça a próxima fase pendente do $PLAN_FILE, confira e marque. Tarefa: $task" else resume
+                delay(5_000L)
+            } else {
+                failures++
+                message = resume
+                if (failures < ATTEMPTS) delay(failures * 20_000L) // dá tempo de a cota por minuto voltar
             }
         }
-        return "Parei no meio da tarefa no meu computador, depois de tentar $ATTEMPTS vezes. Os arquivos que fiz " +
-            "estão lá; abra para ver ou peça para eu continuar."
+        val progress = plan(context, session, since)?.let { (done, total) -> " Fiz $done de $total fases." }.orEmpty()
+        return "Parei no meio da tarefa no meu computador.$progress Os arquivos que fiz estão lá; " +
+            "abra para ver ou peça para eu continuar."
     }
 
     internal suspend fun sessionId(context: Context, fresh: Boolean = false): String {
