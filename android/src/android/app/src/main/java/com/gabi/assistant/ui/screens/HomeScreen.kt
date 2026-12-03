@@ -197,13 +197,13 @@ fun HomeScreen(
                 }
 
                 InfoCard(
-                    emoji = "🏠",
-                    label = "Quarto da Gabi",
-                    value = "Ver o que ela está fazendo",
+                    emoji = "🧠",
+                    label = "Memória",
+                    value = "O que ela sabe de você",
                     accent = Color(0xFFFF8C9E),
                     fillFraction = null,
                     modifier = Modifier.fillMaxWidth()
-                ) { navController.navigate(Screen.Room.route) }
+                ) { navController.navigate(Screen.Memory.route) }
             }
         }
     }

@@ -37,7 +37,7 @@ val bottomNavItems = listOf(
     BottomNavItem(Screen.Home, Icons.Default.Home, "Início"),
     BottomNavItem(Screen.Notifications, Icons.Default.Notifications, "Avisos"),
     BottomNavItem(Screen.Chat, null, "Gabi", isGabiAvatar = true),
-    BottomNavItem(Screen.Memory, Icons.Default.Psychology, "Memória"),
+    BottomNavItem(Screen.Room, Icons.Default.MeetingRoom, "Quarto"),
     BottomNavItem(Screen.Settings, Icons.Default.Settings, "Ajustes")
 )
 
