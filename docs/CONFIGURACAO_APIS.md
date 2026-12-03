@@ -9,8 +9,12 @@ onde a criação de imagem funciona, e o código desta base. Sem chaves aqui.
    provedor e mostra "funciona", "cobra" ou "não liberado"; "Usar somente gratuitos" oculta os
    outros. **Nenhuma lista de preços guardada no app decide.** Modelo novo é testado quando chega.
    Código: `ai/tama/providers/GabiModelTest.kt`.
-   Limites: numa conta com cobrança ligada (Groq, Gemini, NVIDIA) a resposta atendida não diz se
-   foi cobrada; Anthropic, OpenAI e xAI contam sempre como pagos; imagem não é pedida no teste.
+   As contas do dono no Groq, no Gemini e na NVIDIA não têm cartão nem cobrança: nelas,
+   "funciona" quer dizer gratuito, e o fim da cota é um erro que passa para o próximo modelo.
+   O que o teste não consegue ver consulta a lista do app (`assets/models-dev-api.json`), que
+   deve ser **atualizada a cada atualização do aplicativo**: antes de compilar uma versão nova,
+   baixar `https://models.dev/api.json` por cima desse arquivo (feito em 03/12). Anthropic, OpenAI e xAI contam como
+   pagos; imagem não é pedida no teste.
 3. No uso não há trava nenhuma: sem autorização por modelo, sem configuração de modelo de
    imagem/voz/visão, sem aviso de custo, sem provedor na conversa. No máximo escolher o modelo
    (opcional) e o nível de esforço, pelo menu.

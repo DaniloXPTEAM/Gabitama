@@ -2622,7 +2622,26 @@ class ProviderRepository(private val context: Context) {
                 }
             }
         }
+        // O que o teste não conseguiu ver (sem resposta ou imagem): vale a lista do app,
+        // que é atualizada a cada atualização do aplicativo.
+        ids.filter { it !in results }.forEach { id ->
+            val status = tamaProviderModelStatus(live, id)
+            if (status == DocumentedFreeChat.Status.PAID || status == DocumentedFreeChat.Status.PAYMENT_REQUIRED) {
+                results[id] = ai.tama.providers.GabiModelTest.Result.CHARGES
+                onResult(id, ai.tama.providers.GabiModelTest.Result.CHARGES)
+            }
+        }
         return results
+    }
+
+    /** O que a lista do app diz deste modelo, para mostrar junto de um "não liberado". */
+    internal fun gabiListNote(instanceId: String, modelId: String): String {
+        val live = instance(instanceId) ?: return ""
+        return when (tamaProviderModelStatus(live, modelId)) {
+            DocumentedFreeChat.Status.FREE -> " · grátis na lista"
+            DocumentedFreeChat.Status.PAID, DocumentedFreeChat.Status.PAYMENT_REQUIRED -> " · pago na lista"
+            else -> ""
+        }
     }
 
     /**
@@ -2640,6 +2659,7 @@ class ProviderRepository(private val context: Context) {
         entriesFor(instanceId).forEach { entry ->
             val result = results[entry.baseModel.id]
             val untestedImage = result == null && !imageKept &&
+                tamaProviderModelStatus(live, entry.baseModel.id) != DocumentedFreeChat.Status.FREE &&
                 listOf("image", "imagen", "veo", "dall").any { it in entry.baseModel.id.lowercase() }
             if (result == null && !untestedImage) return@forEach
             val hide = result == ai.tama.providers.GabiModelTest.Result.BLOCKED ||

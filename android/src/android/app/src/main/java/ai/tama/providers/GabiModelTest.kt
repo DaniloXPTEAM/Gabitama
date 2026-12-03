@@ -46,8 +46,9 @@ internal object GabiModelTest {
             code == 404 || code == 410 -> Result.BLOCKED
             code == 400 || code == 422 -> when {
                 money -> Result.CHARGES
-                listOf("not found", "decommission", "deprecated", "does not exist", "no longer", "api key not valid")
-                    .any { it in text } -> Result.BLOCKED
+                // Frases vistas no teste real de 03/12 (Gemini e Groq): o modelo não serve para conversa.
+                listOf("not found", "decommission", "deprecated", "does not exist", "no longer", "api key not valid",
+                    "only supports", "only available through", "terms acceptance").any { it in text } -> Result.BLOCKED
                 else -> Result.WORKS // respondeu; só não gostou de um parâmetro
             }
             else -> null

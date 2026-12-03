@@ -330,7 +330,9 @@ fun ProvidersScreen(navController: NavController) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                             Text(e.baseModel.id, color = TextPrimary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
-                            Text(res?.rotulo ?: "", color = if (res == ai.tama.providers.GabiModelTest.Result.WORKS) SuccessGreen else TextSecondary,
+                            Text(
+                                (res?.rotulo ?: "") +
+                                    if (res == ai.tama.providers.GabiModelTest.Result.BLOCKED) r.gabiListNote(p.id, e.baseModel.id) else "", color = if (res == ai.tama.providers.GabiModelTest.Result.WORKS) SuccessGreen else TextSecondary,
                                 style = MaterialTheme.typography.bodySmall)
                         }
                     }

@@ -10003,14 +10003,9 @@ class ChatViewModel(
         var nmConfirmedRoute = if (tamaV2Test) captureConfirmedRoute() else null
         val nmOwnKeyOrigin = nmOwnClients[provider]?.providerId?.takeIf { nmOwnKeyTurn }
         var nmForceFreeRemainder = false
-        fun nmRequireFree(): Boolean {
-            if (nmOwnKeyOrigin?.let { providerRepository.instance(it)?.let(providerRepository::tamaFreeChatOnly) } == true) {
-                nmForceFreeRemainder = true
-            }
-            if (nmForceFreeRemainder && nmLoopJob != null)
-                ai.tama.media.CliImageScope.markFreeTurn(nmLoopSession, nmLoopJob) // nanoMuse: also covers managed shell calls.
-            return nmForceFreeRemainder
-        }
+        // Gabi V4: nenhum pedido vira "só o comprovadamente gratuito" no meio do caminho (era o que
+        // bloqueava a imagem do Agnes quando a chave da OpenRouter tem limite de gasto zero).
+        fun nmRequireFree(): Boolean = false
         nmRequireFree() // nanoMuse: relaxing the preference cannot widen an already-started turn.
         // Read-only preflight for an already selected own-key route, including after app restart.
         if (nmOwnKeyTurn) nmEnsureFreeChatEvidence(provider)
