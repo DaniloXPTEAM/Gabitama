@@ -20,7 +20,8 @@ import kotlinx.coroutines.sync.withLock
 /**
  * O computador da Gabi. Ela é a agente mestra: manda a tarefa para cá, o agente do TAMA V2
  * trabalha sem abrir a tela (com todas as ferramentas) e a conversa com ela continua.
- * É sempre a mesma conversa do computador, para um "agora muda a cor" mexer no mesmo arquivo.
+ * Um ajuste ("agora muda a cor") continua na conversa em que está; um pedido de coisa nova abre
+ * outra, senão o modelo segue o assunto anterior.
  */
 object GabiComputer {
     private const val PREFS = "gabi_computer"
@@ -28,6 +29,12 @@ object GabiComputer {
     private const val LAST = "last_result"
     private const val LIMIT_MS = 15 * 60 * 1000L
     private const val ATTEMPTS = 4
+    /** "faz um...", "cria uma...", "monta um novo...": coisa nova, e não mudança no que já existe. */
+    private val newWork = Regex(
+        "\\b(?:faz|faça|faca|fazer|cria|crie|criar|monta|monte|montar|desenvolve|desenvolva|gera|gere|programa|programe)\\b" +
+            "[^.!?]{0,60}?\\b(?:um|uma|novo|nova)\\b",
+        RegexOption.IGNORE_CASE,
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val oneAtATime = Mutex()
@@ -81,11 +88,11 @@ object GabiComputer {
         startedAt = System.currentTimeMillis()
         // Ferramentas pelas palavras-chave do pedido; no computador o mínimo é arquivo e terminal.
         val profile = maxOf(ai.tama.router.TurnRouter.route(task).profile, ai.tama.router.Profile.BASIC)
-        val session = sessionId(context)
+        val creating = newWork.containsMatchIn(task)
+        val session = sessionId(context, fresh = creating)
         suspend fun history() = (context as MinisApp).chatRepository.dao.loadMessages(session)
         val since = System.currentTimeMillis()
-        // A conversa é sempre a mesma: sem este aviso o modelo retoma a tarefa anterior.
-        var message = "Novo pedido: $task\n(Os pedidos anteriores estão encerrados; só mexa neles se este pedido falar deles.)"
+        var message = task
         // Os modelos gratuitos param no meio (cota, servidor ocupado): em vez de desistir, ela
         // retoma de onde parou, e o roteador escolhe outro modelo.
         for (attempt in 1..ATTEMPTS) {
@@ -100,7 +107,9 @@ object GabiComputer {
             // Terminou de verdade = a última mensagem é uma resposta final, sem erro e sem ferramenta pendente.
             val last = history().drop(before).lastOrNull { it.role == "assistant" || it.partsJson.contains("\"toolResult\"") }
             val finished = last != null && last.role == "assistant" && last.errorInfo.isNullOrBlank() &&
-                !last.partsJson.contains("\"toolUse\"") && text.isNotEmpty()
+                !last.partsJson.contains("\"toolUse\"") && text.isNotEmpty() &&
+                // Coisa nova sem usar nenhuma ferramenta é só conversa: não fez.
+                (!creating || history().any { it.partsJson.contains("\"toolUse\"") })
             if (finished) return "Terminei no computador.\n\n$text"
             if (attempt < ATTEMPTS) {
                 delay(attempt * 20_000L) // dá tempo de a cota por minuto voltar
@@ -112,10 +121,10 @@ object GabiComputer {
             "estão lá; abra para ver ou peça para eu continuar."
     }
 
-    internal suspend fun sessionId(context: Context): String {
+    internal suspend fun sessionId(context: Context, fresh: Boolean = false): String {
         val app = context as MinisApp
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs.getString(SESSION, null)?.takeIf { app.chatRepository.getSession(it) != null }?.let { return it }
+        if (!fresh) prefs.getString(SESSION, null)?.takeIf { app.chatRepository.getSession(it) != null }?.let { return it }
         val model = app.providerRepository.allVisibleEntries().firstOrNull()?.baseModel?.id ?: "unknown"
         return app.chatRepository.createSession(modelId = model, title = "Computador da Gabi").id
             .also { prefs.edit().putString(SESSION, it).apply() }

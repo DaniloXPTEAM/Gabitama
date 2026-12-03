@@ -214,3 +214,13 @@ Referência do dono: o mascote dele, Kirana, feito para o Clawd on Desk
 Pendente de decisão do dono: vermelho piscando no topo do computador (aviso de troca de modelo);
 linha "Gabi Cloud"; terceira página de ajustes.
 Achado: a cópia e restauração não parece incluir a memória e a conversa da Gabi (conferir).
+
+## Teste da versão 1f4b7db no aparelho (03/12, 18h)
+
+- Resposta escrita: 5,3 s na primeira (dois modelos recusaram) e 1,4 s na seguinte. OK.
+- Memória sem "eu já lembrava". OK. Mariposa na tela principal, com movimento (fundo branco). OK.
+- Ajustes do computador separados e versão "Gabi HB 4.0". OK.
+- **Falhou:** site pedido à Gabi — o computador, na conversa única (178 mensagens), continuou o assunto
+  anterior e disse "Terminei". Em conversa nova o mesmo pedido criou o site (24 passos, sem erro).
+- Corrigido no código (sem versão nova ainda): coisa nova abre conversa nova; sem usar ferramenta
+  não conta como feito (`GabiComputer.kt`).
