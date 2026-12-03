@@ -560,7 +560,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
             }
 
-            val darkTheme = true // Gabi: sempre escuro; icones das barras do celular claros
+            val darkTheme = themeMode != 1 // Gabi: escuro por padrao; claro so quando escolhido
             val fontScale = fontScaleForLevel(appBaseLevel)
 
             SideEffect {

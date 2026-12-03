@@ -18,25 +18,25 @@ import androidx.compose.ui.unit.sp
 // nanoMuse: TAMA's warm Material palette. The historic Teal names stay so upstream
 // call sites and stored appearance preferences remain unchanged. scripts/tama_delta.py
 // reapplies these named values after scripts/rebrand.py.
-private val TealPrimary = Color(0xFF9B4508)
+private val TealPrimary = Color(0xFF9C4A5A)
 private val TealOnPrimary = Color(0xFFFFFFFF)
-private val TealPrimaryContainer = Color(0xFFFFDBA1)
-private val TealOnPrimaryContainer = Color(0xFF3A1900)
-private val TealSecondary = Color(0xFF6E563B)
+private val TealPrimaryContainer = Color(0xFFF9D9DE)
+private val TealOnPrimaryContainer = Color(0xFF3B0F18)
+private val TealSecondary = Color(0xFF7A5C63)
 private val TealOnSecondary = Color(0xFFFFFFFF)
-private val TealSecondaryContainer = Color(0xFFF4E1BF)
-private val TealOnSecondaryContainer = Color(0xFF281908)
-private val TealTertiary = Color(0xFF506641)
+private val TealSecondaryContainer = Color(0xFFF2DEE1)
+private val TealOnSecondaryContainer = Color(0xFF2B181D)
+private val TealTertiary = Color(0xFF7B5E78)
 private val TealOnTertiary = Color(0xFFFFFFFF)
-private val TealTertiaryContainer = Color(0xFFD2E8B7)
-private val TealOnTertiaryContainer = Color(0xFF0F2107)
-private val TealBackground = Color(0xFFFFF8E9)
-private val TealOnBackground = Color(0xFF281B12)
-private val TealSurface = Color(0xFFFFF8E9)
-private val TealOnSurface = Color(0xFF281B12)
-private val TealSurfaceVariant = Color(0xFFF9EBD4)
-private val TealOnSurfaceVariant = Color(0xFF514335)
-private val TealOutline = Color(0xFF827363)
+private val TealTertiaryContainer = Color(0xFFEFDAEB)
+private val TealOnTertiaryContainer = Color(0xFF2D152B)
+private val TealBackground = Color(0xFFFBF5F4)
+private val TealOnBackground = Color(0xFF2E2224)
+private val TealSurface = Color(0xFFFBF5F4)
+private val TealOnSurface = Color(0xFF2E2224)
+private val TealSurfaceVariant = Color(0xFFF6E9E8)
+private val TealOnSurfaceVariant = Color(0xFF55444A)
+private val TealOutline = Color(0xFF8A777B)
 
 private val TealDarkPrimary = Color(0xFFFFCF8C)
 private val TealDarkOnPrimary = Color(0xFF4B2500)
@@ -60,9 +60,9 @@ private val TealDarkOnSurfaceVariant = Color(0xFFB5A9A5)
 private val TealDarkOutline = Color(0xFFA59583)
 
 // nanoMuse: layered cream / cocoa surfaces keep cards distinct in both themes.
-private val NeutralGroupedBg = Color(0xFFFFF8E9)
-private val NeutralGroupedCard = Color(0xFFFFFCF5)
-private val NeutralGroupedCardElevated = Color(0xFFFFF1DC)
+private val NeutralGroupedBg = Color(0xFFFBF5F4)
+private val NeutralGroupedCard = Color(0xFFFFFDFC)
+private val NeutralGroupedCardElevated = Color(0xFFF6E9E8)
 private val NeutralOutline = Color(0xFFE6D5B8)
 
 private val NeutralDarkGroupedBg = Color(0xFF120F11)
@@ -149,10 +149,10 @@ fun MinisTheme(
     fontScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    // Gabi: um tema so, o escuro marrom da Gabi, igual ao resto do app.
-    val colorScheme = DarkColorScheme
+    // Gabi: o escuro marrom e o padrao; o claro e rose, quando a pessoa escolhe.
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val typography = scaledTypography(fontScale)
-    val chatPalette = DarkChatPalette
+    val chatPalette = if (darkTheme) DarkChatPalette else LightChatPalette
 
     MaterialTheme(
         colorScheme = colorScheme,
