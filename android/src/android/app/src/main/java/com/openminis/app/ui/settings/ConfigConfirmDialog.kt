@@ -123,7 +123,7 @@ private fun ConfigConfirmDialog(change: PendingConfigChange) {
         },
         dismissButton = {
             MinisTextButton(onClick = { ConfigConfirmationGate.userReject() }) {
-                Text("Cancel")
+                Text("Cancelar")
             }
         },
     )
@@ -187,7 +187,7 @@ private fun ConfirmRow(item: PendingConfigChangeItem, onToggle: (Boolean) -> Uni
         }
         when (item.risk) {
             ConfigRisk.DESTRUCTIVE -> RiskHint(
-                text = "This may affect later tool calls.",
+                text = "Isso pode afetar as próximas ações.",
                 color = MaterialTheme.colorScheme.error,
             )
             ConfigRisk.SENSITIVE -> RiskHint(

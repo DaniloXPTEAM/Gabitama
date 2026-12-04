@@ -377,9 +377,12 @@ object MiniGabi {
             context.assets.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }
             var sample = 1
             while (bounds.outHeight / (sample * 2) >= height) sample *= 2
-            context.assets.open(path).use {
+            val image = context.assets.open(path).use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
             }
+            if (image != null && com.gabi.assistant.ui.theme.GabiStyle.wears(path)) {
+                com.gabi.assistant.ui.theme.GabiStyle.dress(image)
+            } else image
         }.getOrNull()
     }
 }

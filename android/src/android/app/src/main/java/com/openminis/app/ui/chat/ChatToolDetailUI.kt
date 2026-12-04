@@ -383,7 +383,7 @@ internal fun ToolDetailSheet(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = "Fechar",
                         tint = ChatColors.primaryText,
                         modifier = Modifier.size(16.dp),
                     )
@@ -496,9 +496,9 @@ internal fun ToolDetailSheet(
                             else -> Icons.Default.ContentCopy
                         },
                         contentDescription = when {
-                            isShellTool -> "Open in terminal"
-                            isBrowserTool -> "Open in session browser"
-                            else -> "Copy"
+                            isShellTool -> "Abrir no terminal"
+                            isBrowserTool -> "Abrir no navegador da conversa"
+                            else -> "Copiar"
                         },
                         tint = ChatColors.primaryText,
                         modifier = Modifier.size(16.dp),
@@ -992,7 +992,7 @@ internal fun ToolDetailSheet(
                                     screenshotBitmap.height.coerceAtLeast(1)
                                 Image(
                                     bitmap = screenshotBitmap.asImageBitmap(),
-                                    contentDescription = "Browser screenshot",
+                                    contentDescription = "Foto do navegador",
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -1021,7 +1021,7 @@ internal fun ToolDetailSheet(
                                             strokeWidth = 2.dp,
                                             color = ChatColors.link,
                                         )
-                                        Text("Loading...", fontSize = 12.sp, color = ChatColors.tertiaryText)
+                                        Text("Carregando...", fontSize = 12.sp, color = ChatColors.tertiaryText)
                                     }
                                 }
                             }
@@ -1348,9 +1348,9 @@ internal fun ToolDetailSheet(
                         Text(
                             // nanoMuse (issue #67): one step says so; a count of one is not a position.
                             if (pager) "${currentIdx + 1} / ${toolBlocks.size}" else when (block.toolStatus) {
-                                ToolBlockStatus.FAILED, ToolBlockStatus.TIMEOUT -> "Failed"
+                                ToolBlockStatus.FAILED, ToolBlockStatus.TIMEOUT -> "Falhou"
                                 ToolBlockStatus.CANCELLED -> "Stopped"
-                                else -> "Done"
+                                else -> "Pronto"
                             },
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
@@ -1369,7 +1369,7 @@ internal fun ToolDetailSheet(
                     ) {
                         Icon(
                             Icons.Default.SkipNext,
-                            contentDescription = "Next",
+                            contentDescription = "Próximo",
                             tint = if (currentIdx < toolBlocks.lastIndex) ChatColors.primaryText else ChatColors.disabledText,
                             modifier = Modifier.size(22.dp),
                         )
@@ -1574,7 +1574,7 @@ private fun LazyRevealToolText(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Load more ($nextLines lines)",
+                    text = "Carregar mais ($nextLines linhas)",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = color.copy(alpha = 0.9f),
@@ -1583,7 +1583,7 @@ private fun LazyRevealToolText(
                     },
                 )
                 Text(
-                    text = "Load all (~$remainingLines)",
+                    text = "Carregar tudo (~$remainingLines)",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = color.copy(alpha = 0.9f),

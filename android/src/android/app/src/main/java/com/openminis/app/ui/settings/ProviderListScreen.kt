@@ -113,12 +113,12 @@ fun ProviderListScreen(
                     if (label != null) {
                         Toast.makeText(context, "Imported provider \"$label\"", Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Invalid provider configuration file", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Arquivo de provedor inválido", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
         } catch (e: Exception) {
-            Toast.makeText(context, "Failed to read file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Não consegui ler o arquivo", Toast.LENGTH_SHORT).show()
         }
     }
 

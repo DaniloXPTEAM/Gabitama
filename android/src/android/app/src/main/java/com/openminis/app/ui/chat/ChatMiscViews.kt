@@ -618,7 +618,7 @@ internal fun FallbackInfoBlock(
                     } else {
                         Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "Show full summary",
+                            contentDescription = "Ver o resumo inteiro",
                             tint = fg,
                             modifier = Modifier.size(14.dp).clickable(onClick = open),
                         )
@@ -747,12 +747,12 @@ internal fun CompactSummarySheet(
     if (showRevertConfirm && onRevert != null) {
         MinisAlertDialog(
             onDismissRequest = { showRevertConfirm = false },
-            title = "Revert this compact?",
-            text = "The summary will be discarded and the messages it covered " +
-                "will become active again. This may push the conversation past " +
-                "the model's context window — if that happens, long-press a " +
-                "message to re-compact from that point.",
-            confirmText = "Revert",
+            title = "Desfazer este resumo?",
+            text = "O resumo será descartado e as mensagens dele " +
+                "voltam a valer. A conversa pode ficar grande demais " +
+                "para o modelo; se isso acontecer, segure uma " +
+                "mensagem para resumir de novo a partir dali.",
+            confirmText = "Desfazer",
             onConfirm = {
                 showRevertConfirm = false
                 onDismiss()

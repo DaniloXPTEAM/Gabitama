@@ -317,7 +317,7 @@ private fun previewJson(rule: ThinkingRule): String {
 // ---- Summaries shared with the section list ----
 
 fun ruleScopeSummary(rule: ThinkingRule): String = when (val s = rule.scope) {
-    is ThinkingRule.Scope.AllModels -> "All models"
+    is ThinkingRule.Scope.AllModels -> "Todos os modelos"
     is ThinkingRule.Scope.ModelPattern -> s.pattern
 }
 

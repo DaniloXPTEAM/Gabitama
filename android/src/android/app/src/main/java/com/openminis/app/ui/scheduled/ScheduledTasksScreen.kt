@@ -282,17 +282,17 @@ internal fun formatScheduleSummary(task: ScheduledTask): String {
     // 20:00"); a single time reads exactly as it did before.
     val time = task.timesLabel()
     val repeat = when (task.repeatMode) {
-        ScheduledRepeatMode.ONCE -> "Once"
-        ScheduledRepeatMode.DAILY -> "Daily"
-        ScheduledRepeatMode.WEEKDAYS -> "Weekdays"
+        ScheduledRepeatMode.ONCE -> "Uma vez"
+        ScheduledRepeatMode.DAILY -> "Todo dia"
+        ScheduledRepeatMode.WEEKDAYS -> "Dias úteis"
         ScheduledRepeatMode.CUSTOM -> {
             val days = task.customDays.sorted().joinToString(",") { dowShort(it) }
-            if (days.isBlank()) "Custom" else days
+            if (days.isBlank()) "Personalizado" else days
         }
     }
     val next = task.nextTriggerMs()?.let {
-        val sdf = SimpleDateFormat("MMM d HH:mm", Locale.getDefault())
-        " · next ${sdf.format(Date(it))}"
+        val sdf = SimpleDateFormat("d MMM HH:mm", Locale.getDefault())
+        " · próxima ${sdf.format(Date(it))}"
     } ?: ""
     return "$repeat $time$next"
 }

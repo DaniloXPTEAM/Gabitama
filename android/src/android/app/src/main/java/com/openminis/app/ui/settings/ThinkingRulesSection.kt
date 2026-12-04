@@ -171,7 +171,7 @@ fun ThinkingRulesSection(
                             existingId = null,
                             seed = rule.copy(
                                 kind = ThinkingRule.Kind.CUSTOM,
-                                label = "Copy of ${rule.label}",
+                                label = "Cópia de ${rule.label}",
                             ),
                             isNew = true,
                         )

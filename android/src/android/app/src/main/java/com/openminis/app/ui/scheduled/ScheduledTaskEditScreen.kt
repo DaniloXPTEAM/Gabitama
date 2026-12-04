@@ -683,13 +683,13 @@ private fun EditFormBody(
                 // to that entry; matches the chat screen's per-group entry
                 // override semantics.
                 val entry = entryById(entryId)
-                val name = entry?.model?.displayName ?: "Model"
+                val name = entry?.model?.displayName ?: "Modelo"
                 val json = """{"type":"entry","entryId":"$entryId"}"""
                 onPickModel(json, name); showModelPicker = false
             },
             onSelectEntry = { entryId ->
                 val entry = entryById(entryId)
-                val name = entry?.model?.displayName ?: "Model"
+                val name = entry?.model?.displayName ?: "Modelo"
                 val json = """{"type":"entry","entryId":"$entryId"}"""
                 onPickModel(json, name); showModelPicker = false
             },

@@ -311,3 +311,11 @@ dorme após 5 minutos sem nada, mostra quando ouve, fala e trabalha no computado
 termina, arrasta, e abre o app ao toque. Não há desenho de andar: o passo é feito por movimento do
 aplicativo. "Pensando" e "preciso de você" ainda não aparecem na miniatura. Olhar a tela e opinar
 ficou para depois, como no plano.
+
+## 04/12 — tradução e tema infantil
+
+- Textos em inglês escritos direto no código passados para português (telas do computador, terminal,
+  arquivos, provedores, habilidades, rotinas). Nomes de modelos e mensagens técnicas continuam em inglês.
+- Tema infantil 1, "Caçadora" (estilo Demon Slayer), em Ajustes → Mais ajustes: cores de noite,
+  glicínias, faixa xadrez e o vestido da Gabi repintado nas poses em pé (sem imagem nova; nenhuma
+  arte do anime). Vale para os lados da Gabi; o computador mantém o visual dele.

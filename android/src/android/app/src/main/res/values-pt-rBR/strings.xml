@@ -1767,4 +1767,6 @@
     <string name="selection_copy_as_rich_text">Copiar como texto formatado</string>
     <string name="selection_copy_as_plain_text">Copiar como texto simples</string>
     <string name="chat_input_placeholder_hint_5">O Enter pode enviar ou quebrar linha</string>
+    <string name="compact_progress">Resumindo… %1$d s</string>
+    <string name="compact_progress_split">Resumindo… %1$d s · em partes (%2$d de %3$d)</string>
 </resources>

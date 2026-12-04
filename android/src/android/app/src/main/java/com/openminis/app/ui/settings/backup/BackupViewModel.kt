@@ -410,8 +410,8 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 // nanoMuse: an interrupted run requires a deliberate, localized recovery choice.
                 _errorText.value = if (runCatching { BackupExporter.interrupted(getApplication()) }.getOrNull() != null)
                     getApplication<Application>().getString(com.openminis.app.R.string.nm_backup_resume_hint)
-                else e.message ?: "Backup failed."
-                note(e.message ?: "Backup failed.", problem = true)
+                else e.message ?: "A cópia falhou."
+                note(e.message ?: "A cópia falhou.", problem = true)
                 record = record.copy(
                     finishedAt = System.currentTimeMillis(),
                     status = BackupHistory.Status.FAILED,
@@ -582,7 +582,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 _statusText.value = null
             } catch (e: Exception) {
                 AppLogger.error(TAG, "[Restore] load failed: ${e.message}")
-                _errorText.value = e.message ?: "This file could not be read as a backup."
+                _errorText.value = e.message ?: "Este arquivo não é uma cópia legível."
                 _statusText.value = null
             } finally {
                 _isRunning.value = false

@@ -454,7 +454,7 @@ internal fun UserMessageBubble(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Cancel,
-                                    contentDescription = "Withdraw queued message",
+                                    contentDescription = "Retirar a mensagem da fila",
                                     tint = Color(0xFFFF3B30),
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -729,7 +729,7 @@ private fun ImageGalleryDialog(
             ) {
                 Icon(
                     androidx.compose.material.icons.Icons.Default.Close,
-                    contentDescription = "Close",
+                    contentDescription = "Fechar",
                     tint = Color.White,
                 )
             }

@@ -407,27 +407,27 @@ private fun ChooseCredentialScreen(
 }
 
 private fun apiKeyDescription(type: ProviderType): String = when (type) {
-    ProviderType.openAI -> "Supports OpenAI official API and compatible third-party endpoints"
-    ProviderType.anthropic -> "Use an API key from your Anthropic account"
-    ProviderType.gemini -> "Use an API key from your Google Gemini account"
-    ProviderType.openRouter -> "Use an API key from your OpenRouter account"
-    ProviderType.xAI -> "Use an API key from your xAI Console (api.x.ai)"
-    ProviderType.kimiCode -> "Use an API key from your Moonshot account"
-    ProviderType.openAIResponses -> "Supports the OpenAI Responses API and compatible endpoints"
+    ProviderType.openAI -> "API oficial da OpenAI e serviços compatíveis"
+    ProviderType.anthropic -> "Use uma chave de API da sua conta Anthropic"
+    ProviderType.gemini -> "Use uma chave de API da sua conta Google Gemini"
+    ProviderType.openRouter -> "Use uma chave de API da sua conta OpenRouter"
+    ProviderType.xAI -> "Use uma chave de API do console da xAI (api.x.ai)"
+    ProviderType.kimiCode -> "Use uma chave de API da sua conta Moonshot"
+    ProviderType.openAIResponses -> "API Responses da OpenAI e serviços compatíveis"
     ProviderType.antigravity,
-    ProviderType.unsupported -> "This provider type is not supported on Android"
+    ProviderType.unsupported -> "Este tipo de provedor não funciona no Android"
 }
 
 private fun oauthDescription(type: ProviderType): String = when (type) {
-    ProviderType.anthropic -> "Sign in with your Claude account"
-    ProviderType.gemini -> "Sign in with Google for Cloud Code Assist"
-    ProviderType.openAI -> "Sign in with OpenAI Codex"
-    ProviderType.xAI -> "Sign in with xAI (requires SuperGrok or X Premium+)"
-    ProviderType.openRouter -> "Sign in with OpenRouter"
-    ProviderType.kimiCode -> "Sign in with your Kimi account (Coding Plan)"
-    ProviderType.openAIResponses -> "Sign in with OpenAI Codex"
+    ProviderType.anthropic -> "Entre com a sua conta Claude"
+    ProviderType.gemini -> "Entre com o Google (Cloud Code Assist)"
+    ProviderType.openAI -> "Entre com o OpenAI Codex"
+    ProviderType.xAI -> "Entre com a xAI (precisa de SuperGrok ou X Premium+)"
+    ProviderType.openRouter -> "Entre com o OpenRouter"
+    ProviderType.kimiCode -> "Entre com a sua conta Kimi (plano de programação)"
+    ProviderType.openAIResponses -> "Entre com o OpenAI Codex"
     ProviderType.antigravity,
-    ProviderType.unsupported -> "This provider type is not supported on Android"
+    ProviderType.unsupported -> "Este tipo de provedor não funciona no Android"
 }
 
 // -- Step 3: Configure & Save --
@@ -588,13 +588,13 @@ private fun ColumnScope.ApiKeyConfigSection(
     val keyPlaceholder = when (providerType) {
         ProviderType.anthropic -> "sk-ant-..."
         ProviderType.openAI -> "sk-..."
-        ProviderType.gemini -> "Gemini API Key..."
+        ProviderType.gemini -> "Chave de API do Gemini..."
         ProviderType.openRouter -> "sk-or-..."
         ProviderType.xAI -> "xai-..."
         ProviderType.kimiCode -> "sk-..."
         ProviderType.openAIResponses -> "sk-..."
         ProviderType.antigravity,
-        ProviderType.unsupported -> "API Key..."
+        ProviderType.unsupported -> "Chave de API..."
     }
     SettingsSection(
         header = stringResource(R.string.add_provider_credential),
@@ -832,13 +832,13 @@ private fun ColumnScope.OAuthConfigSection(
     var appendV1Suffix by remember { mutableStateOf(providerType != ProviderType.gemini) }
 
     val signInLabel = when (providerType) {
-        ProviderType.anthropic -> "Sign in with Claude"
-        ProviderType.gemini -> "Sign in with Google"
-        ProviderType.openAI -> "Sign in with OpenAI"
-        ProviderType.openRouter -> "Sign in with OpenRouter"
-        ProviderType.xAI -> "Sign in with xAI"
-        ProviderType.kimiCode -> "Sign in with Kimi Code"
-        ProviderType.openAIResponses -> "Sign in with OpenAI"
+        ProviderType.anthropic -> "Entrar com Claude"
+        ProviderType.gemini -> "Entrar com Google"
+        ProviderType.openAI -> "Entrar com OpenAI"
+        ProviderType.openRouter -> "Entre com o OpenRouter"
+        ProviderType.xAI -> "Entrar com xAI"
+        ProviderType.kimiCode -> "Entrar com Kimi Code"
+        ProviderType.openAIResponses -> "Entrar com OpenAI"
         ProviderType.antigravity,
         ProviderType.unsupported -> "Sign in"
     }
@@ -986,7 +986,7 @@ private fun ColumnScope.OAuthConfigSection(
                                     // nanoMuse: arbitrary server and network text can contain credentials.
                                     context.getString(R.string.nm_error_private_generic)
                                 } else {
-                                    e.message ?: "Authentication failed"
+                                    e.message ?: "Não foi possível autenticar"
                                 }
                             } finally {
                                 isAuthenticating = false

@@ -37,7 +37,8 @@ fun AvatarAnimation(state: AvatarState, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(state, lifecycle) {
+    val style = com.gabi.assistant.ui.theme.GabiStyle.current
+    LaunchedEffect(state, lifecycle, style) {
         val files = withContext(Dispatchers.IO) {
             context.assets.list("avatar/${state.folder}")?.filter { it.endsWith(".webp") }?.sorted().orEmpty()
         }
@@ -50,7 +51,12 @@ fun AvatarAnimation(state: AvatarState, modifier: Modifier = Modifier) {
                 val decoded = withContext(Dispatchers.IO) {
                     runCatching {
                         context.assets.open("avatar/${state.folder}/${files[index]}").use {
-                            BitmapFactory.decodeStream(it)?.asImageBitmap()
+                            BitmapFactory.decodeStream(it)?.let { image ->
+                                val path = "avatar/${state.folder}/"
+                                if (com.gabi.assistant.ui.theme.GabiStyle.wears(path)) {
+                                    com.gabi.assistant.ui.theme.GabiStyle.dress(image)
+                                } else image
+                            }?.asImageBitmap()
                         }
                     }.getOrNull()
                 }

@@ -191,8 +191,8 @@ fun ModelGroupDetailScreen(
                 SettingsSection(
                     header = stringResource(R.string.model_group_detail_routing_strategy),
                     footer = when (strategy) {
-                        RoutingStrategy.fallback -> "Try models in order. If one fails, advance to the next."
-                        RoutingStrategy.loadBalance -> "Distribute sessions across models in the group."
+                        RoutingStrategy.fallback -> "Tenta os modelos na ordem; se um falhar, passa ao próximo."
+                        RoutingStrategy.loadBalance -> "Divide as conversas entre os modelos do grupo."
                     },
                 ) {
                     SettingsChoiceRow(
@@ -221,8 +221,8 @@ fun ModelGroupDetailScreen(
                     SettingsSection(
                         header = stringResource(R.string.model_group_detail_fallback_trigger),
                         footer = when (fallbackStrategy) {
-                            FallbackStrategy.default -> "Fall back on rate limits (429) and server errors (5xx) only."
-                            FallbackStrategy.always -> "Fall back on any error, including network and auth failures."
+                            FallbackStrategy.default -> "Troca só em limite de uso (429) e erro do servidor (5xx)."
+                            FallbackStrategy.always -> "Troca em qualquer erro, até de rede ou de chave."
                         },
                     ) {
                         SettingsChoiceRow(

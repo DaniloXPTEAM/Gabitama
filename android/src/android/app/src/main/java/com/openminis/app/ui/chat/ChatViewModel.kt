@@ -2159,25 +2159,25 @@ class ChatViewModel(
         SlashCommand(
             id = "clear",
             icon = Icons.Default.Delete,
-            title = "Clear",
+            title = "Limpar",
             subtitle = "",
         ),
         SlashCommand(
             id = "compact",
             icon = Icons.Default.Compress,
-            title = "Compact",
+            title = "Resumir",
             subtitle = "",
         ),
         SlashCommand(
             id = "memory",
             icon = Icons.Default.Psychology,
-            title = "Memory",
+            title = "Memória",
             subtitle = "",
         ),
         SlashCommand(
             id = "thinking",
             icon = Icons.Default.Lightbulb,
-            title = "Thinking",
+            title = "Pensar",
             subtitle = "",
         ),
         // nanoMuse: local profile commands change only subsequent request shapes.
@@ -2284,7 +2284,7 @@ class ChatViewModel(
             chatRepository.dao.updateMemoryEnabled(sid, if (newValue) 1 else 0)
         }
         appendSystemInfo(
-            text = "Memory writes ${if (newValue) "enabled" else "disabled"}. Reads are unaffected.",
+            text = "Gravação na memória ${if (newValue) "ligada" else "desligada"}. A leitura continua.",
             iconKind = "memory",
         )
     }
@@ -2293,7 +2293,7 @@ class ChatViewModel(
     private fun toggleThinking() {
         if (!currentModelSupportsReasoning) {
             appendSystemInfo(
-                text = "The current model does not support deep thinking.",
+                text = "O modelo atual não tem pensamento profundo.",
                 iconKind = "thinking",
             )
             return
@@ -2302,7 +2302,7 @@ class ChatViewModel(
         _thinkingLevel.value = newLevel
         persistThinkingOverride(newLevel)
         appendSystemInfo(
-            text = "Thinking set to ${newLevel.displayName.lowercase()}.",
+            text = "Pensamento: ${newLevel.displayName.lowercase()}.",
             iconKind = "thinking",
         )
     }
@@ -2563,7 +2563,7 @@ class ChatViewModel(
         if (_isStreaming.value && !allowDuringProcessing) {
             AppLogger.info(TAG, "[Compact] aborted: stream in progress")
             appendSystemInfo(
-                text = "Cannot compact while a turn is in progress. Stop the current response first.",
+                text = "Não dá para resumir durante uma resposta. Pare a resposta primeiro.",
                 iconKind = "compact",
             )
             return
@@ -2571,7 +2571,7 @@ class ChatViewModel(
         if (_isCompacting.value) {
             AppLogger.info(TAG, "[Compact] aborted: another compact already in flight")
             appendSystemInfo(
-                text = "A compact is already in progress. Please wait for it to finish.",
+                text = "Já há um resumo em andamento. Espere terminar.",
                 iconKind = "compact",
             )
             return
@@ -8303,7 +8303,7 @@ class ChatViewModel(
         if (trimmed.isBlank() && _attachments.value.isEmpty()) return
         if (_isCompacting.value) {
             appendSystemInfo(
-                text = "Wait for the current compact to finish before sending.",
+                text = "Espere o resumo terminar antes de enviar.",
                 iconKind = "compact",
             )
             return
@@ -16875,21 +16875,21 @@ class ChatViewModel(
     /**
      * Humanize a snake_case tool name into a Title-Case label for pill headers
      * while the model's own `tool_title` arg has not yet streamed in.
-     * e.g. `file_write` → "Write File", `shell_execute` → "Execute Shell".
+     * e.g. `file_write` → "Escrever arquivo", `shell_execute` → "Usar o terminal".
      */
     private fun friendlyToolTitle(toolName: String): String = when (toolName) {
-        "shell_execute" -> "Execute Shell"
-        "file_read" -> "Read File"
-        "file_write" -> "Write File"
-        "file_edit" -> "Edit File"
-        "browser_use" -> "Browse Web"
-        "read_image" -> "Read Image"
+        "shell_execute" -> "Usar o terminal"
+        "file_read" -> "Ler arquivo"
+        "file_write" -> "Escrever arquivo"
+        "file_edit" -> "Editar arquivo"
+        "browser_use" -> "Navegar na internet"
+        "read_image" -> "Ver imagem"
         ai.tama.tools.ImageGenerationTool.NAME ->
             if (com.openminis.app.BuildConfig.APPLICATION_ID == "com.novoagentehb.app.debug")
                 context.getString(R.string.nm_models_image_title) else "Generate Image"
-        "memory_write" -> "Write Memory"
-        "memory_get" -> "Read Memory"
-        "web_search" -> "Search Web"
+        "memory_write" -> "Gravar memória"
+        "memory_get" -> "Ler memória"
+        "web_search" -> "Pesquisar na internet"
         else -> toolName
             .split('_')
             .filter { it.isNotEmpty() }

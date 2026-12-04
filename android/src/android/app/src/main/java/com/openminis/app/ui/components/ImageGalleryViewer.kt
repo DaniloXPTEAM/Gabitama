@@ -223,7 +223,7 @@ fun ImageGalleryViewer(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = "Fechar",
                         tint = Color.White,
                         modifier = Modifier.size(28.dp),
                     )

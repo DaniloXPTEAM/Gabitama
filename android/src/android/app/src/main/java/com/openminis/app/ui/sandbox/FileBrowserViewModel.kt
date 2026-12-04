@@ -133,16 +133,16 @@ data class FileItem(
             val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
             val isYesterday = yesterday.get(Calendar.YEAR) == then.get(Calendar.YEAR) &&
                 yesterday.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)
-            if (isYesterday) return "Yesterday"
+            if (isYesterday) return "Ontem"
             val daysAgo = (now.timeInMillis - then.timeInMillis) / (24L * 60 * 60 * 1000)
             if (daysAgo in 0..6) return weekdayFormatter.format(date)
             return shortDateFormatter.format(date)
         }
 
     companion object {
-        private val timeFormatter = SimpleDateFormat("h:mm a", Locale.getDefault())
+        private val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
         private val weekdayFormatter = SimpleDateFormat("EEEE", Locale.getDefault())
-        private val shortDateFormatter = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+        private val shortDateFormatter = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
 
         fun from(file: File): FileItem? {
             if (!file.exists()) return null

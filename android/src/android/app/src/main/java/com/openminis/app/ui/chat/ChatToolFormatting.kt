@@ -94,15 +94,15 @@ internal fun toolDisplayName(toolName: String): String = when (toolName) {
  * Mirrors iOS ToolLiveSheet.toolTitle so the wording matches per tool.
  */
 internal fun toolTitleLabel(toolName: String): String = when (toolName) {
-    "shell_execute" -> "TAMA AI is using Shell"
-    "file_read" -> "TAMA AI is reading File"
-    "file_write" -> "TAMA AI is using Editor"
-    "file_edit" -> "TAMA AI is editing File"
-    "browser_use" -> "TAMA AI is using Browser"
-    "read_image" -> "TAMA AI is reading Image"
-    "memory_write", "memory_get" -> "TAMA AI is using Memory"
-    "web_search" -> "TAMA AI is using Search"
-    else -> "TAMA AI is using ${toolDisplayName(toolName)}"
+    "shell_execute" -> "Gabi está usando o terminal"
+    "file_read" -> "Gabi está lendo um arquivo"
+    "file_write" -> "Gabi está escrevendo"
+    "file_edit" -> "Gabi está editando um arquivo"
+    "browser_use" -> "Gabi está usando o navegador"
+    "read_image" -> "Gabi está olhando uma imagem"
+    "memory_write", "memory_get" -> "Gabi está usando a memória"
+    "web_search" -> "Gabi está pesquisando"
+    else -> "Gabi está usando ${toolDisplayName(toolName)}"
 }
 
 // nanoMuse: the same label once the step is over (issue #67 — the sheet's bottom bar
@@ -111,19 +111,19 @@ internal fun toolTitleLabel(toolName: String): String = when (toolName) {
 internal fun toolTitleLabel(toolName: String, status: ToolBlockStatus?): String = when (status) {
     null, ToolBlockStatus.RUNNING, ToolBlockStatus.STREAMING, ToolBlockStatus.PENDING -> toolTitleLabel(toolName)
     ToolBlockStatus.SUCCESS -> when (toolName) {
-        "shell_execute" -> "TAMA AI used Shell"
-        "file_read" -> "TAMA AI read File"
-        "file_write" -> "TAMA AI used Editor"
-        "file_edit" -> "TAMA AI edited File"
-        "browser_use" -> "TAMA AI used Browser"
-        "read_image" -> "TAMA AI read Image"
-        "memory_write", "memory_get" -> "TAMA AI used Memory"
-        "web_search" -> "TAMA AI used Search"
-        else -> "TAMA AI used ${toolDisplayName(toolName)}"
+        "shell_execute" -> "Gabi usou o terminal"
+        "file_read" -> "Gabi leu um arquivo"
+        "file_write" -> "Gabi escreveu"
+        "file_edit" -> "Gabi editou um arquivo"
+        "browser_use" -> "Gabi usou o navegador"
+        "read_image" -> "Gabi olhou uma imagem"
+        "memory_write", "memory_get" -> "Gabi usou a memória"
+        "web_search" -> "Gabi pesquisou"
+        else -> "Gabi usou ${toolDisplayName(toolName)}"
     }
-    ToolBlockStatus.FAILED -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }} failed"
-    ToolBlockStatus.CANCELLED -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }} stopped"
-    ToolBlockStatus.TIMEOUT -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }} timed out"
+    ToolBlockStatus.FAILED -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }}: falhou"
+    ToolBlockStatus.CANCELLED -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }}: parado"
+    ToolBlockStatus.TIMEOUT -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }}: tempo esgotado"
 }
 
 // Helper: format duration (iOS: < 1s → "0.1s", < 60s → "45s", >= 60s → "2m 10s")

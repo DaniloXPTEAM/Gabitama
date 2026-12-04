@@ -363,13 +363,13 @@ fun SkillsManagementScreen(
         val skill = skills.find { it.id == deleteSkillId }
         AlertDialog(
             onDismissRequest = { deleteSkillId = null },
-            title = { Text("Delete ${skill?.name ?: "skill"}?") },
+            title = { Text("Apagar ${skill?.name ?: "habilidade"}?") },
             text = { Text(stringResource(R.string.skill_delete_confirm_text)) },
             confirmButton = {
                 MinisTextButton(onClick = {
                     deleteSkillId?.let { skillRepository.delete(it) }
                     deleteSkillId = null
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 MinisTextButton(onClick = { deleteSkillId = null }) { Text(stringResource(R.string.common_cancel)) }
@@ -405,13 +405,13 @@ private fun SkillImportSheet(
             // file magic. The previous code piped the InputStream straight
             // through `bufferedReader().readText()`, which corrupted any
             // .zip / .skill bundle into garbage UTF-8 and surfaced as
-            // "Invalid SKILL.md content". Skills shared as bundles
+            // "Conteúdo do SKILL.md inválido". Skills shared as bundles
             // (scripts/, references/, assets/) are the common case on iOS;
             // matching here aligns Android with iOS
             // `SkillsManagementView.documentPicker` + `SkillStore.importFromArchive`.
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             if (bytes == null) {
-                errorText = "Failed to read file"
+                errorText = "Não consegui ler o arquivo"
                 return@rememberLauncherForActivityResult
             }
             // PK\x03\x04 = standard ZIP local file header; PK\x05\x06 is the
@@ -428,15 +428,15 @@ private fun SkillImportSheet(
                     java.io.ByteArrayInputStream(bytes),
                 )
                 if (result != null) onDismiss()
-                else errorText = "Invalid skill archive — no SKILL.md found at the root or one directory deep"
+                else errorText = "Pacote de habilidade inválido: não achei o SKILL.md"
             } else {
                 val content = String(bytes, Charsets.UTF_8)
                 val result = skillRepository.importFromContent(content, SkillRepository.ImportSource.FILE)
                 if (result != null) onDismiss()
-                else errorText = "Invalid SKILL.md content"
+                else errorText = "Conteúdo do SKILL.md inválido"
             }
         } catch (e: Exception) {
-            errorText = "Failed to read file: ${e.message}"
+            errorText = "Não consegui ler o arquivo: ${e.message}"
         }
     }
 
@@ -530,7 +530,7 @@ private fun SkillImportSheet(
                                             // sibling python scripts never made it to local storage.
                                             val result = skillRepository.importFromGitHub(urlText.trim())
                                             if (result != null) onDismiss() else errorText = context.getString(R.string.skill_import_error_invalid)
-                                        } catch (e: Exception) { errorText = "Error: ${e.message}" }
+                                        } catch (e: Exception) { errorText = "Erro: ${e.message}" }
                                         finally { isLoading = false }
                                     }
                                 }
@@ -707,7 +707,7 @@ fun SkillDetailScreen(
                     // nanoMuse: bundled skill names are managed by the app.
                     if (!skill.isReadOnly) {
                         Icon(
-                            Icons.Default.Edit, contentDescription = "Edit name",
+                            Icons.Default.Edit, contentDescription = "Editar o nome",
                             modifier = Modifier.size(14.dp).clickable {
                                 editName = skill.name
                                 showEditNameDialog = true
@@ -899,7 +899,7 @@ fun SkillDetailScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete ${skill.name}?") },
+            title = { Text("Apagar ${skill.name}?") },
             text = { Text(stringResource(R.string.skill_delete_confirm_text)) },
             confirmButton = {
                 MinisTextButton(onClick = {
@@ -907,7 +907,7 @@ fun SkillDetailScreen(
                     skillRepository.delete(skill.id)
                     showDeleteDialog = false
                     onBack()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 MinisTextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.common_cancel)) }

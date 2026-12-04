@@ -379,7 +379,7 @@ private fun MdText(
                         clipboardManager.setText(AnnotatedString(snippet))
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         val preview = if (snippet.length > 40) snippet.take(37) + "…" else snippet
-                        Toast.makeText(context, "Copied: $preview", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Copiado: $preview", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -2268,7 +2268,7 @@ private fun BrokenImagePlaceholder(alt: String?) {
                 tint = palette.secondaryText,
             )
             Text(
-                text = alt?.takeIf { it.isNotBlank() } ?: "Image not available",
+                text = alt?.takeIf { it.isNotBlank() } ?: "Imagem indisponível",
                 fontSize = 12.sp,
                 color = palette.secondaryText,
                 textAlign = TextAlign.Center,

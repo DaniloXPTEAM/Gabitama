@@ -352,7 +352,7 @@ private fun TextPreview(item: FileItem) {
                     truncated = false
                 }
             } catch (e: Exception) {
-                error = e.message ?: "Failed to read file"
+                error = e.message ?: "Não consegui ler o arquivo"
             }
         }
     }
@@ -373,7 +373,7 @@ private fun TextPreview(item: FileItem) {
             ) {
                 if (truncated) {
                     Text(
-                        text = "Showing first ${MAX_TEXT_PREVIEW_BYTES / 1000} KB of ${item.formattedSize}",
+                        text = "Mostrando os primeiros ${MAX_TEXT_PREVIEW_BYTES / 1000} KB de ${item.formattedSize}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -429,7 +429,7 @@ private fun MarkdownPreview(item: FileItem) {
                 val cap = if (bytes.size > MAX_TEXT_PREVIEW_BYTES) MAX_TEXT_PREVIEW_BYTES else bytes.size
                 content = String(bytes, 0, cap, Charsets.UTF_8)
             } catch (e: Exception) {
-                error = e.message ?: "Failed to read file"
+                error = e.message ?: "Não consegui ler o arquivo"
                 AppLogger.warning("FilePreview", "markdown read failed for ${item.name}: ${e.message}")
             }
         }
@@ -454,7 +454,7 @@ private fun MarkdownPreview(item: FileItem) {
             ),
         )
         else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Carregando...", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -562,7 +562,7 @@ private fun PdfPreview(item: FileItem) {
                 }
             } catch (e: Exception) {
                 AppLogger.warning("FilePreview", "PdfRenderer failed for ${item.name}: ${e.message}")
-                error = e.message ?: "Failed to render PDF"
+                error = e.message ?: "Não consegui abrir o PDF"
             }
         }
     }
@@ -654,7 +654,7 @@ private fun CsvPreview(item: FileItem) {
                 }
                 rows = parsed
             } catch (e: Exception) {
-                error = e.message ?: "Failed to parse CSV"
+                error = e.message ?: "Não consegui ler o CSV"
             }
         }
     }
@@ -671,7 +671,7 @@ private fun CsvPreview(item: FileItem) {
             Column(Modifier.fillMaxSize()) {
                 if (truncated) {
                     Text(
-                        text = "Showing first 200 rows of ${item.formattedSize}",
+                        text = "Mostrando as primeiras 200 linhas de ${item.formattedSize}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -748,7 +748,7 @@ private fun JsonPreview(item: FileItem) {
                     }
                 } catch (_: Exception) { raw }
             } catch (e: Exception) {
-                error = e.message ?: "Failed to read file"
+                error = e.message ?: "Não consegui ler o arquivo"
             }
         }
     }
@@ -763,7 +763,7 @@ private fun JsonPreview(item: FileItem) {
         else -> Column(Modifier.fillMaxSize()) {
             if (truncated) {
                 Text(
-                    text = "Showing first ${MAX_TEXT_PREVIEW_BYTES / 1000} KB of ${item.formattedSize}",
+                    text = "Mostrando os primeiros ${MAX_TEXT_PREVIEW_BYTES / 1000} KB de ${item.formattedSize}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -979,7 +979,7 @@ private fun ArchivePreview(item: FileItem) {
                 }
                 entries = out.sortedBy { it.name }
             } catch (e: Exception) {
-                error = e.message ?: "Failed to read archive"
+                error = e.message ?: "Não consegui ler o arquivo compactado"
             }
         }
     }
@@ -1103,7 +1103,7 @@ private fun openExternally(context: Context, item: FileItem, mime: String) {
         context.startActivity(Intent.createChooser(intent, "Open with…"))
     } catch (e: Exception) {
         AppLogger.warning("FilePreview", "openExternally failed: ${e.message}")
-        Toast.makeText(context, "No app available to open this file.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Nenhum aplicativo para abrir este arquivo.", Toast.LENGTH_SHORT).show()
     }
 }
 

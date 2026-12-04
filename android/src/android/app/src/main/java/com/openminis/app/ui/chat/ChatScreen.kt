@@ -2888,7 +2888,7 @@ fun ChatScreen(
                     // [T-android-tablet-split] See `isTwoPane`.
                     if (!isTwoPane) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
                         }
                     } else if (onToggleSidebar != null) {
                         // [T-android-tablet-sidebar-collapse] The slot the back
@@ -2975,7 +2975,7 @@ fun ChatScreen(
                             )
                         } else
                         IconButton(onClick = { showChatMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More")
+                            Icon(Icons.Default.MoreVert, contentDescription = "Mais")
                         }
                         MinisMenu(
                             expanded = showChatMenu,
@@ -4922,7 +4922,7 @@ fun ChatScreen(
                             // anchor" for the turn-walk, and keeps this button visually
                             // distinct from the down button's plain chevron.
                             imageVector = Icons.Default.VerticalAlignTop,
-                            contentDescription = "Scroll to previous message",
+                            contentDescription = "Ir à mensagem anterior",
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -4977,7 +4977,7 @@ fun ChatScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Scroll to bottom",
+                            contentDescription = "Ir para o fim",
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -7068,7 +7068,7 @@ fun ChatScreen(
                             ) {
                                 Icon(
                                     Icons.Default.Stop,
-                                    contentDescription = "Stop",
+                                    contentDescription = "Parar",
                                     tint = ChatColors.background,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -7110,7 +7110,7 @@ fun ChatScreen(
                             ) {
                                 Icon(
                                     Icons.Default.ArrowUpward,
-                                    contentDescription = "Send",
+                                    contentDescription = "Enviar",
                                     tint = nmSendFg,
                                     modifier = Modifier.size(20.dp),
                                 )

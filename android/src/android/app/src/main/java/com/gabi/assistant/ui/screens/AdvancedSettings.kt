@@ -112,6 +112,24 @@ fun AdvancedSettingsPage() {
             modifier = Modifier.padding(16.dp)
         )
 
+        SettingsSection("Tema infantil") {
+            listOf(
+                com.gabi.assistant.ui.theme.GabiStyle.PADRAO to "Sem tema (visual de sempre)",
+                com.gabi.assistant.ui.theme.GabiStyle.CACADORA to "1 · Caçadora (estilo Demon Slayer)",
+            ).forEach { (id, nome) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(nome, color = TextPrimary, modifier = Modifier.weight(1f))
+                    if (com.gabi.assistant.ui.theme.GabiStyle.current == id) {
+                        Text("Em uso", color = SuccessGreen, style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        TextButton(onClick = { com.gabi.assistant.ui.theme.GabiStyle.set(context, id) }) {
+                            Text("Usar este", color = CyanAccent)
+                        }
+                    }
+                }
+            }
+        }
+
         SettingsSection("Avatar") {
             GabiAvatarChoice.OPCOES.forEach { o ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

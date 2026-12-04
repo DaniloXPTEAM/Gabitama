@@ -369,7 +369,7 @@ internal fun AttachmentChip(
         ) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = "Remove",
+                contentDescription = "Remover",
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.size(13.dp),
             )
@@ -583,8 +583,8 @@ private fun ToolPreviewThumbnail(
                 val rawName = if (path.contains("/")) path.substringAfterLast("/") else path
                 val header = when {
                     rawName.isNotEmpty() -> rawName
-                    block.toolName == "file_write" -> "Write file"
-                    else -> "Read file"
+                    block.toolName == "file_write" -> "Escrever arquivo"
+                    else -> "Ler arquivo"
                 }
                 val displayText = if (block.toolName == "file_write") {
                     args.optString("content", "")
@@ -726,7 +726,7 @@ private fun ToolPreviewThumbnail(
                 if (bitmap != null) {
                     Image(
                         bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "Browser screenshot",
+                        contentDescription = "Foto do navegador",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -929,7 +929,7 @@ internal fun FloatingToolStatusBar(
                     )
                     Icon(
                         Icons.Default.ChevronRight,
-                        contentDescription = "Next",
+                        contentDescription = "Próximo",
                         tint = if (currentIndex < toolBlocks.lastIndex) MaterialTheme.colorScheme.onSurface
                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
                         modifier = Modifier

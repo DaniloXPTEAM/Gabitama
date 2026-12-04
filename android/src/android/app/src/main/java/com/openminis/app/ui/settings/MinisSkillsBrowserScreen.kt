@@ -323,7 +323,7 @@ private suspend fun importSkillFromCurrentUrl(
             onStateChange(HudState.HIDDEN, "")
         }
     } catch (e: Exception) {
-        onStateChange(HudState.ERROR, e.message ?: "Import failed")
+        onStateChange(HudState.ERROR, e.message ?: "Não consegui importar")
         delay(4000)
         onStateChange(HudState.HIDDEN, "")
     }

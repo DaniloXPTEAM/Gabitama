@@ -60,8 +60,12 @@ import java.util.Calendar
 // preto embaixo. Brush.radialGradient não aceita centro em % sem conhecer o
 // tamanho em px, então aproxima com um vertical (mesmo efeito visual num
 // celular alto: claro em cima, escuro embaixo).
-private val skyGradient = Brush.verticalGradient(
-    colors = listOf(Color(0xFF2A1F1B), Color(0xFF1B1618), Color(0xFF120F11))
+private fun skyGradient() = Brush.verticalGradient(
+    colors = if (com.gabi.assistant.ui.theme.GabiStyle.hunter) {
+        listOf(Color(0xFF2C2160), Color(0xFF191534), Color(0xFF100E22))
+    } else {
+        listOf(Color(0xFF2A1F1B), Color(0xFF1B1618), Color(0xFF120F11))
+    }
 )
 
 @Composable
@@ -93,8 +97,15 @@ fun HomeScreen(
     }
 
     Scaffold(bottomBar = { JavisBottomBar(navController) }, containerColor = DarkBg) { padding ->
+        if (com.gabi.assistant.ui.theme.GabiStyle.hunter) {
+            Box(Modifier.fillMaxSize().background(skyGradient())) {
+                com.gabi.assistant.ui.theme.HunterDecoration(Modifier.fillMaxSize().padding(padding))
+            }
+        }
         Column(
-            modifier = Modifier.fillMaxSize().background(skyGradient).padding(padding).padding(horizontal = 24.dp),
+            modifier = Modifier.fillMaxSize()
+                .then(if (com.gabi.assistant.ui.theme.GabiStyle.hunter) Modifier else Modifier.background(skyGradient()))
+                .padding(padding).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {

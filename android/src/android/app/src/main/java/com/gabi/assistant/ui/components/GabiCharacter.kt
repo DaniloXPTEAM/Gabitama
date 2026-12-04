@@ -135,10 +135,15 @@ fun GabiAssetImage(
     var bitmap by remember(fileName) { mutableStateOf<ImageBitmap?>(null) }
     var missing by remember(fileName) { mutableStateOf(false) }
 
-    LaunchedEffect(fileName) {
+    val style = com.gabi.assistant.ui.theme.GabiStyle.current
+    LaunchedEffect(fileName, style) {
         val loaded = withContext(Dispatchers.IO) {
             try {
                 context.assets.open(fileName).use { BitmapFactory.decodeStream(it) }
+                    ?.let {
+                        val theme = com.gabi.assistant.ui.theme.GabiStyle
+                        if (theme.wears(fileName)) theme.dress(it) else it
+                    }
                     ?.let { if (chromaKey) chromaKeyToTransparent(it) else it.asImageBitmap() }
             } catch (e: Exception) {
                 null
