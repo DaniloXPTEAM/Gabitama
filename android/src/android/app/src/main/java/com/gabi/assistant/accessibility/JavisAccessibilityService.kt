@@ -56,6 +56,7 @@ class JavisAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         _isEnabled.value = true
+        com.gabi.assistant.mini.MiniGabi.attach(this)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -70,6 +71,7 @@ class JavisAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
+        com.gabi.assistant.mini.MiniGabi.detach()
         instance = null
         _isEnabled.value = false
         super.onDestroy()

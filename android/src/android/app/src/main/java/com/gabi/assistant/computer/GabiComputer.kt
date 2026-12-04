@@ -86,6 +86,10 @@ object GabiComputer {
         }
     }
 
+    /** Se a última tarefa terminou bem. */
+    fun lastFinished(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(LAST, null)?.contains(" -> $DONE") == true
+
     /** [onDone] recebe o que a Gabi deve dizer quando a tarefa terminar. */
     fun start(context: Context, task: String, onDone: suspend (String) -> Unit): String {
         val app = context.applicationContext
@@ -213,6 +217,7 @@ object GabiComputer {
     fun open(context: Context) {
         val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SESSION, null)
         GabiShell.page = null
+        GabiShell.fromDesk = false
         runCatching {
             io.github.nanomuse.ui.onboarding.FirstRunSetup.markDone(context)
             io.github.nanomuse.ui.onboarding.FirstRunSetup.markSourceChosen(context)

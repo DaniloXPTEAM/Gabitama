@@ -245,6 +245,7 @@ class MinisApp : Application(), ImageLoaderFactory {
         com.gabi.assistant.GabiKeys.init(this)
         super.onCreate()
         runCatching { com.gabi.assistant.JavisApplication.createNotificationChannels(this) }
+        com.gabi.assistant.mini.MiniGabi.watchApp(this)
         // nanoMuse: session protection is device-local and ready before navigation.
         io.github.nanomuse.guard.SessionAccess.initialize(this)
         // nanoMuse: initialize access policy before the first Activity or incoming share.

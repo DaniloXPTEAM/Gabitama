@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,14 +43,21 @@ object GabiShell {
     /** Tela que o computador deve mostrar assim que estiver na frente. */
     var route by mutableStateOf<String?>(null)
 
+    /** Programa aberto pela tela do computador: ao fechar, volta para ela. */
+    var fromDesk = false
+    var leftHome = false
+
     fun openComputer(context: Context, to: String) {
         page = null
+        fromDesk = to != Routes.SESSION_LIST
+        leftHome = false
         route = to
         show(context)
     }
 
     fun openPage(context: Context, tab: HomeTab) {
         page = tab
+        fromDesk = false
         route = Routes.SESSION_LIST
         show(context)
     }
@@ -67,6 +75,12 @@ object GabiShell {
 
     fun backToGabi(context: Context) {
         goHome = true
+        fromDesk = false
+        showGabi(context)
+    }
+
+    /** Traz a Gabi para a frente na tela em que ela estava. */
+    fun showGabi(context: Context) {
         context.startActivity(
             Intent(context, com.gabi.assistant.MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -85,6 +99,14 @@ private val HERS = listOf(
 @Composable
 fun GabiPlaceBar(route: String?) {
     val context = LocalContext.current
+    LaunchedEffect(route) {
+        if (route == null || !GabiShell.fromDesk) return@LaunchedEffect
+        if (route != Routes.SESSION_LIST) GabiShell.leftHome = true
+        else if (GabiShell.leftHome && GabiShell.route == null) {
+            GabiShell.fromDesk = false
+            GabiShell.showGabi(context)
+        }
+    }
     val home = route == null || route == Routes.SESSION_LIST
     val page = GabiShell.page.takeIf { home }
     val hers = route != null && HERS.any { route.startsWith(it) }

@@ -299,3 +299,15 @@ Feito (compila; falta conferir no aparelho):
 Não feito nesta passada:
 - Ícone próprio de navegador (ele abre de dentro da conversa de trabalho).
 - Apagar ao segurar: já existe no navegador de arquivos; não há desinstalar programas.
+
+## 04/12 — correções da etapa 4 e etapa 6 (miniatura)
+
+Etapa 4, depois do teste no aparelho: resumo do computador curto; faixa visível por cima do terminal;
+"Voltar para a Gabi" leva ao início; fechar um programa volta à tela do computador.
+
+Etapa 6 (`com/gabi/assistant/mini`): miniatura pela janela da acessibilidade da Gabi, ligada em
+Ajustes → "Gabi no celular" (desligada por padrão), com tamanho ajustável. Parada, passeia, lê, come,
+dorme após 5 minutos sem nada, mostra quando ouve, fala e trabalha no computador, avisa quando
+termina, arrasta, e abre o app ao toque. Não há desenho de andar: o passo é feito por movimento do
+aplicativo. "Pensando" e "preciso de você" ainda não aparecem na miniatura. Olhar a tela e opinar
+ficou para depois, como no plano.

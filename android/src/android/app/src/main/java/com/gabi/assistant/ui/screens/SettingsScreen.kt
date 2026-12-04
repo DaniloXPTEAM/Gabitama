@@ -180,6 +180,8 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsSection("Gabi no celular") { com.gabi.assistant.mini.MiniGabiSettings() }
+
             // ── Permissões ────────────────────────────────────────────────
             SettingsSection("Permissões do sistema") {
                 PermissionButton(
