@@ -25,6 +25,7 @@ sealed class Screen(val route: String) {
     object Providers : Screen("providers")
     object Room : Screen("room")
     object Computer : Screen("computer")
+    object Welcome : Screen("welcome")
 }
 
 @Composable
@@ -46,7 +47,11 @@ fun JavisNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = if (onboarded) Screen.Home.route else Screen.Permissions.route,
+        startDestination = when {
+            onboarded -> Screen.Home.route
+            com.gabi.assistant.computer.GabiShell.enabled -> Screen.Welcome.route
+            else -> Screen.Permissions.route
+        },
         enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 8 } },
         exitTransition = { fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { -it / 8 } },
         popEnterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 8 } },
@@ -62,6 +67,13 @@ fun JavisNavGraph(
         composable(Screen.Providers.route) { com.gabi.assistant.ui.screens.ProvidersScreen(navController = navController) }
         composable(Screen.Room.route) { RoomScreen(navController = navController) }
         composable(Screen.Computer.route) { ComputerScreen(navController = navController) }
+        composable(Screen.Welcome.route) {
+            WelcomeScreen(onContinue = {
+                navController.navigate(Screen.Permissions.route) {
+                    popUpTo(Screen.Welcome.route) { inclusive = true }
+                }
+            })
+        }
     }
 
     val goHome = com.gabi.assistant.computer.GabiShell.goHome

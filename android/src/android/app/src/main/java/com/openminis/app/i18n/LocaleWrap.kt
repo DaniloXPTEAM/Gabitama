@@ -44,6 +44,8 @@ object LocaleWrap {
             .getSharedPreferences(PREF_APPEARANCE, Context.MODE_PRIVATE)
             .getString(KEY_LANGUAGE, "")
             .orEmpty()
+            // A Gabi fala português: sem escolha nos ajustes, não seguir o idioma do aparelho.
+            .ifEmpty { if (com.gabi.assistant.computer.GabiShell.enabled) "pt-BR" else "" }
         if (code.isEmpty()) return base
         val locale = parseLocale(code) ?: return base
         val config = Configuration(base.resources.configuration)
