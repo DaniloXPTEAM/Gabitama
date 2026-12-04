@@ -70,7 +70,7 @@ fun RoomScreen(navController: NavController, viewModel: RoomViewModel = hiltView
     Scaffold(bottomBar = { JavisBottomBar(navController) }, containerColor = DarkBg) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             GabiAssetImage(
-                fileName = "avatar/room.webp",
+                fileName = com.gabi.assistant.ui.theme.GabiStyle.room,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 chromaKey = false
@@ -141,7 +141,7 @@ fun RoomScreen(navController: NavController, viewModel: RoomViewModel = hiltView
                     Text("Alimentar", color = DarkBg, fontWeight = FontWeight.SemiBold)
                 }
             }
-            if (!introFinished) {
+            if (!introFinished && !com.gabi.assistant.ui.theme.GabiStyle.uniform) { // o vídeo é do vestido
                 Box(Modifier.fillMaxSize().background(DarkBg)) {
                     RoomIntroVideo(Modifier.fillMaxSize(), onFinished = { introFinished = true })
                     TextButton(

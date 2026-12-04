@@ -50,12 +50,17 @@ import kotlinx.coroutines.delay
  * has a still per mood and a 4-second looping clip for the four moods that last long enough
  * to move; a custom face has a picture per mood when the image model could pose it.
  */
-enum class AgentMood(@DrawableRes val drawable: Int, @RawRes val motion: Int?) {
-    IDLE(R.drawable.nm_avatar_idle, null),
-    WORKING(R.drawable.nm_avatar_working, null),
-    WAITING(R.drawable.nm_avatar_waiting, null),
-    HAPPY(R.drawable.nm_avatar_happy, null),
-    ERROR(R.drawable.nm_avatar_error, null),
+enum class AgentMood(private val plain: Int, private val look: Int, @RawRes val motion: Int?) {
+    IDLE(R.drawable.nm_avatar_idle, R.drawable.nm_avatar_look_idle, null),
+    WORKING(R.drawable.nm_avatar_working, R.drawable.nm_avatar_look_working, null),
+    WAITING(R.drawable.nm_avatar_waiting, R.drawable.nm_avatar_look_waiting, null),
+    HAPPY(R.drawable.nm_avatar_happy, R.drawable.nm_avatar_look_happy, null),
+    ERROR(R.drawable.nm_avatar_error, R.drawable.nm_avatar_look_error, null),
+    ;
+
+    /** Com o uniforme escolhido, o rosto também o veste. */
+    @get:DrawableRes
+    val drawable: Int get() = if (com.gabi.assistant.ui.theme.GabiStyle.uniform) look else plain
 }
 
 private const val HAPPY_AFTERGLOW_MS = 3_000L

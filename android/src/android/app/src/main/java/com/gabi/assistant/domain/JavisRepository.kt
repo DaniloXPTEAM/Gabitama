@@ -232,6 +232,7 @@ class JavisRepository @Inject constructor(
             append("\n\n")
             append(com.gabi.assistant.ai.GabiMind.skills(context, null))
             append(AiToolRouter.currentDateTimeContext())
+            append(com.gabi.assistant.ui.theme.GabiStyle.speechStyle)
             append(
                 "\n\nVocê está numa conversa por voz em tempo real, com o microfone aberto o tempo " +
                     "todo. Só responda quando a fala for com você: quando te chamarem de Gabi ou " +
@@ -286,6 +287,7 @@ class JavisRepository @Inject constructor(
                 append("\n\nO que você sabe sobre este usuário: $contextSummary")
             }
             append(com.gabi.assistant.ai.GabiMind.skills(context, userText))
+            append(com.gabi.assistant.ui.theme.GabiStyle.speechStyle)
         }
         // getRecentMessages vem em ORDER BY timestamp DESC (mais nova primeiro, de
         // propósito — outros usos, tipo achar a última resposta pra compartilhar,
@@ -1031,6 +1033,7 @@ class JavisRepository @Inject constructor(
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val userName = memoryManager.getUserName()
         val name = if (userName != null) ", $userName" else ""
+        if (com.gabi.assistant.ui.theme.GabiStyle.skin) return "Moshi moshi$name! Ara, ara, que bom te ver. O que vamos fazer?"
         return when (hour) {
             in 5..11 -> "Bom dia$name. Aqui é a Gabi. Como posso ajudar?"
             in 12..16 -> "Boa tarde$name. A Gabi está pronta. O que você precisa?"

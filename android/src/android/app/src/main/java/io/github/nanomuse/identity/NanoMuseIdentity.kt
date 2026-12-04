@@ -29,6 +29,7 @@ object NanoMuseIdentity {
     fun hasDefaultName(context: Context): Boolean = name(context) == SoulMetadata.DEFAULT.name
 
     @Volatile private var cachedFace: Bitmap? = null
+    @Volatile private var cachedFaceRes = 0
 
     /**
      * The idle built-in face rasterised for `setLargeIcon`; null if the drawable cannot be inflated.
@@ -36,12 +37,14 @@ object NanoMuseIdentity {
      * tool change. Any [Context] will do since the drawable is not themed.
      */
     fun face(context: Context): Bitmap? {
-        cachedFace?.let { return it }
+        val res = io.github.nanomuse.ui.avatar.AgentMood.IDLE.drawable
+        cachedFace?.takeIf { cachedFaceRes == res }?.let { return it }
         val bitmap = runCatching {
-            ContextCompat.getDrawable(context.applicationContext, R.drawable.nm_avatar_idle)
+            ContextCompat.getDrawable(context.applicationContext, res)
                 ?.toBitmap(FACE_PX, FACE_PX)
         }.getOrNull()
         cachedFace = bitmap
+        cachedFaceRes = res
         return bitmap
     }
 

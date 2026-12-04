@@ -278,7 +278,7 @@ class HandsCapsule(private val context: Context) {
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(v: View, outline: Outline) { outline.setOval(0, 0, v.width, v.height) }
             }
-            faceBitmap()?.let { setImageBitmap(it) } ?: setImageResource(R.drawable.nm_avatar_working)
+            faceBitmap()?.let { setImageBitmap(it) } ?: setImageResource(io.github.nanomuse.ui.avatar.AgentMood.WORKING.drawable)
         }
         faceBox.addView(ringView); faceBox.addView(face)
         val barsView = BarsView(context).apply {

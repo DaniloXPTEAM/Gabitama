@@ -484,7 +484,8 @@ object SystemPromptBuilder {
      * empty, matching pre-SOUL behavior.
      */
     // nanoMuse: keep disk access at the edge so a synthetic SOUL can be measured on the host.
-    fun identitySection(context: Context): String = identitySectionFromFile(SoulStore.load(context))
+    fun identitySection(context: Context): String =
+        identitySectionFromFile(SoulStore.load(context)) + com.gabi.assistant.ui.theme.GabiStyle.speechStyle
 
     internal fun identitySectionFromFile(file: SoulFile?): String {
         val name = (file?.metadata?.name ?: SoulMetadata.DEFAULT.name)

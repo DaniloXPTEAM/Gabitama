@@ -87,7 +87,8 @@ object Outfits {
      *  mudam quando a arte é atualizada. */
     val all = listOf(
         Outfit("vestido_vermelho", "Vestido Vermelho", "gabi-idle.png", unlockIndex = 0),
-        Outfit("uniforme_borboleta", "Uniforme Borboleta", "gabi-look-borboleta.png", unlockIndex = 0),
+        Outfit("skin_shinobu", "Skin Shinobu (tudo)", "gabi-look-borboleta.png", unlockIndex = 0),
+        Outfit("uniforme_borboleta", "Uniforme (só roupa)", "gabi-look-borboleta.png", unlockIndex = 0),
         Outfit("moletom_preto", "Moletom e Calça Preta", "gabi-look-moletom.png", unlockIndex = 1, ready = false),
         Outfit("look_festa", "Look de Festa", "gabi-look-festa.png", unlockIndex = 2, ready = false),
         Outfit("look_pijama_passeio", "Pijama de Passeio", "gabi-look-pijama.png", unlockIndex = 3, ready = false)

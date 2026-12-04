@@ -28,6 +28,7 @@ object GabiStyle {
 
     fun load(context: Context) {
         chosen = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("uniforme", false)
+        skinChosen = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SKIN, false)
         current = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, PADRAO) ?: PADRAO
     }
 
@@ -39,15 +40,33 @@ object GabiStyle {
     const val UNIFORME = "uniforme_borboleta"
     private const val LOOK = "gabi-look-borboleta.png"
     private const val KEY_LOOK = "uniforme"
+    /** Skin completa: a roupa e, junto, o quarto e o jeito de falar. */
+    const val SKIN_SHINOBU = "skin_shinobu"
+    private const val KEY_SKIN = "skin"
+    private var skinChosen by mutableStateOf(false)
+    val skin get() = hunter || skinChosen
+    val room get() = if (skin) "avatar_borboleta/room.webp" else "avatar/room.webp"
 
     /** Uniforme borboleta escolhido no guarda-roupa. O tema caçadora também o veste. */
     private var chosen by mutableStateOf(false)
     val uniform get() = hunter || chosen
 
     fun choose(context: Context, outfitId: String?) {
-        chosen = outfitId == UNIFORME
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOOK, chosen).apply()
+        chosen = outfitId == UNIFORME || outfitId == SKIN_SHINOBU
+        skinChosen = outfitId == SKIN_SHINOBU
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_LOOK, chosen).putBoolean(KEY_SKIN, skinChosen).apply()
     }
+
+    /** Jeito de falar que acompanha a skin; vazio quando é só roupa. Entra no fim dos prompts. */
+    val speechStyle: String
+        get() = if (!skin) "" else "\n\nJeito de falar enquanto está com a skin Shinobu: você continua " +
+            "sendo a Gabi, brincando de caçadora borboleta inspirada na Shinobu. Fale com voz calma, suave e " +
+            "doce, educada, como quem está sempre sorrindo, com uma provocação leve e carinhosa de vez em " +
+            "quando. A conversa é em português do Brasil. De vez em quando, não em toda resposta, solte uma " +
+            "expressão ou palavra japonesa, como \"ara, ara\", \"moshi moshi\" ou o nome de uma comida " +
+            "(onigiri, tamagoyaki), e se perguntarem o que é, explique com carinho. O jeito de falar nunca " +
+            "muda o conteúdo, os avisos nem as confirmações.\n"
 
     /** Pasta dos quadros animados. "walking" (correndo de lado) só existe com o uniforme. */
     fun folder(state: String): String = (if (uniform) "avatar_borboleta/" else "avatar/") + state
