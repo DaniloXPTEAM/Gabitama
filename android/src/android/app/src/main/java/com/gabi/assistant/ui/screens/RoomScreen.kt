@@ -81,7 +81,8 @@ fun RoomScreen(navController: NavController, viewModel: RoomViewModel = hiltView
             // ficou visivelmente preto comparado com as imagens) quando existir pra
             // essa cena; senão a pose estática + respiração de sempre.
             val charFrameCount = rememberAnimFrameCount(uiState.state.animFolder)
-            if (charFrameCount != null) {
+            // As cenas animadas são com a roupa antiga: com o uniforme vale o desenho dele.
+            if (charFrameCount != null && !com.gabi.assistant.ui.theme.GabiStyle.uniform) {
                 FrameSequenceAnimation(
                     folder = uiState.state.animFolder,
                     frameCount = charFrameCount,
