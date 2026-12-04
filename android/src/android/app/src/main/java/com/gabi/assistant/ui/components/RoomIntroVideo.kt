@@ -14,7 +14,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 
-/** One entrance per room visit. No microphone/audio focus and no automatic replay. */
+/** One entrance per room visit. With sound, no audio focus and no automatic replay. */
 @Composable
 fun RoomIntroVideo(modifier: Modifier = Modifier, onFinished: () -> Unit) {
     val context = LocalContext.current
@@ -24,7 +24,6 @@ fun RoomIntroVideo(modifier: Modifier = Modifier, onFinished: () -> Unit) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri("asset:///avatar/room_intro.mp4"))
             repeatMode = Player.REPEAT_MODE_OFF
-            volume = 0f
             prepare()
         }
     }
