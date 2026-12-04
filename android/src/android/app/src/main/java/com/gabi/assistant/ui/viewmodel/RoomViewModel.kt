@@ -86,10 +86,14 @@ object Outfits {
      *  mudam quando a arte é atualizada. */
     val all = listOf(
         Outfit("vestido_vermelho", "Vestido Vermelho", "gabi-look-vestido-vermelho.png", unlockIndex = 0),
+        Outfit("uniforme_borboleta", "Uniforme Borboleta", "gabi-look-borboleta.png", unlockIndex = 0),
         Outfit("moletom_preto", "Moletom e Calça Preta", "gabi-look-moletom.png", unlockIndex = 1),
         Outfit("look_festa", "Look de Festa", "gabi-look-festa.png", unlockIndex = 2),
         Outfit("look_pijama_passeio", "Pijama de Passeio", "gabi-look-pijama.png", unlockIndex = 3)
     )
+
+    /** Quantos degraus de desbloqueio existem (mais de um look pode vir no mesmo). */
+    val steps = all.maxOf { it.unlockIndex } + 1
 }
 
 data class RoomUiState(
@@ -175,11 +179,11 @@ class RoomViewModel @Inject constructor(
         if (firstUseAt == 0L || intervalDays <= 0) return 1
         val daysPassed = (System.currentTimeMillis() - firstUseAt) / (24 * 60 * 60 * 1000L)
         val extraUnlocked = (daysPassed / intervalDays).toInt()
-        return (1 + extraUnlocked).coerceAtMost(Outfits.all.size)
+        return (1 + extraUnlocked).coerceAtMost(Outfits.steps)
     }
 
     private fun daysUntilNextUnlock(firstUseAt: Long, intervalDays: Int, unlockedCount: Int): Int {
-        if (firstUseAt == 0L || intervalDays <= 0 || unlockedCount >= Outfits.all.size) return 0
+        if (firstUseAt == 0L || intervalDays <= 0 || unlockedCount >= Outfits.steps) return 0
         val daysPassed = (System.currentTimeMillis() - firstUseAt) / (24 * 60 * 60 * 1000L)
         val daysIntoCurrentInterval = daysPassed % intervalDays
         return (intervalDays - daysIntoCurrentInterval).toInt()

@@ -53,7 +53,8 @@ fun GabiCharacter(
     var poses by remember { mutableStateOf<Map<GabiCharacterState, ImageBitmap>?>(null) }
     var missingAssets by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    val uniform = com.gabi.assistant.ui.theme.GabiStyle.uniform
+    LaunchedEffect(uniform) {
         val loaded = withContext(Dispatchers.IO) { loadAllPoses(context) }
         if (loaded == null) missingAssets = true else poses = loaded
     }
@@ -91,10 +92,11 @@ fun GabiFaceAvatar(modifier: Modifier = Modifier, fallback: @Composable () -> Un
     var face by remember { mutableStateOf<ImageBitmap?>(null) }
     var missing by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    val file = com.gabi.assistant.ui.theme.GabiStyle.image(POSE_IDLE_FILE)
+    LaunchedEffect(file) {
         val bitmap = withContext(Dispatchers.IO) {
             try {
-                context.assets.open(POSE_IDLE_FILE).use { BitmapFactory.decodeStream(it) }
+                context.assets.open(file).use { BitmapFactory.decodeStream(it) }
                     ?.let { chromaKeyToTransparent(it) }
             } catch (e: Exception) {
                 null
@@ -135,15 +137,11 @@ fun GabiAssetImage(
     var bitmap by remember(fileName) { mutableStateOf<ImageBitmap?>(null) }
     var missing by remember(fileName) { mutableStateOf(false) }
 
-    val style = com.gabi.assistant.ui.theme.GabiStyle.current
-    LaunchedEffect(fileName, style) {
+    val file = com.gabi.assistant.ui.theme.GabiStyle.image(fileName)
+    LaunchedEffect(file) {
         val loaded = withContext(Dispatchers.IO) {
             try {
-                context.assets.open(fileName).use { BitmapFactory.decodeStream(it) }
-                    ?.let {
-                        val theme = com.gabi.assistant.ui.theme.GabiStyle
-                        if (theme.wears(fileName)) theme.dress(it) else it
-                    }
+                context.assets.open(file).use { BitmapFactory.decodeStream(it) }
                     ?.let { if (chromaKey) chromaKeyToTransparent(it) else it.asImageBitmap() }
             } catch (e: Exception) {
                 null
@@ -181,7 +179,8 @@ private suspend fun loadAllPoses(context: Context): Map<GabiCharacterState, Imag
     val result = mutableMapOf<GabiCharacterState, ImageBitmap>()
     for ((state, fileName) in files) {
         val bitmap = try {
-            context.assets.open(fileName).use { BitmapFactory.decodeStream(it) }
+            context.assets.open(com.gabi.assistant.ui.theme.GabiStyle.image(fileName))
+                .use { BitmapFactory.decodeStream(it) }
         } catch (e: Exception) {
             null
         } ?: return null // falta algum arquivo — melhor cair pro fallback do que mostrar poses pela metade

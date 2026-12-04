@@ -153,12 +153,16 @@ fun RoomScreen(navController: NavController, viewModel: RoomViewModel = hiltView
         }
     }
 
+    val wardrobeContext = androidx.compose.ui.platform.LocalContext.current
     if (showWardrobe) {
         WardrobeDialog(
             unlockedCount = uiState.unlockedCount,
             nextUnlockInDays = uiState.nextUnlockInDays,
             selectedOutfit = uiState.selectedOutfit,
-            onSelect = { viewModel.selectOutfit(it) },
+            onSelect = {
+                viewModel.selectOutfit(it)
+                com.gabi.assistant.ui.theme.GabiStyle.choose(wardrobeContext, it?.id)
+            },
             onDismiss = { showWardrobe = false }
         )
     }

@@ -302,7 +302,8 @@ object MiniGabi {
 
             // Parada e acordada: de tempos em tempos passeia ou brinca.
             if (!talking && !listening && !busy && !dragging && !asleep && walkTo == null && play == null && now > nextPlay) {
-                when (Random.nextInt(5)) {
+                // Com o uniforme não há desenho lendo nem comendo: ela só passeia.
+                when (if (com.gabi.assistant.ui.theme.GabiStyle.uniform) 4 else Random.nextInt(5)) {
                     0 -> play = Pose.READING
                     1 -> play = Pose.EATING
                     else -> walkTo = Random.nextInt(0, (context.resources.displayMetrics.widthPixels - width).coerceAtLeast(1))
@@ -320,22 +321,24 @@ object MiniGabi {
             }
 
             if (pose.folder != null) {
-                val files = frames.getOrPut(pose.folder) {
+                val folder = com.gabi.assistant.ui.theme.GabiStyle.folder(pose.folder)
+                val files = frames.getOrPut(folder) {
                     withContext(Dispatchers.IO) {
-                        context.assets.list("avatar/${pose.folder}")?.filter { it.endsWith(".webp") }?.sorted().orEmpty()
+                        context.assets.list(folder)?.filter { it.endsWith(".webp") }?.sorted().orEmpty()
                     }
                 }
                 if (files.isNotEmpty()) {
                     // Os vídeos são de 24 quadros por segundo: de dois em dois.
-                    val name = "avatar/${pose.folder}/${files[frame % files.size]}"
+                    val name = "$folder/${files[frame % files.size]}"
                     decode(context, name, height)?.let { picture.setImageBitmap(it) }
                     frame += 2
                 }
                 stillName = null
             } else {
-                if (stillName != pose.still) {
-                    stillName = pose.still
-                    still = decode(context, pose.still!!, height)
+                val wanted = com.gabi.assistant.ui.theme.GabiStyle.miniImage(pose.still!!)
+                if (stillName != wanted) {
+                    stillName = wanted
+                    still = decode(context, wanted, height)
                 }
                 still?.let { picture.setImageBitmap(it) }
             }
@@ -377,12 +380,9 @@ object MiniGabi {
             context.assets.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }
             var sample = 1
             while (bounds.outHeight / (sample * 2) >= height) sample *= 2
-            val image = context.assets.open(path).use {
+            context.assets.open(path).use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
             }
-            if (image != null && com.gabi.assistant.ui.theme.GabiStyle.wears(path)) {
-                com.gabi.assistant.ui.theme.GabiStyle.dress(image)
-            } else image
         }.getOrNull()
     }
 }

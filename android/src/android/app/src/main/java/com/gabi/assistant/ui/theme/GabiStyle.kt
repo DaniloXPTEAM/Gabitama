@@ -1,7 +1,6 @@
 package com.gabi.assistant.ui.theme
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,8 +13,8 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Aparência dos lados da Gabi. Além da padrão, o tema infantil "caçadora", inspirado em Demon
- * Slayer: noite azulada, glicínias, o xadrez verde e preto e a Gabi com um vestido nesse xadrez.
- * Tudo desenhado aqui; nenhuma imagem do anime vai no aplicativo.
+ * Slayer: noite azulada, glicínias, o xadrez verde e preto e a Gabi com o uniforme borboleta.
+ * A arte do uniforme foi gerada para o aplicativo; nenhuma imagem do anime vai nele.
  */
 object GabiStyle {
     private const val PREFS = "gabi_ui"
@@ -28,6 +27,7 @@ object GabiStyle {
     val hunter get() = current == CACADORA
 
     fun load(context: Context) {
+        chosen = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("uniforme", false)
         current = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, PADRAO) ?: PADRAO
     }
 
@@ -36,55 +36,30 @@ object GabiStyle {
         current = id
     }
 
-    /** Só as poses em pé têm o vestido vermelho inteiro à vista; nas outras o filtro pegaria o cabelo. */
-    fun wears(path: String) = hunter && (path.startsWith("avatar/") || path.endsWith("gabi-idle.png"))
+    const val UNIFORME = "uniforme_borboleta"
+    private const val LOOK = "gabi-look-borboleta.png"
+    private const val KEY_LOOK = "uniforme"
 
-    /** Pinta o vestido vermelho (o maior pedaço vermelho contínuo) com o xadrez verde e preto. */
-    fun dress(source: Bitmap): Bitmap {
-        val w = source.width
-        val h = source.height
-        val px = IntArray(w * h)
-        source.getPixels(px, 0, w, 0, 0, w, h)
-        val red = BooleanArray(w * h)
-        for (i in (h * 36 / 100) * w until w * h) {
-            val c = px[i]
-            val r = c shr 16 and 255
-            red[i] = c ushr 24 > 200 && r > 70 && (c shr 8 and 255) * 100 < r * 28 && (c and 255) * 100 < r * 22
-        }
-        var best = IntArray(0)
-        val stack = IntArray(w * h)
-        val group = IntArray(w * h)
-        for (start in red.indices) {
-            if (!red[start]) continue
-            var top = 0
-            var size = 0
-            red[start] = false
-            stack[top++] = start
-            while (top > 0) {
-                val i = stack[--top]
-                group[size++] = i
-                val x = i % w
-                if (x > 0 && red[i - 1]) { red[i - 1] = false; stack[top++] = i - 1 }
-                if (x < w - 1 && red[i + 1]) { red[i + 1] = false; stack[top++] = i + 1 }
-                if (i >= w && red[i - w]) { red[i - w] = false; stack[top++] = i - w }
-                if (i < w * h - w && red[i + w]) { red[i + w] = false; stack[top++] = i + w }
-            }
-            if (size > best.size) best = group.copyOf(size)
-        }
-        if (best.size * 100 < w * h) return source
-        val cell = (h / 40).coerceAtLeast(2)
-        for (i in best) {
-            val c = px[i]
-            val light = c shr 16 and 255
-            val green = ((i % w) / cell + (i / w) / cell) % 2 == 0
-            fun shade(v: Int) = (v * light / 190).coerceAtMost(255)
-            val r = shade(if (green) 46 else 30)
-            val g = shade(if (green) 160 else 34)
-            val b = shade(if (green) 112 else 36)
-            px[i] = (c and 0xFF000000.toInt()) or (r shl 16) or (g shl 8) or b
-        }
-        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+    /** Uniforme borboleta escolhido no guarda-roupa. O tema caçadora também o veste. */
+    private var chosen by mutableStateOf(false)
+    val uniform get() = hunter || chosen
+
+    fun choose(context: Context, outfitId: String?) {
+        chosen = outfitId == UNIFORME
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOOK, chosen).apply()
     }
+
+    /** Pasta dos quadros animados: "idle", "listening", "talking" ou "thinking". */
+    fun folder(state: String): String =
+        if (!uniform) "avatar/$state"
+        else "avatar_borboleta/" + if (state == "thinking") "listening" else state
+
+    /** Desenho parado: com o uniforme, todas as poses em pé usam a mesma arte. */
+    fun image(path: String): String =
+        if (uniform && path in listOf("gabi-idle.png", "gabi-listening.png", "gabi-talking.png")) LOOK else path
+
+    /** Na miniatura não há desenho sentada ou dormindo com o uniforme: fica em pé. */
+    fun miniImage(path: String): String = if (uniform && path.startsWith("gabi-")) LOOK else path
 }
 
 /** Enfeite do tema: cachos de glicínia no alto e uma faixa xadrez embaixo da área. */
