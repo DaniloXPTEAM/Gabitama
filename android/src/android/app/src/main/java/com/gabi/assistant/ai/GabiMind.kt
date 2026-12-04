@@ -26,10 +26,26 @@ object GabiMind {
     )
     private val ownComputer = Regex("\\b(?:usa|use|no|pelo) (?:o )?(?:seu )?computador\\b")
 
+    // Ligação: só quando a frase é o pedido e termina no número ou no nome ("liga a luz" não entra).
+    private val callNumber = Regex("$OPENING(?:liga|ligue|ligar) (?:para |pra |pro )?(?:o )?(?:n[uú]mero )?(\\+?\\d[\\d ()-]{6,}\\d)[.!]?$", RegexOption.IGNORE_CASE)
+    private val callName = Regex(
+        "$OPENING(?:liga|ligue|ligar) (?:para |pra |pro )(?:a |o )?(?!(?:meu|minha|mim)\\b)(\\p{L}{3,}(?: (?-i:\\p{Lu})\\p{L}+)?)[.!]?$",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private fun call(text: String): ParsedCommand? {
+        val t = text.trim()
+        val (type, who) = callNumber.find(t)?.let { CommandType.CALL_NUMBER to it.groupValues[1] }
+            ?: callName.find(t)?.let { CommandType.CALL_CONTACT to it.groupValues[1] }
+            ?: return null
+        return ParsedCommand(type, target = who, requiresConfirmation = true, confirmationMessage = "Ligar para $who?")
+    }
+
     /** Só o pedido inteiro e claro; pergunta ou dúvida segue para o modelo. */
     fun shortcut(text: String): ParsedCommand? {
         val t = plain(text)
         if (t.isEmpty() || t.length > 600 || t.endsWith("?") && !t.startsWith("voce pode") && !t.startsWith("pode")) return null
+        call(text)?.let { return it }
         return when {
             image.containsMatchIn(t) -> ParsedCommand(CommandType.CREATE_IMAGE, target = text.trim())
             computer.containsMatchIn(t) || ownComputer.containsMatchIn(t) && Regex("\\b$MAKE\\b").containsMatchIn(t) ->

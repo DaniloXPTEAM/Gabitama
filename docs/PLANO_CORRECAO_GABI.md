@@ -266,3 +266,14 @@ os termos da Meta sobre uso de IA antes de planejar.
 4. Passam para a Gabi, e saem do computador: metas (criar meta e suas categorias), ideias, feed
    (escrever, editar) e rotinas.
 5. MCP: ver onde deve ficar (ele acha que só no começo).
+
+## Teste da versão 5aa2eaad no aparelho (03/12, 21h30)
+
+- Site pedido à Gabi com o app minimizado: OK. Plano de 7 fases, uma por resposta, todas marcadas,
+  5 arquivos criados e copiados para Download/Gabi, cerca de 9 minutos, aviso "Gabi terminou no
+  computador" apareceu (som não conferido: aparelho em não perturbe).
+- Ligação para número, com confirmação: OK, abriu direto o telefone do aparelho (sem escolher app).
+- **Falhou** na primeira tentativa: um modelo fraco respondeu "Ligando para..." sem acionar a
+  ferramenta. Corrigido no código (falta versão): pedido claro de ligação vai direto à confirmação.
+- WhatsApp: não testado (a tela apagou antes do envio da frase).
+- A conversa da Gabi mostra a formatação crua (**negrito**, tabelas) do resumo do computador.
