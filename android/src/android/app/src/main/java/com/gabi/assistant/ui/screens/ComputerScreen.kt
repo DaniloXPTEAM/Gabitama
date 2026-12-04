@@ -83,7 +83,11 @@ fun ComputerScreen(navController: NavController) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("O que ela está fazendo", color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                Text(status, color = TextSecondary, fontSize = 13.sp)
+                Text(
+                    status.replace(Regex("[*`#]+"), "").replace(Regex("\\s+"), " ").trim(),
+                    color = TextSecondary, fontSize = 13.sp, maxLines = 5,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
                 if (tasks.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CyanAccent)
             }
             apps.chunked(3).forEach { line ->

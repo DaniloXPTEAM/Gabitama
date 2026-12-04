@@ -62,7 +62,11 @@ object GabiShell {
         }
     }
 
+    /** A pessoa pediu para voltar à Gabi: a tela inicial dela. */
+    var goHome by mutableStateOf(false)
+
     fun backToGabi(context: Context) {
+        goHome = true
         context.startActivity(
             Intent(context, com.gabi.assistant.MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),

@@ -63,4 +63,12 @@ fun JavisNavGraph(
         composable(Screen.Room.route) { RoomScreen(navController = navController) }
         composable(Screen.Computer.route) { ComputerScreen(navController = navController) }
     }
+
+    val goHome = com.gabi.assistant.computer.GabiShell.goHome
+    LaunchedEffect(goHome) {
+        if (goHome) {
+            navController.popBackStack(Screen.Home.route, inclusive = false)
+            com.gabi.assistant.computer.GabiShell.goHome = false
+        }
+    }
 }

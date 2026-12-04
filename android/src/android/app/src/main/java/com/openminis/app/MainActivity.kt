@@ -1,5 +1,6 @@
 package com.openminis.app
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
@@ -625,7 +626,7 @@ class MainActivity : ComponentActivity() {
                         com.gabi.assistant.computer.GabiPlaceBar(shown?.destination?.route)
                     }
                     androidx.compose.foundation.layout.Box(
-                        androidx.compose.ui.Modifier.weight(1f).then(
+                        androidx.compose.ui.Modifier.weight(1f).clipToBounds().then(
                             if (gabi.enabled) androidx.compose.ui.Modifier.consumeWindowInsets(WindowInsets.statusBars)
                             else androidx.compose.ui.Modifier,
                         ),
