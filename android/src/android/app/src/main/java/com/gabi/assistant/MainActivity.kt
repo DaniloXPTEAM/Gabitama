@@ -8,9 +8,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.gabi.assistant.ui.navigation.JavisNavGraph
 import com.gabi.assistant.ui.theme.JavisTheme
@@ -29,19 +33,39 @@ class MainActivity : ComponentActivity() {
 
         handleVoiceTriggerIntent(intent)
 
-        // Sem isto o Android 13+ não mostra o aviso de que o computador terminou.
-        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
+        // Quem chamou a Gabi pela voz quer falar logo: sem abertura.
+        val opening = savedInstanceState == null && !autoStartListening.value &&
+            com.gabi.assistant.ui.screens.Opening.take(this)
+
+        // O pedido de avisos espera a abertura terminar.
+        if (savedInstanceState == null && !opening) askForNotifications()
 
         setContent {
             JavisTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    JavisNavGraph(autoStartListening = autoStartListening)
+                    var showOpening by remember { mutableStateOf(opening) }
+                    Box {
+                        JavisNavGraph(autoStartListening = autoStartListening)
+                        if (showOpening) {
+                            com.gabi.assistant.ui.screens.OpeningVideo(onClose = {
+                                if (showOpening) {
+                                    showOpening = false
+                                    askForNotifications()
+                                }
+                            })
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    /** Sem isto o Android 13+ não mostra o aviso de que o computador terminou. */
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
     }
 
