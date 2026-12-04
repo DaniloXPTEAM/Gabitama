@@ -2172,7 +2172,9 @@ fun ChatScreen(
     // `LaunchedEffect(Unit)` would fire for the first draft of the screen's
     // life and never again, leaving every subsequent New Chat unfocused.
     LaunchedEffect(sessionId) {
-        if (sessionId.startsWith("__new__")) {
+        // Gabi: numa página dela (Metas, Ideias, Feed, Biblioteca) a conversa fica escondida
+        // atrás; ela não pode puxar o teclado.
+        if (sessionId.startsWith("__new__") && com.gabi.assistant.computer.GabiShell.page == null) {
             // Small delay to let the layout settle before requesting focus
             kotlinx.coroutines.delay(300)
             try {

@@ -163,7 +163,10 @@ fun NanoMuseHome(
 
     // Gabi: a página dela que foi pedida; sem pedido, é o computador (a conversa de trabalho).
     val gabi = com.gabi.assistant.computer.GabiShell
-    if (gabi.enabled) LaunchedEffect(gabi.page) { tab = gabi.page ?: HomeTab.CHAT }
+    if (gabi.enabled) LaunchedEffect(gabi.page) {
+        if (gabi.page != null) focusManager.clearFocus(force = true)
+        tab = gabi.page ?: HomeTab.CHAT
+    }
 
     // Requests from cards inside messages, idea sheets, etc.
     var pendingPrefill by remember { mutableStateOf<String?>(null) }
