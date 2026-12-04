@@ -49,17 +49,20 @@ object GabiStyle {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOOK, chosen).apply()
     }
 
-    /** Pasta dos quadros animados: "idle", "listening", "talking" ou "thinking". */
-    fun folder(state: String): String =
-        if (!uniform) "avatar/$state"
-        else "avatar_borboleta/" + if (state == "thinking") "listening" else state
+    /** Pasta dos quadros animados. "walking" (correndo de lado) só existe com o uniforme. */
+    fun folder(state: String): String = (if (uniform) "avatar_borboleta/" else "avatar/") + state
 
-    /** Desenho parado: com o uniforme, todas as poses em pé usam a mesma arte. */
-    fun image(path: String): String =
-        if (uniform && path in listOf("gabi-idle.png", "gabi-listening.png", "gabi-talking.png")) LOOK else path
+    /** Desenho parado: com o uniforme, as poses em pé usam a mesma arte e as demais têm a sua. */
+    fun image(path: String): String = when {
+        !uniform -> path
+        path in listOf("gabi-idle.png", "gabi-listening.png", "gabi-talking.png") -> LOOK
+        path in listOf("gabi-comer.png", "gabi-ler.png", "gabi-dormir.png", "gabi-computador.png") -> miniImage(path)
+        else -> path
+    }
 
-    /** Na miniatura não há desenho sentada ou dormindo com o uniforme: fica em pé. */
-    fun miniImage(path: String): String = if (uniform && path.startsWith("gabi-")) LOOK else path
+    /** Poses paradas da miniatura (comer, ler, dormir, computador) na versão com o uniforme. */
+    fun miniImage(path: String): String =
+        if (uniform) path.replace("gabi-", "gabi-look-borboleta-") else path
 }
 
 /** Enfeite do tema: cachos de glicínia no alto e uma faixa xadrez embaixo da área. */

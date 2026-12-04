@@ -302,8 +302,7 @@ object MiniGabi {
 
             // Parada e acordada: de tempos em tempos passeia ou brinca.
             if (!talking && !listening && !busy && !dragging && !asleep && walkTo == null && play == null && now > nextPlay) {
-                // Com o uniforme não há desenho lendo nem comendo: ela só passeia.
-                when (if (com.gabi.assistant.ui.theme.GabiStyle.uniform) 4 else Random.nextInt(5)) {
+                when (Random.nextInt(5)) {
                     0 -> play = Pose.READING
                     1 -> play = Pose.EATING
                     else -> walkTo = Random.nextInt(0, (context.resources.displayMetrics.widthPixels - width).coerceAtLeast(1))
@@ -320,8 +319,10 @@ object MiniGabi {
                 else -> play ?: Pose.IDLE
             }
 
+            // Com o uniforme há animação de corrida; sem ele, o passo é o balanço da pose parada.
+            val running = walkTo != null && com.gabi.assistant.ui.theme.GabiStyle.uniform
             if (pose.folder != null) {
-                val folder = com.gabi.assistant.ui.theme.GabiStyle.folder(pose.folder)
+                val folder = com.gabi.assistant.ui.theme.GabiStyle.folder(if (running) "walking" else pose.folder)
                 val files = frames.getOrPut(folder) {
                     withContext(Dispatchers.IO) {
                         context.assets.list(folder)?.filter { it.endsWith(".webp") }?.sorted().orEmpty()
@@ -353,8 +354,10 @@ object MiniGabi {
                 val step = (4 * density).toInt().coerceAtLeast(1)
                 val left = target < place.x
                 picture.scaleX = if (left) -1f else 1f
-                picture.translationY = -abs(wave) * 3 * density
-                picture.rotation = wave * 4f
+                if (!running) {
+                    picture.translationY = -abs(wave) * 3 * density
+                    picture.rotation = wave * 4f
+                }
                 place.x = if (left) (place.x - step).coerceAtLeast(target) else (place.x + step).coerceAtMost(target)
                 runCatching { windows.updateViewLayout(root, place) }
                 if (place.x == target) {
