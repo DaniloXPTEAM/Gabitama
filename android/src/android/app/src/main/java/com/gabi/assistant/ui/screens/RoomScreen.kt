@@ -320,7 +320,7 @@ private fun WardrobeDialog(
                         unlocked = unlocked,
                         selected = selectedOutfit?.id == outfit.id,
                         onClick = {
-                            if (unlocked) {
+                            if (unlocked && outfit.ready) {
                                 onSelect(outfit)
                                 onDismiss()
                             }

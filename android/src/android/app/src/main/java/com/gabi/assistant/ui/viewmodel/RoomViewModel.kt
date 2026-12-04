@@ -77,7 +77,8 @@ data class Outfit(
     val id: String,
     val label: String,
     val poseFile: String,
-    val unlockIndex: Int // 0 = já vem desbloqueado; 1, 2, 3... = quantos intervalos precisa esperar
+    val unlockIndex: Int, // 0 = já vem desbloqueado; 1, 2, 3... = quantos intervalos precisa esperar
+    val ready: Boolean = true // false = o desenho ainda não existe: não dá para escolher
 )
 
 object Outfits {
@@ -85,11 +86,11 @@ object Outfits {
      *  look existente reseta a seleção salva do usuário, então só o [poseFile]/[label]
      *  mudam quando a arte é atualizada. */
     val all = listOf(
-        Outfit("vestido_vermelho", "Vestido Vermelho", "gabi-look-vestido-vermelho.png", unlockIndex = 0),
+        Outfit("vestido_vermelho", "Vestido Vermelho", "gabi-idle.png", unlockIndex = 0),
         Outfit("uniforme_borboleta", "Uniforme Borboleta", "gabi-look-borboleta.png", unlockIndex = 0),
-        Outfit("moletom_preto", "Moletom e Calça Preta", "gabi-look-moletom.png", unlockIndex = 1),
-        Outfit("look_festa", "Look de Festa", "gabi-look-festa.png", unlockIndex = 2),
-        Outfit("look_pijama_passeio", "Pijama de Passeio", "gabi-look-pijama.png", unlockIndex = 3)
+        Outfit("moletom_preto", "Moletom e Calça Preta", "gabi-look-moletom.png", unlockIndex = 1, ready = false),
+        Outfit("look_festa", "Look de Festa", "gabi-look-festa.png", unlockIndex = 2, ready = false),
+        Outfit("look_pijama_passeio", "Pijama de Passeio", "gabi-look-pijama.png", unlockIndex = 3, ready = false)
     )
 
     /** Quantos degraus de desbloqueio existem (mais de um look pode vir no mesmo). */
@@ -128,7 +129,7 @@ class RoomViewModel @Inject constructor(
                 prefs.setGabiUnlockIntervalDays((4..12).random())
             }
             val savedOutfitId = prefs.gabiSelectedOutfitId.first()
-            _selectedOutfit.value = Outfits.all.firstOrNull { it.id == savedOutfitId }
+            _selectedOutfit.value = Outfits.all.firstOrNull { it.id == savedOutfitId && it.ready }
         }
     }
 
