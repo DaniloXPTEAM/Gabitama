@@ -285,3 +285,17 @@ os termos da Meta sobre uso de IA antes de planejar.
   transcrição atrasada do próprio pedido contava como "sim". Corrigido (falta versão e teste). O envio
   relatado não aparece no histórico da Gabi HB.
 - Na conversa por voz ela ouviu o dono ditando para outra pessoa e abriu uma tarefa no computador.
+
+## Etapa 4 — Computador da Gabi (03/12/2026)
+
+Feito (compila; falta conferir no aparelho):
+- Tela "Computador da Gabi" em moldura de tablet, com o andamento e os programas: Trabalho, Terminal,
+  Arquivos, Pastas, Programação, Conectores, MCP e Ajustes do computador.
+- Faixa no topo das telas que vieram do Tama V2, dizendo onde a pessoa está, com "Voltar para a Gabi".
+- Metas, Ideias, Feed e Biblioteca na tela inicial da Gabi; nessas páginas somem a barra de abas,
+  a gaveta e os menus do computador.
+- A conversa de trabalho se chama "Computador da Gabi".
+
+Não feito nesta passada:
+- Ícone próprio de navegador (ele abre de dentro da conversa de trabalho).
+- Apagar ao segurar: já existe no navegador de arquivos; não há desinstalar programas.

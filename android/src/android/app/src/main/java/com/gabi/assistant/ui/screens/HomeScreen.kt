@@ -105,14 +105,7 @@ fun HomeScreen(
                     Text("Gabi", color = CyanAccent, fontSize = 32.sp, fontWeight = FontWeight.Bold)
                 }
                 // O computador da Gabi: navegador, arquivos, imagens e ferramentas do Tama V2, por trás.
-                IconButton(onClick = {
-                    // direto na conversa, sem as telas de boas-vindas do Tama
-                    io.github.nanomuse.ui.onboarding.FirstRunSetup.markDone(contextoTama)
-                    io.github.nanomuse.ui.onboarding.FirstRunSetup.markSourceChosen(contextoTama)
-                    contextoTama.startActivity(
-                        android.content.Intent(contextoTama, com.openminis.app.MainActivity::class.java)
-                    )
-                }) {
+                IconButton(onClick = { navController.navigate(Screen.Computer.route) }) {
                     Icon(
                         imageVector = androidx.compose.material.icons.Icons.Filled.Computer,
                         contentDescription = "Computador da Gabi",
@@ -214,6 +207,26 @@ fun HomeScreen(
                     fillFraction = null,
                     modifier = Modifier.fillMaxWidth()
                 ) { navController.navigate(Screen.Chat.route) }
+
+                // As páginas dela.
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(
+                        "🎯" to ("Metas" to io.github.nanomuse.ui.home.HomeTab.GOALS),
+                        "💡" to ("Ideias" to io.github.nanomuse.ui.home.HomeTab.IDEAS),
+                        "📰" to ("Feed" to io.github.nanomuse.ui.home.HomeTab.FEED),
+                        "📚" to ("Biblioteca" to io.github.nanomuse.ui.home.HomeTab.LIBRARY),
+                    ).forEach { (emoji, item) ->
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(SurfaceDark.copy(alpha = 0.75f))
+                                .clickable { com.gabi.assistant.computer.GabiShell.openPage(contextoTama, item.second) }
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(emoji, fontSize = 18.sp)
+                            Text(item.first, color = TextPrimary, fontSize = 11.sp)
+                        }
+                    }
+                }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     InfoCard(

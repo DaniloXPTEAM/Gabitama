@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -151,6 +153,7 @@ fun NanoMuseHome(
         focusManager.clearFocus(force = true)
         chatSessionId = id
         tab = HomeTab.CHAT
+        com.gabi.assistant.computer.GabiShell.page = null // a conversa é no computador
     }
 
     fun showMain() {
@@ -158,12 +161,19 @@ fun NanoMuseHome(
         showSession(id)
     }
 
+    // Gabi: a página dela que foi pedida; sem pedido, é o computador (a conversa de trabalho).
+    val gabi = com.gabi.assistant.computer.GabiShell
+    if (gabi.enabled) LaunchedEffect(gabi.page) { tab = gabi.page ?: HomeTab.CHAT }
+
     // Requests from cards inside messages, idea sheets, etc.
     var pendingPrefill by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         HomeBus.requests.collect { req ->
             when (req) {
-                is HomeBus.Request.ShowTab -> tab = req.tab
+                is HomeBus.Request.ShowTab -> {
+                    tab = req.tab
+                    if (gabi.enabled) gabi.page = req.tab.takeIf { it != HomeTab.CHAT }
+                }
                 is HomeBus.Request.ShowSession -> showSession(req.sessionId)
                 is HomeBus.Request.PrefillComposer -> {
                     showMain()
@@ -327,7 +337,9 @@ fun NanoMuseHome(
     // Back: close the drawer → leave a non-chat tab → leave a side chat → (system) leave the app.
     val homeShown = phase == HomePhase.HOME
     BackHandler(enabled = homeShown && drawerState.isOpen) { closeDrawer() }
-    BackHandler(enabled = homeShown && !drawerState.isOpen && tab != HomeTab.CHAT) { tab = HomeTab.CHAT }
+    BackHandler(enabled = homeShown && !drawerState.isOpen && tab != HomeTab.CHAT) {
+        if (gabi.enabled) gabi.backToGabi(context) else tab = HomeTab.CHAT
+    }
     BackHandler(enabled = homeShown && !drawerState.isOpen && tab == HomeTab.CHAT && !isMainChat && mainSessionId != null) { showMain() }
 
     // The drawer + tab shell, as a local composable so it can share every piece of state above
@@ -366,6 +378,8 @@ fun NanoMuseHome(
             containerColor = if (tab == HomeTab.CHAT) chatBackground else ChatColors.background,
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
+                // Gabi: sem a barra de abas do Tama; Metas, Ideias, Feed e Biblioteca abrem pela tela dela.
+                if (gabi.enabled) Spacer(Modifier.navigationBarsPadding()) else {
                 // nanoMuse: open the existing route without changing the current home tab.
                 val habitat: (() -> Unit)? = null // GabiTama: sem mascote animal
                 MuseBottomBar(selected = tab, hazeState = hazeState, onOpenHabitat = habitat, onSelect = { picked ->
@@ -376,6 +390,7 @@ fun NanoMuseHome(
                         tab = picked
                     }
                 })
+                }
             },
         ) { padding ->
             val bottom = padding.calculateBottomPadding()
@@ -566,6 +581,7 @@ private fun TabHeader(
     mainSessionId: String?,
 ) {
     var menu by remember { mutableStateOf(false) }
+    val gabi = com.gabi.assistant.computer.GabiShell.enabled
     MuseHeader(
         mood = mood,
         name = name,
@@ -574,7 +590,7 @@ private fun TabHeader(
         onNameClick = onNameClick,
         onPetClick = null, // GabiTama: sem mascote animal
         leading = {
-            MuseRoundButton(
+            if (!gabi) MuseRoundButton(
                 icon = Icons.Filled.Menu,
                 contentDescription = stringResource(R.string.nm_open_drawer),
                 onClick = onOpenDrawer,
@@ -587,7 +603,7 @@ private fun TabHeader(
                     contentDescription = stringResource(R.string.nm_feed_settings_title),
                     onClick = { FeedUi.settingsOpen.value = true },
                 )
-            } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            } else if (!gabi || tab == HomeTab.GOALS) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box {
                 MuseRoundButton(
                     icon = Icons.Filled.MoreHoriz,
@@ -622,6 +638,7 @@ private fun TabHeader(
                         }
                         else -> Unit
                     }
+                    if (!gabi) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.nm_sysfiles_title)) },
                         onClick = { menu = false; navController.safeNavigate(io.github.nanomuse.ui.sysfiles.ROUTE_SYSTEM_FILES) },
@@ -634,6 +651,7 @@ private fun TabHeader(
                         text = { Text(stringResource(R.string.nm_drawer_settings)) },
                         onClick = { menu = false; navController.safeNavigate(Routes.SETTINGS) },
                     )
+                    }
                 }
                 }
             }

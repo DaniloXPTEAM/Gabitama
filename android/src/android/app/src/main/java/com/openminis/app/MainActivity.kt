@@ -1,5 +1,13 @@
 package com.openminis.app
 
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.MaterialTheme
+import kotlinx.coroutines.flow.first
 import android.app.LocaleManager
 import android.content.Intent
 import android.content.SharedPreferences
@@ -600,16 +608,40 @@ class MainActivity : ComponentActivity() {
                     onDispose { job.cancel() }
                 }
 
-                AppNavigation(
-                    chatRepository = app.chatRepository,
-                    providerRepository = app.providerRepository,
-                    envVarRepository = app.envVarRepository,
-                    skillRepository = app.skillRepository,
-                    mcpRepository = app.mcpRepository,
-                    memoryRepository = app.memoryRepository,
-                    navController = navController,
-                    initialDeepLink = launchDeepLink,
-                )
+                // Gabi: faixa que diz onde a pessoa está; as telas ficam abaixo dela.
+                val gabi = com.gabi.assistant.computer.GabiShell
+                androidx.compose.runtime.LaunchedEffect(gabi.route) {
+                    val to = gabi.route ?: return@LaunchedEffect
+                    navController.currentBackStackEntryFlow.first()
+                    navController.popBackStack(Routes.SESSION_LIST, inclusive = false)
+                    if (to != Routes.SESSION_LIST) navController.navigate(to)
+                    gabi.route = null
+                }
+                androidx.compose.foundation.layout.Column(
+                    androidx.compose.ui.Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+                ) {
+                    if (gabi.enabled) {
+                        val shown by navController.currentBackStackEntryAsState()
+                        com.gabi.assistant.computer.GabiPlaceBar(shown?.destination?.route)
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier.weight(1f).then(
+                            if (gabi.enabled) androidx.compose.ui.Modifier.consumeWindowInsets(WindowInsets.statusBars)
+                            else androidx.compose.ui.Modifier,
+                        ),
+                    ) {
+                        AppNavigation(
+                            chatRepository = app.chatRepository,
+                            providerRepository = app.providerRepository,
+                            envVarRepository = app.envVarRepository,
+                            skillRepository = app.skillRepository,
+                            mcpRepository = app.mcpRepository,
+                            memoryRepository = app.memoryRepository,
+                            navController = navController,
+                            initialDeepLink = launchDeepLink,
+                        )
+                    }
+                }
 
                 // T-config: root-level minis-config confirm dialog.
                 // Bound to ConfigConfirmationGate.pending — the gate

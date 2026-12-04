@@ -212,6 +212,7 @@ object GabiComputer {
     /** Abre o computador na conversa em que ela está trabalhando. */
     fun open(context: Context) {
         val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SESSION, null)
+        GabiShell.page = null
         runCatching {
             io.github.nanomuse.ui.onboarding.FirstRunSetup.markDone(context)
             io.github.nanomuse.ui.onboarding.FirstRunSetup.markSourceChosen(context)

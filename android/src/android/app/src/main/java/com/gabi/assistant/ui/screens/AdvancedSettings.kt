@@ -53,6 +53,7 @@ object GabiAvatarChoice {
 
 /** Abre uma tela de configuração do TAMA V2, que continua por trás. */
 private fun abrir(context: Context, pagina: String) {
+    com.gabi.assistant.computer.GabiShell.page = null
     runCatching {
         io.github.nanomuse.ui.onboarding.FirstRunSetup.markDone(context)
         io.github.nanomuse.ui.onboarding.FirstRunSetup.markSourceChosen(context)

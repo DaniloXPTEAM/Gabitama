@@ -24,6 +24,7 @@ sealed class Screen(val route: String) {
     object Files : Screen("files")
     object Providers : Screen("providers")
     object Room : Screen("room")
+    object Computer : Screen("computer")
 }
 
 @Composable
@@ -60,5 +61,6 @@ fun JavisNavGraph(
         composable(Screen.Files.route) { FilesScreen(navController = navController) }
         composable(Screen.Providers.route) { com.gabi.assistant.ui.screens.ProvidersScreen(navController = navController) }
         composable(Screen.Room.route) { RoomScreen(navController = navController) }
+        composable(Screen.Computer.route) { ComputerScreen(navController = navController) }
     }
 }

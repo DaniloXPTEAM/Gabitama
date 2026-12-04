@@ -2644,7 +2644,7 @@ fun ChatScreen(
                                     contentAlignment = Alignment.TopCenter,
                                 ) {
                                     io.github.nanomuse.ui.home.MuseNamePill(
-                                        name = displayTitle,
+                                        name = if (com.gabi.assistant.computer.GabiShell.enabled) "Computador da Gabi" else displayTitle,
                                         statusLine = nmStatusLine,
                                         statusColor = if (nmMood == io.github.nanomuse.ui.avatar.AgentMood.WAITING) ChatColors.sendButton else ChatColors.secondaryText,
                                         onClick = { io.github.nanomuse.ui.header.openAgentProfile(context) },
