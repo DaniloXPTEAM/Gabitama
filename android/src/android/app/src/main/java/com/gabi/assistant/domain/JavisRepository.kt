@@ -422,8 +422,11 @@ class JavisRepository @Inject constructor(
                 "resposta. Se ele disser que sim, chame esta mesma ferramenta de novo com os mesmos " +
                 "argumentos. Se disser que não, não chame."
         }
-        val answer = if (lastLiveUserTurnAt > livePendingAt) {
-            SpeechMatching.matchesConfirmation(lastLiveUserTurn.replace(Regex("(?i)\\bgabi\\b[,]?\\s*"), " "))
+        // Só vale resposta curta, dada depois da pergunta: a transcrição do próprio pedido ("manda
+        // um zap...") pode chegar atrasada e passaria por "sim".
+        val spoken = lastLiveUserTurn.replace(Regex("(?i)\\bgabi\\b[,]?\\s*"), " ").trim()
+        val answer = if (lastLiveUserTurnAt - livePendingAt > 2_000L && spoken.split(Regex("\\s+")).size <= 5) {
+            SpeechMatching.matchesConfirmation(spoken)
         } else null
         return when (answer) {
             true -> {

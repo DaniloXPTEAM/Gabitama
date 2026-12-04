@@ -277,3 +277,11 @@ os termos da Meta sobre uso de IA antes de planejar.
   ferramenta. Corrigido no código (falta versão): pedido claro de ligação vai direto à confirmação.
 - WhatsApp: não testado (a tela apagou antes do envio da frase).
 - A conversa da Gabi mostra a formatação crua (**negrito**, tabelas) do resumo do computador.
+
+## 03/12, 21h55 — WhatsApp e confirmação
+
+- WhatsApp por texto: pergunta de confirmação correta (contato e texto) e "Cancelar" não envia. OK.
+- O dono viu o envio por voz sair direto. Voz pergunta falando (sem botão); achado no código: a
+  transcrição atrasada do próprio pedido contava como "sim". Corrigido (falta versão e teste). O envio
+  relatado não aparece no histórico da Gabi HB.
+- Na conversa por voz ela ouviu o dono ditando para outra pessoa e abriu uma tarefa no computador.
